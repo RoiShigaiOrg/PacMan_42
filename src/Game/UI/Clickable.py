@@ -25,6 +25,8 @@ class Clickable(Component):
         """ Init method of the Clickable Component """
         if width <= 0.0 or height <= 0.0:
             raise ValueError("Clickable: Negative dimension")
+        if not isinstance(value, bool):
+            raise ValueError("Clickable: value must be a Boolean")
         self.__dimension: Tuple[float, float] = (width, height)
         self.__shape: Rect | None = None
         self.__square: Rect | None = None

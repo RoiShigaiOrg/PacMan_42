@@ -51,7 +51,10 @@ class OptionScene(Scene):
                 0.3, 0.05,
                 ["UP", "DOWN", "LEFT", "RIGHT"]
             ),
-            Clickable(0.3, 0.05)
+            Clickable(
+                0.3, 0.05,
+                self.__engine.get_config_key("debug")
+            )
         ]
         self.__input: InputBar = InputBar(*INPUT_SIZE)
         self.__input_target: str | None = None
