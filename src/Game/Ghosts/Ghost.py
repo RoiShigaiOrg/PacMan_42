@@ -211,13 +211,14 @@ class Ghost(Entity):
             self.__animation_handler.current_frame_index,
         )
 
-    def draw(self, display: MlxDisplay) -> None:
+    def draw(self, display: MlxDisplay, debug: bool = False) -> None:
         """Draw the ghost and its debug collider."""
         if self.__animation_handler is None:
             self._graphical_shape.fill(display)
         else:
             self.__animation_handler.draw(display, self.position, self.size)
-        self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
+        if debug:
+            self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
 
     def _move(self, delta: Vector2) -> None:
         """Move the ghost and remember the direction of actual travel."""

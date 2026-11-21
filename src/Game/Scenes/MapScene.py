@@ -326,10 +326,11 @@ class MapScene(Scene):
         dirty_regions = self.restore_dirty_regions(
             self.display, self.__static_layer
         )
+        debug: bool = self.__engine.get_config_key("debug")
         self.map.render_pellets(self.display, dirty_regions)
-        self.__player.draw(self.display)
+        self.__player.draw(self.display, debug)
         for ghost in self.__ghosts.values():
-            ghost.draw(self.display)
+            ghost.draw(self.display, debug)
         self.display.render()
         self.clear_dirty_regions()
         self.power_timer.draw(self.display)

@@ -306,7 +306,7 @@ class Player(Entity):
         if held is not None:
             self._requested_direction = held
 
-    def draw(self, display: MlxDisplay) -> None:
+    def draw(self, display: MlxDisplay, debug: bool = False) -> None:
         """Draw the animated Player and its debug collider."""
         if self.__animation_handler is None:
             self._graphical_shape.fill(display)
@@ -314,4 +314,5 @@ class Player(Entity):
             self.__animation_handler.draw(
                 display, self.position, self.size
             )
-        self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
+        if debug:
+            self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
