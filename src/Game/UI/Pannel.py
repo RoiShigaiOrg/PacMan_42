@@ -1,0 +1,72 @@
+from Engine import InputHandler
+from Engine.InputHandler.KeyCode import KEY_ESC
+from Engine.Graphics import MlxDisplay, Rect
+from .Component import Component
+from typing import List, Tuple, Callable
+
+
+class Pannel(Component):
+    """ Pannel Class Definition
+
+    The Pannel Component is a UI Object that can contain multiple
+        other Component Object. It act as a tiny display and listen
+        to the user inputs to iterate and interact with the contained
+        Component Object.
+    """
+
+    def __init__(
+            self,
+            width: float,
+            height: float,
+            components: List[Component],
+            callback: Callable | None = None) -> None:
+        """ Init Method of the Pannel Object. """
+        if (not components or
+            not isinstance(components[0], Component)):
+            raise ValueError("Pannel: Invalid Iterable Type")
+        if width <= 0.0 or height <= 0.0:
+            raise ValueError("Pannel: Invalid Dimension")
+        self.__dimension: Tuple[float, float] = (width, height)
+        self.__components: List[Component] = components
+        self.__callback: Callable | None = callback
+        self._label: str | None = None
+        self.__selector: int = 0
+
+    def update(self, input_handler: InputHandler) -> None:
+        """ Update Method of the Pannel Object. """
+        key_pressed: int | None = input_handler.last_key_pressed()
+        if key_pressed == self.__engine.get_config_key("UP"):
+            self.__process_up()
+            return
+        if key_pressed == self.__engine.get_config_key("DOWN"):
+            self.__process_down()
+            return
+        if key_pressed == KEY_ESC:
+            self.callback()
+            return
+        if key_pressed:
+            self.__components[self.__selector].update(input_handler)
+
+    def render(
+            self,
+            display: MlxDisplay,
+            pos: Tuple[int, int]) -> None:
+        """ Render method of the Pannel Object. """
+        width = max(1, display.relative_width(self.__dimension[0]))
+        height = max(1, display.relative_height(self.__dimension[1]))
+        if not self.__shape:
+            self.__shape = Rect(
+                    width,
+                    height,
+                    pos[0], pos[1],
+                    0xFF0A0A0A,
+                )
+        else:
+            self.__shape.update_size(width, height)
+            self.__update_pos(pos[0], pos[1])
+        self.__shape.fill(display)
+
+    def callback(self) -> None:
+        if not self.__callback:
+            raise ValueError("Pannel: No callback method associated")
+        self.__callback()

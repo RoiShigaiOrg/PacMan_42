@@ -189,6 +189,8 @@ class MapScene(Scene):
             self.mark_dirty(*self.map.animated_pellet_regions)
         if input_handler.was_key_pressed(KEY_C):
             self.__engine.scene_manager.change_scene("main_scene")
+
+
         if input_handler.was_key_pressed(KEY_R):
             self.__reset_map()
         if input_handler.was_key_pressed(KEY_X):
@@ -201,6 +203,8 @@ class MapScene(Scene):
                 self.stats.state = PacManState.NORMAL
         if input_handler.was_key_pressed(KEY_H):
             self.__engine.scene_manager.change_scene("endlevel_scene")
+
+
         if input_handler.was_key_pressed(KEY_ESC):
             self.display.close()
         self.__update_player(input_handler, delta_time)
@@ -316,7 +320,6 @@ class MapScene(Scene):
                 self.stats.eat_ghost()
                 ghost.change_behaviour(Behaviour.DEAD)
             elif ghost.behaviour is Behaviour.CHASE:
-                print("Player lost a life")
                 self.stats.lose_life()
                 self.__player.set_to_origin()
                 break
