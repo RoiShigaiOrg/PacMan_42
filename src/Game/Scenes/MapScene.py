@@ -27,6 +27,9 @@ from ..UI.PowerTime import PowerTimer
 from ..UI.Pannel import Pannel
 from ..UI.TextPannel import TextPannel
 
+DEBUG_PANNEL_X: float = 0.765
+DEBUG_PANNEL_Y: float = 0.2
+
 
 class MapScene(Scene):
     """A class for drawing the map based on the Map object:
@@ -97,8 +100,8 @@ class MapScene(Scene):
         if self.__engine.get_config_key("debug"):
             self.__debug_pannel.render(
                     self.display,
-                    (self.display.relative_width(0.8),
-                     self.display.relative_height(0.2))
+                    (self.display.relative_width(DEBUG_PANNEL_X),
+                     self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.__static_layer = self.display.snapshot()
         self.lives = Lives(10, 10, max_lives=4, scale=2)
@@ -114,8 +117,8 @@ class MapScene(Scene):
         if self.__engine.get_config_key("debug"):
             self.__debug_pannel.render(
                     self.display,
-                    (self.display.relative_width(0.8),
-                     self.display.relative_height(0.2))
+                    (self.display.relative_width(DEBUG_PANNEL_X),
+                     self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.__player = Player(self.__engine)
         self.__player.InitPlayer(self.display, self.map)
@@ -186,12 +189,11 @@ class MapScene(Scene):
         self.power_timer.x = self.display.relative_width(0.35)
         self.display.clear(0xFF000000)
         self.map.draw(self.display)
-        print("map scene on resolution change")
         if self.__engine.get_config_key("debug"):
             self.__debug_pannel.render(
                     self.display,
-                    (self.display.relative_width(0.8),
-                     self.display.relative_height(0.2))
+                    (self.display.relative_width(DEBUG_PANNEL_X),
+                     self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.__static_layer = self.display.snapshot()
         self.clear_dirty_regions()
@@ -218,20 +220,25 @@ class MapScene(Scene):
 
         if input_handler.was_key_pressed(KEY_R):
             self.__reset_map()
+            return
         if input_handler.was_key_pressed(KEY_X):
             for ghost in self.__ghosts.values():
                 ghost.change_behaviour(Behaviour.DEAD)
+            return
         if input_handler.was_key_pressed(KEY_B):
             if self.stats.state == PacManState.NORMAL:
                 self.stats.state = PacManState.SUPER
             elif self.stats.state == PacManState.SUPER:
                 self.stats.state = PacManState.NORMAL
+            return
         if input_handler.was_key_pressed(KEY_H):
             self.__engine.scene_manager.change_scene("endlevel_scene")
+            return
 
 
         if input_handler.was_key_pressed(KEY_ESC):
             self.display.close()
+            return
         self.__update_player(input_handler, delta_time)
         self.__update_ghosts(delta_time)
         self.__check_player_ghost_collision()
@@ -372,8 +379,8 @@ class MapScene(Scene):
         if self.__engine.get_config_key("debug"):
             self.__debug_pannel.render(
                     self.display,
-                    (self.display.relative_width(0.8),
-                     self.display.relative_height(0.2))
+                    (self.display.relative_width(DEBUG_PANNEL_X),
+                     self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.mark_full_screen_dirty(self.display)
         self.lives.redraw()

@@ -106,7 +106,6 @@ class Engine:
 
     def apply_resolution(self, size: tuple[int, int]) -> None:
         """Replace the window and refresh scenes for an allowed resolution."""
-        print("engine: apply resolution")
         available = self.get_config_key("available_dimension")
         if not isinstance(available, dict):
             raise ValueError("available resolutions must be a mapping")

@@ -30,7 +30,6 @@ class SceneManager:
 
     def change_scene(self, scene_id: str) -> None:
         """ Change to the given screen_id to render in the mlx window """
-        print(f"scene_id: {scene_id}")
         if scene_id in self.__screens:
             next_screen = self.__screens[scene_id]
             if next_screen is self.__actual_screen:
@@ -67,7 +66,6 @@ class SceneManager:
 
     def resolution_changed(self) -> None:
         """Notify registered scenes and redraw the active one."""
-        print("scene manager: apply resolution")
         for scene in dict.fromkeys(self.__screens.values()):
             scene.on_resolution_changed()
         if self.__actual_screen is not None:
