@@ -22,13 +22,14 @@ class Pannel(Component):
             callback: Callable | None = None) -> None:
         """ Init Method of the Pannel Object. """
         if (not components or
-            not isinstance(components[0], Component)):
+            not isinstance(components, List)):
             raise ValueError("Pannel: Invalid Iterable Type")
         if width <= 0.0 or height <= 0.0:
             raise ValueError("Pannel: Invalid Dimension")
         self.__dimension: Tuple[float, float] = (width, height)
         self.__components: List[Component] = components
         self.__callback: Callable | None = callback
+        self.__shape: Rect | None = None
         self._label: str | None = None
         self.__selector: int = 0
 
@@ -59,11 +60,10 @@ class Pannel(Component):
                     width,
                     height,
                     pos[0], pos[1],
-                    0xFF0A0A0A,
+                    0xFFFF0000,
                 )
-        else:
-            self.__shape.update_size(width, height)
-            self.__update_pos(pos[0], pos[1])
+        self.__shape.update_size(width, height)
+        self.__shape.update_pos(pos[0], pos[1])
         self.__shape.fill(display)
 
     def callback(self) -> None:

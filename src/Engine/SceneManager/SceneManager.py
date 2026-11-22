@@ -67,6 +67,7 @@ class SceneManager:
 
     def resolution_changed(self) -> None:
         """Notify registered scenes and redraw the active one."""
+        print("scene manager: apply resolution")
         for scene in dict.fromkeys(self.__screens.values()):
             scene.on_resolution_changed()
         if self.__actual_screen is not None:

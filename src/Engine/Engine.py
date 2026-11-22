@@ -106,6 +106,7 @@ class Engine:
 
     def apply_resolution(self, size: tuple[int, int]) -> None:
         """Replace the window and refresh scenes for an allowed resolution."""
+        print("engine: apply resolution")
         available = self.get_config_key("available_dimension")
         if not isinstance(available, dict):
             raise ValueError("available resolutions must be a mapping")
@@ -117,6 +118,7 @@ class Engine:
         if size not in allowed_sizes:
             raise ValueError(f"unsupported resolution: {size}")
         if size == self._window.size():
+            self.scene_manager.resolution_changed()
             return
 
         self._window.recreate(size, self._input_handler.attach_window)

@@ -99,6 +99,8 @@ class OptionScene(Scene):
                 self.__engine.set_config_key(
                     "debug", debug_option.read_value()
                 )
+            print(f"debug option {self.__engine.get_config_key('debug')}")
+            self.on_exit()
             self.__engine.scene_manager.last_scene()
             return
         self.__update_selected(input_handler)
@@ -146,6 +148,7 @@ class OptionScene(Scene):
 
     def on_exit(self) -> None:
         """Apply the selected resolution when leaving the options menu."""
+        print("apply resolution")
         self.__apply_resolution()
 
     def on_resolution_changed(self) -> None:

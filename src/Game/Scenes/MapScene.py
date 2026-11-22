@@ -21,9 +21,11 @@ from ..Ghosts.Clyde import Clyde
 from ..Ghosts.Inky import Inky
 from ..Ghosts.Pinky import Pinky
 from typing import Dict
-from Game.UI.Lives import Lives
-from Game.UI.Score import Score
-from Game.UI.PowerTime import PowerTimer
+from ..UI.Lives import Lives
+from ..UI.Score import Score
+from ..UI.PowerTime import PowerTimer
+from ..UI.Pannel import Pannel
+from ..UI.TextPannel import TextPannel
 
 
 class MapScene(Scene):
@@ -88,6 +90,16 @@ class MapScene(Scene):
         self.__physics = engine.physics
         self.mark_full_screen_dirty(display)
         self.__consume_player_pellet()
+        self.__debug_pannel: Pannel = Pannel(
+                0.2, 0.6,
+                [TextPannel(0.9, 0.3).add_label("Test label")]
+            )
+        if self.__engine.get_config_key("debug"):
+            self.__debug_pannel.render(
+                    self.display,
+                    (self.display.relative_width(0.8),
+                     self.display.relative_height(0.2))
+                )
         self.__static_layer = self.display.snapshot()
         self.lives = Lives(10, 10, max_lives=4, scale=2)
         self.score = Score(self.display.relative_width(0.6), 10, 0xFFFFFFFF)
@@ -99,6 +111,12 @@ class MapScene(Scene):
         self.display.clear(0xFF000000)
         self.__configure_map_layout()
         self.map.draw(self.display)
+        if self.__engine.get_config_key("debug"):
+            self.__debug_pannel.render(
+                    self.display,
+                    (self.display.relative_width(0.8),
+                     self.display.relative_height(0.2))
+                )
         self.__player = Player(self.__engine)
         self.__player.InitPlayer(self.display, self.map)
         for ghost in self.__ghosts.values():
@@ -168,6 +186,13 @@ class MapScene(Scene):
         self.power_timer.x = self.display.relative_width(0.35)
         self.display.clear(0xFF000000)
         self.map.draw(self.display)
+        print("map scene on resolution change")
+        if self.__engine.get_config_key("debug"):
+            self.__debug_pannel.render(
+                    self.display,
+                    (self.display.relative_width(0.8),
+                     self.display.relative_height(0.2))
+                )
         self.__static_layer = self.display.snapshot()
         self.clear_dirty_regions()
         self.mark_full_screen_dirty(self.display)
@@ -344,6 +369,12 @@ class MapScene(Scene):
         """ Render on change method of MainScreen """
         self.display.clear_window()
         self.display.clear(0xFFFF0000)
+        if self.__engine.get_config_key("debug"):
+            self.__debug_pannel.render(
+                    self.display,
+                    (self.display.relative_width(0.8),
+                     self.display.relative_height(0.2))
+                )
         self.mark_full_screen_dirty(self.display)
         self.lives.redraw()
         self.__dirty_region = (
