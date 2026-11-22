@@ -11,7 +11,7 @@ from pathlib import Path
 from .Scenes.GameOverScene import GameOverScene
 from .GameState import GameState
 from .Scenes.ScoreScene import ScoreScene
-from .Config import GameConfigLoader
+from .Loader import GameConfigLoader
 
 
 class PacMan(Application):
