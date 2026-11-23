@@ -19,16 +19,15 @@ class Pannel(Component):
             width: float,
             height: float,
             components: List[Component],
-            callback: Callable | None = None) -> None:
+            callback: Callable[[], None] | None = None) -> None:
         """ Init Method of the Pannel Object. """
-        if (not components or
-            not isinstance(components, List)):
+        if not components or not isinstance(components, List):
             raise ValueError("Pannel: Invalid Iterable Type")
         if width <= 0.0 or height <= 0.0:
             raise ValueError("Pannel: Invalid Dimension")
-        self.__dimension: Tuple[float, float] = (width, height)
+        self._dimension: Tuple[float, float] = (width, height)
         self.__components: List[Component] = components
-        self.__callback: Callable | None = callback
+        self.__callback: Callable[[], None] | None = callback
         self.__shape: Rect | None = None
         self._label: str | None = None
         self.__selector: int = 0
@@ -53,8 +52,8 @@ class Pannel(Component):
             display: MlxDisplay,
             pos: Tuple[int, int]) -> None:
         """ Render method of the Pannel Object. """
-        width = max(1, display.relative_width(self.__dimension[0]))
-        height = max(1, display.relative_height(self.__dimension[1]))
+        width = max(1, display.relative_width(self._dimension[0]))
+        height = max(1, display.relative_height(self._dimension[1]))
         if not self.__shape:
             self.__shape = Rect(
                     width,
@@ -65,6 +64,19 @@ class Pannel(Component):
         self.__shape.update_size(width, height)
         self.__shape.update_pos(pos[0], pos[1])
         self.__shape.fill(display)
+        component_y = pos[1]
+        for component in self.__components:
+            component.render(display, (pos[0], component_y))
+            component_y += max(1, display.relative_height(component.size[1]))
+
+    def render_label(self, display: MlxDisplay, pos: Tuple[int, int]) -> None:
+        """Draw the attached, centered label after the panel is presented."""
+        if self.__shape is not None:
+            self.__shape.draw_text(display)
+        component_y = pos[1]
+        for component in self.__components:
+            component.render_label(display, (pos[0], component_y))
+            component_y += max(1, display.relative_height(component.size[1]))
 
     def callback(self) -> None:
         if not self.__callback:

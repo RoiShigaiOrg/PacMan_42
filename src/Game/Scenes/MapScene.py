@@ -20,12 +20,13 @@ from ..Ghosts.Blinky import Blinky
 from ..Ghosts.Clyde import Clyde
 from ..Ghosts.Inky import Inky
 from ..Ghosts.Pinky import Pinky
-from typing import Dict
+from typing import Dict, List
 from ..UI.Lives import Lives
 from ..UI.Score import Score
 from ..UI.PowerTime import PowerTimer
 from ..UI.Pannel import Pannel
 from ..UI.TextPannel import TextPannel
+from ..UI import Component
 
 DEBUG_PANNEL_X: float = 0.765
 DEBUG_PANNEL_Y: float = 0.2
@@ -93,9 +94,15 @@ class MapScene(Scene):
         self.__physics = engine.physics
         self.mark_full_screen_dirty(display)
         self.__consume_player_pellet()
+        debug_pannel_list: List[Component] = [
+                TextPannel(0.2, 0.075),
+                TextPannel(0.2, 0.075),
+                TextPannel(0.2, 0.075),
+                TextPannel(0.2, 0.075),
+            ]
         self.__debug_pannel: Pannel = Pannel(
                 0.2, 0.6,
-                [TextPannel(0.9, 0.3).add_label("Test label")]
+                debug_pannel_list
             )
         if self.__engine.get_config_key("debug"):
             self.__debug_pannel.render(
@@ -367,6 +374,14 @@ class MapScene(Scene):
         for ghost in self.__ghosts.values():
             ghost.draw(self.display, debug)
         self.display.render()
+        if debug:
+            self.__debug_pannel.render_label(
+                    self.display,
+                    (
+                        self.display.relative_width(DEBUG_PANNEL_X),
+                        self.display.relative_height(DEBUG_PANNEL_Y)
+                    )
+            )
         self.clear_dirty_regions()
         self.power_timer.draw(self.display)
         self.lives.draw(self.display, 0xFF000000)

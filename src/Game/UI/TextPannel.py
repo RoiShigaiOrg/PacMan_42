@@ -20,7 +20,7 @@ class TextPannel(Component):
         """ Init Method of the TextPannel Object """
         if width <= 0.0 or height <= 0.0:
             raise ValueError("TextPannel: Invalid dimension")
-        self.__dimension: Tuple[float, float] = (width, height)
+        self._dimension: Tuple[float, float] = (width, height)
         if callback:
             self.__callback = callback
         self.__shape: Rect | None = None
@@ -51,8 +51,8 @@ class TextPannel(Component):
             display: MlxDisplay,
             pos: Tuple[int, int]) -> None:
         """ Render Method of the TextPannel Object """
-        width = max(1, display.relative_width(self.__dimension[0]))
-        height = max(1, display.relative_height(self.__dimension[1]))
+        width = max(1, display.relative_width(self._dimension[0]))
+        height = max(1, display.relative_height(self._dimension[1]))
         if not self.__shape:
             self.__shape = Rect(
                     width,
@@ -69,7 +69,7 @@ class TextPannel(Component):
         self.__shape.update_color(color)
         self.__shape.fill(display)
 
-    def render_label(self, display: MlxDisplay, _pos: Tuple[int, int]) -> None:
+    def render_label(self, display: MlxDisplay, pos: Tuple[int, int]) -> None:
         """Draw the attached, centered label after the panel is presented."""
         if self.__shape is not None:
             self.__shape.draw_text(display)

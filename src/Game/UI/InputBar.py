@@ -25,7 +25,7 @@ class InputBar(Component):
             raise ValueError("InputBar: Invalid dimension values")
         if max_len <= 0:
             raise ValueError("InputBar: max_len must be positive")
-        self.__dimension: Tuple[float, float] = (width, height)
+        self._dimension: Tuple[float, float] = (width, height)
         self.max_len = max_len
         self._label: str | None = None
         self.__callback: Callable[[str], None] | None = callback
@@ -88,8 +88,8 @@ class InputBar(Component):
 
     def render(self, display: MlxDisplay, pos: Tuple[int, int]) -> None:
         """Draw the bar background into the display buffer."""
-        shape_width = max(1, display.relative_width(self.__dimension[0]))
-        shape_height = max(1, display.relative_height(self.__dimension[1]))
+        shape_width = max(1, display.relative_width(self._dimension[0]))
+        shape_height = max(1, display.relative_height(self._dimension[1]))
         display.fill_rect(
             pos[0], pos[1], shape_width, shape_height, BORDER_COLOR
         )

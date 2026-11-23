@@ -27,7 +27,7 @@ class Clickable(Component):
             raise ValueError("Clickable: Negative dimension")
         if not isinstance(value, bool):
             raise ValueError("Clickable: value must be a Boolean")
-        self.__dimension: Tuple[float, float] = (width, height)
+        self._dimension: Tuple[float, float] = (width, height)
         self.__shape: Rect | None = None
         self.__square: Rect | None = None
         self.__value: bool = value
@@ -52,8 +52,8 @@ class Clickable(Component):
             display: MlxDisplay,
             pos: Tuple[int, int]) -> None:
         """ Render Method of the Clickable Object """
-        shape_width = max(1, display.relative_width(self.__dimension[0]))
-        shape_height = max(1, display.relative_height(self.__dimension[1]))
+        shape_width = max(1, display.relative_width(self._dimension[0]))
+        shape_height = max(1, display.relative_height(self._dimension[1]))
         if not self.__shape:
             self.__shape = Rect(
                     shape_width,
