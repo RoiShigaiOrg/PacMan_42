@@ -29,7 +29,6 @@ from ..UI.TextPannel import TextPannel
 from ..UI import Component
 from ..GameState.GameStateFactory import GameStateFactory
 
-INPUT_PANNEL_X: float = 0.01
 DEBUG_PANNEL_X: float = 0.765
 DEBUG_PANNEL_Y: float = 0.2
 PANNEL_COLOR1: Tuple[int, int] = (0xFF0A0A0A, 0xFF000000)
@@ -109,35 +108,12 @@ class MapScene(Scene):
                 0.2, 0.35,
                 debug_pannel_list
             )
-        debug_input_list: List[Component] = [
-                TextPannel(0.2, 0.075, PANNEL_COLOR2),
-                TextPannel(0.2, 0.075, PANNEL_COLOR1),
-                TextPannel(0.2, 0.075, PANNEL_COLOR2),
-                TextPannel(0.2, 0.075, PANNEL_COLOR1),
-            ]
-        self.__input_pannel: Pannel = Pannel(
-                0.2, 0.35,
-                debug_input_list
-            )
-        self.__input_pannel.components[0].add_label("[R] - reset map")
-        self.__input_pannel.components[1].add_label("[X] - kill ghosts")
-        self.__input_pannel.components[2].add_label("[B] - switch state")
-        self.__input_pannel.components[3].add_label("[H] - auto win")
+        self.__debug_pannel.components[4].add_label("press [C] to config")
         if self.__engine.get_config_key("debug"):
-            self.__input_pannel.render(
-                    self.display,
-                    (self.display.relative_width(INPUT_PANNEL_X),
-                    self.display.relative_height(DEBUG_PANNEL_Y))
-                )
             self.__debug_pannel.render(
                     self.display,
                     (self.display.relative_width(DEBUG_PANNEL_X),
                      self.display.relative_height(DEBUG_PANNEL_Y))
-                )
-            self.__input_pannel.render_label(
-                    self.display,
-                    (self.display.relative_width(INPUT_PANNEL_X),
-                    self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.__static_layer = self.display.snapshot()
         self.lives = Lives(10, 10, max_lives=4, scale=2)
@@ -151,20 +127,10 @@ class MapScene(Scene):
         self.__configure_map_layout()
         self.map.draw(self.display)
         if self.__engine.get_config_key("debug"):
-            self.__input_pannel.render(
-                    self.display,
-                    (self.display.relative_width(INPUT_PANNEL_X),
-                    self.display.relative_height(DEBUG_PANNEL_Y))
-                )
             self.__debug_pannel.render(
                     self.display,
                     (self.display.relative_width(DEBUG_PANNEL_X),
                      self.display.relative_height(DEBUG_PANNEL_Y))
-                )
-            self.__input_pannel.render_label(
-                    self.display,
-                    (self.display.relative_width(INPUT_PANNEL_X),
-                    self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.__player = Player(self.__engine)
         self.__player.InitPlayer(self.display, self.map)
@@ -236,22 +202,10 @@ class MapScene(Scene):
         self.display.clear(0xFF000000)
         self.map.draw(self.display)
         if self.__engine.get_config_key("debug"):
-            self.__input_pannel.render(
-                    self.display,
-                    (
-                        self.display.relative_width(INPUT_PANNEL_X),
-                        self.display.relative_height(DEBUG_PANNEL_Y)
-                    ),
-                )
             self.__debug_pannel.render(
                     self.display,
                     (self.display.relative_width(DEBUG_PANNEL_X),
                      self.display.relative_height(DEBUG_PANNEL_Y))
-                )
-            self.__input_pannel.render_label(
-                    self.display,
-                    (self.display.relative_width(INPUT_PANNEL_X),
-                    self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.__static_layer = self.display.snapshot()
         self.clear_dirty_regions()
@@ -303,12 +257,9 @@ class MapScene(Scene):
                 f"FPS: {self.__engine.fps:.0f}"
             )
         self.__debug_pannel.components[2].add_label(
-                f"Score: {self.game.state.scores}"
-            )
-        self.__debug_pannel.components[3].add_label(
                 f"Speed: {self.game.state.speed:.1f}x"
             )
-        self.__debug_pannel.components[4].add_label(
+        self.__debug_pannel.components[3].add_label(
                 f"State: {self.game.state.state.name}"
             )
 
@@ -462,20 +413,10 @@ class MapScene(Scene):
         self.display.clear_window()
         self.display.clear(0xFFFF0000)
         if self.__engine.get_config_key("debug"):
-            self.__input_pannel.render(
-                    self.display,
-                    (self.display.relative_width(INPUT_PANNEL_X),
-                    self.display.relative_height(DEBUG_PANNEL_Y))
-                )
             self.__debug_pannel.render(
                     self.display,
                     (self.display.relative_width(DEBUG_PANNEL_X),
                      self.display.relative_height(DEBUG_PANNEL_Y))
-                )
-            self.__input_pannel.render_label(
-                    self.display,
-                    (self.display.relative_width(INPUT_PANNEL_X),
-                    self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.mark_full_screen_dirty(self.display)
         self.lives.redraw()

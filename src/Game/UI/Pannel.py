@@ -63,7 +63,7 @@ class Pannel(Component):
                 )
         self.__shape.update_size(width, height)
         self.__shape.update_pos(pos[0], pos[1])
-        self.__shape.fill(display)
+        self.__shape.draw(display)
         component_y = pos[1]
         for component in self.components:
             component.render(display, (pos[0], component_y))
