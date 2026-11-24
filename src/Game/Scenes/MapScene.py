@@ -234,10 +234,10 @@ class MapScene(Scene):
                 ghost.change_behaviour(Behaviour.DEAD)
             return
         if input_handler.was_key_pressed(KEY_B):
-            if self.stats.state == PacManState.NORMAL:
-                self.stats.state = PacManState.SUPER
-            elif self.stats.state == PacManState.SUPER:
-                self.stats.state = PacManState.NORMAL
+            if self.game.state == PacManState.NORMAL:
+                self.game.state = PacManState.SUPER
+            elif self.game.state == PacManState.SUPER:
+                self.game.state = PacManState.NORMAL
             return
             if self.game.state.state == PacManState.NORMAL:
                 self.game.state.state = PacManState.SUPER
@@ -246,6 +246,18 @@ class MapScene(Scene):
         if input_handler.was_key_pressed(KEY_H):
             self.__engine.scene_manager.change_scene("endlevel_scene")
             return
+        self.__debug_pannel.components[0].add_label(
+                f"FPS: {self.__engine.fps:.0f}"
+            )
+        self.__debug_pannel.components[1].add_label(
+                f"Score: {self.game.state.scores}"
+            )
+        self.__debug_pannel.components[2].add_label(
+                f"Speed: {self.game.state.speed:.1f}x"
+            )
+        self.__debug_pannel.components[3].add_label(
+                f"State: {self.game.state.state.name}"
+            )
 
 
         if input_handler.was_key_pressed(KEY_ESC):

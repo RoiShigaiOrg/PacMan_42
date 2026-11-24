@@ -26,7 +26,7 @@ class Pannel(Component):
         if width <= 0.0 or height <= 0.0:
             raise ValueError("Pannel: Invalid Dimension")
         self._dimension: Tuple[float, float] = (width, height)
-        self.__components: List[Component] = components
+        self.components: List[Component] = components
         self.__callback: Callable[[], None] | None = callback
         self.__shape: Rect | None = None
         self._label: str | None = None
@@ -45,7 +45,7 @@ class Pannel(Component):
             self.callback()
             return
         if key_pressed:
-            self.__components[self.__selector].update(input_handler)
+            self.components[self.__selector].update(input_handler)
 
     def render(
             self,
@@ -65,7 +65,7 @@ class Pannel(Component):
         self.__shape.update_pos(pos[0], pos[1])
         self.__shape.fill(display)
         component_y = pos[1]
-        for component in self.__components:
+        for component in self.components:
             component.render(display, (pos[0], component_y))
             component_y += max(1, display.relative_height(component.size[1]))
 
@@ -74,7 +74,7 @@ class Pannel(Component):
         if self.__shape is not None:
             self.__shape.draw_text(display)
         component_y = pos[1]
-        for component in self.__components:
+        for component in self.components:
             component.render_label(display, (pos[0], component_y))
             component_y += max(1, display.relative_height(component.size[1]))
 

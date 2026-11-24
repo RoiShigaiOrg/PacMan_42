@@ -58,6 +58,7 @@ class Engine:
                 tuple(self.get_config_key("dimension")),
                 program_name
                 )
+        self.fps: float = 0.0
         self.scene_manager = SceneManager()
         self._input_handler = InputHandler(
             self._session,
@@ -156,6 +157,7 @@ class Engine:
             now = time.perf_counter()
             elapsed = now - fps_started
             if elapsed >= 1.0:
+                self.fps = fps_frames / elapsed
                 fps_frames = 0
                 fps_started = now
             self._input_handler.end_frame()
