@@ -20,7 +20,7 @@ from ..Ghosts.Blinky import Blinky
 from ..Ghosts.Clyde import Clyde
 from ..Ghosts.Inky import Inky
 from ..Ghosts.Pinky import Pinky
-from typing import Dict, List
+from typing import Dict, List, Tuple
 from ..UI.Lives import Lives
 from ..UI.Score import Score
 from ..UI.PowerTime import PowerTimer
@@ -31,6 +31,8 @@ from ..GameState.GameStateFactory import GameStateFactory
 
 DEBUG_PANNEL_X: float = 0.765
 DEBUG_PANNEL_Y: float = 0.2
+PANNEL_COLOR1: Tuple[int, int] = (0xFF0A0A0A, 0xFF000000)
+PANNEL_COLOR2: Tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
 
 
 class MapScene(Scene):
@@ -96,10 +98,10 @@ class MapScene(Scene):
         self.mark_full_screen_dirty(display)
         self.__consume_player_pellet()
         debug_pannel_list: List[Component] = [
-                TextPannel(0.2, 0.075),
-                TextPannel(0.2, 0.075),
-                TextPannel(0.2, 0.075),
-                TextPannel(0.2, 0.075),
+                TextPannel(0.2, 0.075, PANNEL_COLOR1),
+                TextPannel(0.2, 0.075, PANNEL_COLOR2),
+                TextPannel(0.2, 0.075, PANNEL_COLOR1),
+                TextPannel(0.2, 0.075, PANNEL_COLOR2),
             ]
         self.__debug_pannel: Pannel = Pannel(
                 0.2, 0.6,

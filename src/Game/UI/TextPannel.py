@@ -16,11 +16,13 @@ class TextPannel(Component):
     def __init__(
             self,
             width: float, height: float,
+            color: Tuple[int, int],
             callback: Callable[[], None] | None = None) -> None:
         """ Init Method of the TextPannel Object """
         if width <= 0.0 or height <= 0.0:
             raise ValueError("TextPannel: Invalid dimension")
         self._dimension: Tuple[float, float] = (width, height)
+        self._color: Tuple[int, int] = color
         if callback:
             self.__callback = callback
         self.__shape: Rect | None = None
@@ -58,14 +60,14 @@ class TextPannel(Component):
                     width,
                     height,
                     pos[0], pos[1],
-                    0xFF000000,
+                    self._color[0],
                 )
             if self.__text_box is not None:
                 self.__shape.add_text(self.__text_box, TEXT_CENTER)
         else:
             self.__shape.update_size(width, height)
             self.__shape.update_pos(pos[0], pos[1])
-        color: int = 0xFF0A0A0A if self._selected else 0xFF000000
+        color: int = self._color[1] if self._selected else self._color[0]
         self.__shape.update_color(color)
         self.__shape.fill(display)
 

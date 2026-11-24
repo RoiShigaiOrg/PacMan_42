@@ -13,6 +13,7 @@ PANNEL_POSITIONS: tuple[tuple[float, float], ...] = (
     (0.3, 0.65),
 )
 PANNEL_SIZE: tuple[float, float] = (0.4, 0.05)
+PANNEL_COLOR: tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
 
 
 class MainScene(Scene):
@@ -34,10 +35,10 @@ class MainScene(Scene):
         self.__display = display
         self.__static_layer: bytes | None = None
         self.__pannel: List[TextPannel] = [
-                TextPannel(*PANNEL_SIZE, self._start_game),
-                TextPannel(*PANNEL_SIZE, self._leaderboard),
-                TextPannel(*PANNEL_SIZE, self._settings),
-                TextPannel(*PANNEL_SIZE, self._exit),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._start_game),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._leaderboard),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._settings),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._exit),
             ]
         for pannel, label in zip(
                 self.__pannel,
