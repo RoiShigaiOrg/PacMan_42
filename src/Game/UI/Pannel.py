@@ -59,7 +59,7 @@ class Pannel(Component):
                     width,
                     height,
                     pos[0], pos[1],
-                    0xFFFF0000,
+                    0xFF0000FF,
                 )
         self.__shape.update_size(width, height)
         self.__shape.update_pos(pos[0], pos[1])
