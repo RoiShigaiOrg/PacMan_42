@@ -4,7 +4,7 @@ from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.InputHandler import InputHandler
 from ..GameState import PacManState
 from Engine.InputHandler.KeyCode import (
-        KEY_ESC, KEY_C, KEY_B, KEY_X, KEY_H, KEY_R
+        KEY_ESC, KEY_C, KEY_B, KEY_X, KEY_N, KEY_R
     )
 from ..MapGeneration.MapGeneration import Map
 from ..MapGeneration import (
@@ -104,9 +104,20 @@ class MapScene(Scene):
                 TextPannel(0.2, 0.075, PANNEL_COLOR1),
                 TextPannel(0.2, 0.075, PANNEL_COLOR2),
             ]
+        pause_pannel_list: List[Component] = [
+                TextPannel(0.2, 0.1, PANNEL_COLOR2, self.__toggle_pause),
+                TextPannel(0.2, 0.1, PANNEL_COLOR1, self.__config_scene),
+                TextPannel(0.2, 0.1, PANNEL_COLOR2, self.__exit),
+            ]
         self.__debug_pannel: Pannel = Pannel(
+                engine,
                 0.2, 0.35,
                 debug_pannel_list
+            )
+        self.__pause_menu: Pannel = Pannel(
+                engine,
+                0.2, 0.4,
+                pause_pannel_list
             )
         self.__debug_pannel.components[4].add_label("press [C] to config")
         if self.__engine.get_config_key("debug"):
@@ -212,67 +223,96 @@ class MapScene(Scene):
         self.mark_full_screen_dirty(self.display)
         self.lives.redraw()
 
+    def render(self) -> None:
+        """Restore and redraw only the changed areas of the backbuffer."""
+        dirty_regions = self.restore_dirty_regions(
+            self.display, self.__static_layer
+        )
+        if self.game.state.running:
+            debug: bool = self.__engine.get_config_key("debug")
+            self.map.render_pellets(self.display, dirty_regions)
+            self.__player.draw(self.display, debug)
+            for ghost in self.__ghosts.values():
+                ghost.draw(self.display, debug)
+            self.display.render()
+            self.power_timer.draw(self.display)
+            self.lives.draw(self.display, 0xFF000000)
+            self.score.draw(self.display)
+            if debug:
+                self.__debug_pannel.render_label(
+                        self.display,
+                        (
+                            self.display.relative_width(DEBUG_PANNEL_X),
+                            self.display.relative_height(DEBUG_PANNEL_Y)
+                        )
+                )
+        else:
+            self.__pause_menu.render(
+                    self.display,
+                    (
+                        self.display.relative_width(0.3),
+                        self.display.relative_height(0.3)
+                    )
+                )
+            self.__pause_menu.render_label(
+                    self.display,
+                    (
+                        self.display.relative_width(0.3),
+                        self.display.relative_height(0.3)
+                    )
+                )
+
+        self.clear_dirty_regions()
+
+    def render_on_change(self) -> None:
+        """ Render on change method of MainScreen """
+        self.display.clear_window()
+        self.display.clear(0xFFFF0000)
+        if self.__engine.get_config_key("debug"):
+            self.__debug_pannel.render(
+                    self.display,
+                    (self.display.relative_width(DEBUG_PANNEL_X),
+                     self.display.relative_height(DEBUG_PANNEL_Y))
+                )
+        self.mark_full_screen_dirty(self.display)
+        self.lives.redraw()
+        self.__dirty_region = (
+            0, 0, self.display.width, self.display.height
+        )
+
     def update(self, delta_time: float, input_handler: InputHandler) -> None:
         """ Update method for the MapScene Object """
-        self.game.state.time_in_level(delta_time)
-        self.game.state.update_death_recovery(delta_time)
-        self.game.state.update_power_remaining(delta_time)
-        if self.game.state.is_over():
-            self.__reset_map()
-            self.__engine.scene_manager.change_scene("game_over_scene")
-            return
-        if not self.map.contain_pellet():
-            self.__reset_map()
-            self.__engine.scene_manager.change_scene("endlevel_scene")
-        if self.map.update_pellet_animation(delta_time):
-            self.mark_dirty(*self.map.animated_pellet_regions)
-        if input_handler.was_key_pressed(KEY_C):
-            self.__engine.scene_manager.change_scene("main_scene")
+        if self.game.state.running: 
+            self.game.state.time_in_level(delta_time)
+            self.game.state.update_death_recovery(delta_time)
+            self.game.state.update_power_remaining(delta_time)
+            if self.game.state.is_over():
+                self.__reset_map()
+                self.__engine.scene_manager.change_scene("game_over_scene")
+                return
+            if not self.map.contain_pellet():
+                self.__reset_map()
+                self.__engine.scene_manager.change_scene("endlevel_scene")
+            if self.map.update_pellet_animation(delta_time):
+                self.mark_dirty(*self.map.animated_pellet_regions)
+            if input_handler.was_key_pressed(KEY_C):
+                self.__engine.scene_manager.change_scene("main_scene")
 
+            if self.__engine.get_config_key("debug"):
+                self.__handle_debug_key(input_handler)
 
-        if input_handler.was_key_pressed(KEY_R):
-            self.__reset_map()
-            return
-        if input_handler.was_key_pressed(KEY_X):
-            for ghost in self.__ghosts.values():
-                ghost.change_behaviour(Behaviour.DEAD)
-            return
-        if input_handler.was_key_pressed(KEY_B):
-            if self.game.state == PacManState.NORMAL:
-                self.game.state = PacManState.SUPER
-            elif self.game.state == PacManState.SUPER:
-                self.game.state = PacManState.NORMAL
-            return
-            if self.game.state.state == PacManState.NORMAL:
-                self.game.state.state = PacManState.SUPER
-            elif self.game.state.state == PacManState.SUPER:
-                self.game.state.state = PacManState.NORMAL
-        if input_handler.was_key_pressed(KEY_H):
-            self.__engine.scene_manager.change_scene("endlevel_scene")
-            return
-        self.__debug_pannel.components[0].add_label(
-                "DEBUG VAR"
-            )
-        self.__debug_pannel.components[1].add_label(
-                f"FPS: {self.__engine.fps:.0f}"
-            )
-        self.__debug_pannel.components[2].add_label(
-                f"Speed: {self.game.state.speed:.1f}x"
-            )
-        self.__debug_pannel.components[3].add_label(
-                f"State: {self.game.state.state.name}"
-            )
-
-
-        if input_handler.was_key_pressed(KEY_ESC):
-            self.display.close()
-            return
-        self.__update_player(input_handler, delta_time)
-        self.__update_ghosts(delta_time)
-        self.__check_player_ghost_collision()
-        self.lives.set_lives(self.game.state.lives)
-        self.score.set_score(self.game.state.scores)
-        self.power_timer.set_time(self.game.state.power_remaining)
+            if input_handler.was_key_pressed(KEY_ESC):
+                self.game.state.running = False
+                #self.display.close()
+                return
+            self.__update_player(input_handler, delta_time)
+            self.__update_ghosts(delta_time)
+            self.__check_player_ghost_collision()
+            self.lives.set_lives(self.game.state.lives)
+            self.score.set_score(self.game.state.scores)
+            self.power_timer.set_time(self.game.state.power_remaining)
+        else:
+            self.__pause_menu.update(input_handler)
 
     def __update_player(
             self,
@@ -384,42 +424,46 @@ class MapScene(Scene):
                 self.__player.set_to_origin()
                 break
 
-    def render(self) -> None:
-        """Restore and redraw only the changed areas of the backbuffer."""
-        dirty_regions = self.restore_dirty_regions(
-            self.display, self.__static_layer
-        )
-        debug: bool = self.__engine.get_config_key("debug")
-        self.map.render_pellets(self.display, dirty_regions)
-        self.__player.draw(self.display, debug)
-        for ghost in self.__ghosts.values():
-            ghost.draw(self.display, debug)
-        self.display.render()
-        self.power_timer.draw(self.display)
-        self.lives.draw(self.display, 0xFF000000)
-        self.score.draw(self.display)
-        if debug:
-            self.__debug_pannel.render_label(
-                    self.display,
-                    (
-                        self.display.relative_width(DEBUG_PANNEL_X),
-                        self.display.relative_height(DEBUG_PANNEL_Y)
-                    )
+    def __handle_debug_key(self, input_handler) -> None:
+        """ Method to handle the debug key with the input_handler. """
+        if input_handler.was_key_pressed(KEY_R):
+            self.__reset_map()
+            return
+        if input_handler.was_key_pressed(KEY_N):
+            for ghost in self.__ghosts.values():
+                ghost.change_behaviour(Behaviour.DEAD)
+            return
+        if input_handler.was_key_pressed(KEY_B):
+            if self.game.state == PacManState.NORMAL:
+                self.game.state = PacManState.SUPER
+            elif self.game.state == PacManState.SUPER:
+                self.game.state = PacManState.NORMAL
+            return
+            if self.game.state.state == PacManState.NORMAL:
+                self.game.state.state = PacManState.SUPER
+            elif self.game.state.state == PacManState.SUPER:
+                self.game.state.state = PacManState.NORMAL
+        if input_handler.was_key_pressed(KEY_X):
+            self.__engine.scene_manager.change_scene("endlevel_scene")
+            return
+        self.__debug_pannel.components[0].add_label(
+                "DEBUG VAR"
             )
-        self.clear_dirty_regions()
+        self.__debug_pannel.components[1].add_label(
+                f"FPS: {self.__engine.fps:.0f}"
+            )
+        self.__debug_pannel.components[2].add_label(
+                f"Speed: {self.game.state.speed:.1f}x"
+            )
+        self.__debug_pannel.components[3].add_label(
+                f"State: {self.game.state.state.name}"
+            )
 
-    def render_on_change(self) -> None:
-        """ Render on change method of MainScreen """
-        self.display.clear_window()
-        self.display.clear(0xFFFF0000)
-        if self.__engine.get_config_key("debug"):
-            self.__debug_pannel.render(
-                    self.display,
-                    (self.display.relative_width(DEBUG_PANNEL_X),
-                     self.display.relative_height(DEBUG_PANNEL_Y))
-                )
-        self.mark_full_screen_dirty(self.display)
-        self.lives.redraw()
-        self.__dirty_region = (
-            0, 0, self.display.width, self.display.height
-        )
+    def __toggle_pause(self) -> None:
+        self.game.state.running = not self.game.state.running
+
+    def __config_scene(self) -> None:
+        self.__engine.scene_manager.change_scene("option_scene")
+
+    def __exit(self) -> None:
+        self.__engine.scene_manager.change_scene("main_scene")

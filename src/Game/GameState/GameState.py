@@ -44,6 +44,7 @@ class GameState(ABC):
         """init class variables"""
         self.__start_lives = lives
         self.cheat: bool = False
+        self.running: bool = True
         self.reset_stats()
 
     @property

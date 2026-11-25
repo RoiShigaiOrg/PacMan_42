@@ -1,4 +1,5 @@
 from Engine import InputHandler
+from Engine.Engine import Engine
 from Engine.InputHandler.KeyCode import KEY_ESC
 from Engine.Graphics import MlxDisplay, Rect
 from .Component import Component
@@ -16,6 +17,7 @@ class Pannel(Component):
 
     def __init__(
             self,
+            engine: Engine,
             width: float,
             height: float,
             components: List[Component],
@@ -25,6 +27,7 @@ class Pannel(Component):
             raise ValueError("Pannel: Invalid Iterable Type")
         if width <= 0.0 or height <= 0.0:
             raise ValueError("Pannel: Invalid Dimension")
+        self.__engine: Engine = engine
         self._dimension: Tuple[float, float] = (width, height)
         self.components: List[Component] = components
         self.__callback: Callable[[], None] | None = callback
@@ -34,7 +37,7 @@ class Pannel(Component):
 
     def update(self, input_handler: InputHandler) -> None:
         """ Update Method of the Pannel Object. """
-        key_pressed: int | None = input_handler.last_key_pressed()
+        key_pressed: int | None = input_handler.last_key_pressed
         if key_pressed == self.__engine.get_config_key("UP"):
             self.__process_up()
             return
@@ -82,3 +85,21 @@ class Pannel(Component):
         if not self.__callback:
             raise ValueError("Pannel: No callback method associated")
         self.__callback()
+
+    def __process_up(self) -> None:
+        """ Process Up method to select the previous Component. """
+        self.components[self.__selector].unselect()
+        self.__selector = self.__selector - 1
+        if self.__selector < 0:
+            self.__selector = len(self.components) - 1
+        self.components[self.__selector].select()
+
+    def __process_down(self) -> None:
+        """ Process Down method to select the next Component. """
+        self.components[self.__selector].unselect()
+        self.__selector = (self.__selector + 1)  % len(
+                self.components
+            )
+        if self.__selector < 0:
+            self.__selector = len(self.components) - 1
+        self.components[self.__selector].select()
