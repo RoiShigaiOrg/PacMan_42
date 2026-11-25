@@ -64,9 +64,9 @@ def test_all_ui_components_expose_their_relative_size() -> None:
     components: list[Component] = [
         Clickable(0.2, 0.1),
         InputBar(0.2, 0.1),
-        Pannel(0.2, 0.1, [Clickable(0.1, 0.05)]),
+        Pannel(FakeEngine(), 0.2, 0.1, [Clickable(0.1, 0.05)]),
         Selector(FakeEngine(), 0.2, 0.1, ["a", "b"], first_key="a"),
-        TextPannel(0.2, 0.1),
+        TextPannel(0.2, 0.1, (0xFF000000, 0xFF0A0A0A)),
     ]
 
     assert [component.size for component in components] == [(0.2, 0.1)] * 5
@@ -81,7 +81,7 @@ def test_pannel_stacks_components_and_labels_by_component_height() -> None:
         RecordingComponent(0.2, 0.2, rendered_positions, label_positions),
         RecordingComponent(0.2, 0.05, rendered_positions, label_positions),
     ]
-    pannel = Pannel(0.5, 0.5, components)
+    pannel = Pannel(FakeEngine(), 0.5, 0.5, components)
 
     pannel.render(display, (7, 11))
     pannel.render_label(display, (7, 11))

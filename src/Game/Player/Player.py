@@ -52,6 +52,8 @@ class Player(Entity):
             raise ValueError("movement_speed must be positive")
         self.__engine = engine
         self._movement_speed = movement_speed
+        self.__base_movement_speed = movement_speed
+        self.__reference_cell_width: int | None = None
         self._direction = Vector2(0.0, 0.0)
         self._requested_direction: Vector2 | None = None
         sprite_sheet = engine.load_sprite_sheet(
@@ -72,7 +74,12 @@ class Player(Entity):
         if self.__animation_handler is not None:
             self.__animation_handler.set_animation("right")
 
-    def InitPlayer(self, display: MlxDisplay, actual_map: Map) -> None:
+    def InitPlayer(
+            self,
+            display: MlxDisplay,
+            actual_map: Map,
+            reference_cell_width: int | None = None,
+    ) -> None:
         """
         Init Methode for the Player
 
@@ -83,6 +90,17 @@ class Player(Entity):
         map_center: Tuple[int, int] = actual_map.center()
         print(f"map_center: {map_center} map size: {actual_map.size()}")
         self._width, self._height = actual_map.cell_size
+        self.__reference_cell_width = (
+            self._width
+            if reference_cell_width is None
+            else reference_cell_width
+        )
+        if self.__reference_cell_width <= 0:
+            raise ValueError("reference_cell_width must be positive")
+        self._movement_speed = (
+            self.__base_movement_speed
+            * self._width / self.__reference_cell_width
+        )
         map_pos_x, map_pos_y = actual_map.grid_origin
         pos_x: int = int(
                 map_pos_x + map_center[0] * self._width
@@ -147,7 +165,12 @@ class Player(Entity):
         """Resize the player while retaining its continuous map position."""
         old_width = self._width
         self._width, self._height = actual_map.cell_size
-        self._movement_speed *= self._width / old_width
+        if self.__reference_cell_width is None:
+            self.__reference_cell_width = old_width
+        self._movement_speed = (
+            self.__base_movement_speed
+            * self._width / self.__reference_cell_width
+        )
         self._collider.shape = AABB(Vector2(
             self._width * COLLIDER_SIZE_RATIO / 2,
             self._height * COLLIDER_SIZE_RATIO / 2,

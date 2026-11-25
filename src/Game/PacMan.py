@@ -31,17 +31,19 @@ class PacMan(Application):
             "dimension"
         )
         self.display: MlxDisplay
+        game_scene = MapScene(
+            self.engine,
+            self.engine.create_display(self.dimension),
+            self.game,
+        )
         self.engine.scene_manager.add_scene(
             {
                 "main_scene": MainScene(
                     self.engine,
-                    self.engine.create_display(self.dimension)
-                ),
-                "game_scene": MapScene(
-                    self.engine,
                     self.engine.create_display(self.dimension),
-                    self.game
+                    game_scene.start_new_game,
                 ),
+                "game_scene": game_scene,
                 "game_over_scene": GameOverScene(
                     self.engine,
                     self.engine.create_display(self.dimension),

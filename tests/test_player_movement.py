@@ -189,7 +189,7 @@ def test_player_collider_is_smaller_than_a_map_cell() -> None:
     assert shape.half_size == Vector2(4.0, 4.0)
 
 
-def test_player_layout_update_preserves_cell_position_and_scales_speed() -> None:
+def test_player_layout_scales_speed_and_preserves_cell_position() -> None:
     player = make_player()
     old_map = FakeMap()
     grid_position = old_map.world_to_grid_position(
@@ -206,6 +206,35 @@ def test_player_layout_update_preserves_cell_position_and_scales_speed() -> None
     assert player.size == (20, 20)
     assert player.collider.shape == AABB(Vector2(8.0, 8.0))
     assert player._movement_speed == 240.0
+
+
+def test_player_layout_round_trip_restores_original_speed() -> None:
+    player = make_player()
+    original_map = FakeMap()
+    grid_position = original_map.world_to_grid_position(
+        player.collider.world_position
+    )
+    larger_map = FakeMap()
+    larger_map.cell_size = (20, 20)
+
+    player.update_layout(larger_map, grid_position)  # type: ignore[arg-type]
+    assert player._movement_speed == 240.0
+
+    player.update_layout(original_map, grid_position)  # type: ignore[arg-type]
+
+    assert player._movement_speed == 120.0
+
+
+def test_new_player_uses_the_original_cell_width_after_a_resize() -> None:
+    player = Player(FakeEngine(), movement_speed=120.0)
+
+    player.InitPlayer(
+        FakeDisplay(),
+        FakeMap(),  # type: ignore[arg-type]
+        reference_cell_width=20,
+    )
+
+    assert player._movement_speed == 60.0
 
 
 def test_player_does_not_shift_sideways_when_a_turn_is_blocked() -> None:

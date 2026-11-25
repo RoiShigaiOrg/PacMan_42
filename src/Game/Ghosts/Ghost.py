@@ -55,6 +55,8 @@ class Ghost(Entity):
         if movement_speed <= 0:
             raise ValueError("movement_speed must be positive")
         self._movement_speed = movement_speed
+        self._base_movement_speed = movement_speed
+        self._reference_cell_width: int | None = None
         self._direction_key = "right"
         self.__animation_handler: AnimationHandler | None = None
         if engine is not None and sprite_sheet_paths is not None:
@@ -168,6 +170,15 @@ class Ghost(Entity):
         """Return movement speed in pixels per second."""
         return self._movement_speed
 
+    def set_reference_cell_width(self, cell_width: int) -> None:
+        """Scale speed against the game's stable map-cell reference."""
+        if cell_width <= 0:
+            raise ValueError("reference cell width must be positive")
+        self._reference_cell_width = cell_width
+        self._movement_speed = (
+            self._base_movement_speed * self._width / cell_width
+        )
+
     @property
     def collider(self) -> Collider:
         """Return the collider that owns this ghost's world position."""
@@ -184,7 +195,12 @@ class Ghost(Entity):
         """Resize the ghost while retaining its continuous map position."""
         old_width = self._width
         self._width, self._height = actual_map.cell_size
-        self._movement_speed *= self._width / old_width
+        if self._reference_cell_width is None:
+            self._reference_cell_width = old_width
+        self._movement_speed = (
+            self._base_movement_speed
+            * self._width / self._reference_cell_width
+        )
         self._collider.shape = AABB(Vector2(
             self._width * COLLIDER_SIZE_RATIO / 2,
             self._height * COLLIDER_SIZE_RATIO / 2,

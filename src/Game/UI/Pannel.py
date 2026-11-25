@@ -86,6 +86,12 @@ class Pannel(Component):
             raise ValueError("Pannel: No callback method associated")
         self.__callback()
 
+    def reset_selection(self) -> None:
+        """Select the first component, for example when starting a new game."""
+        self.components[self.__selector].unselect()
+        self.__selector = 0
+        self.components[self.__selector].select()
+
     def __process_up(self) -> None:
         """ Process Up method to select the previous Component. """
         self.components[self.__selector].unselect()
@@ -97,7 +103,7 @@ class Pannel(Component):
     def __process_down(self) -> None:
         """ Process Down method to select the next Component. """
         self.components[self.__selector].unselect()
-        self.__selector = (self.__selector + 1)  % len(
+        self.__selector = (self.__selector + 1) % len(
                 self.components
             )
         if self.__selector < 0:

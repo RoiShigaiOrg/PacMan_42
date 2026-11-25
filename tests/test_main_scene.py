@@ -108,3 +108,20 @@ def test_main_scene_activates_selected_panel() -> None:
     scene.update(0.0, FakeInput(KEY_ENTER))
 
     assert engine.scene_manager.changed_scenes == ["game_scene"]
+
+
+def test_main_scene_starts_a_fresh_game_before_entering_game_scene() -> None:
+    session = FakeMlx()
+    display = MlxDisplay(session, "image", "mlx", "window", (200, 200))
+    engine = FakeEngine()
+    starts: list[bool] = []
+    scene = MainScene(
+        engine,
+        display,
+        lambda: starts.append(True),
+    )  # type: ignore[arg-type]
+
+    scene.update(0.0, FakeInput(KEY_ENTER))
+
+    assert starts == [True]
+    assert engine.scene_manager.changed_scenes == ["game_scene"]

@@ -215,7 +215,13 @@ class OptionScene(Scene):
         available = self.__engine.get_config_key("available_dimension")
         key = str(resolution_option.read_value())
         size = available[key]
-        self.__engine.apply_resolution((int(size[0]), int(size[1])))
+        requested = (int(size[0]), int(size[1]))
+        current = tuple(
+            int(dimension)
+            for dimension in self.__engine.get_config_key("dimension")
+        )
+        if requested != current:
+            self.__engine.apply_resolution(requested)
 
     def __option_positions(self) -> tuple[tuple[int, int], ...]:
         return tuple(

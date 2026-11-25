@@ -4,6 +4,7 @@ from Engine.InputHandler.KeyCode import KEY_ENTER
 from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.Engine import Engine
 from typing import List
+from collections.abc import Callable
 from ..UI.TextPannel import TextPannel
 
 PANNEL_POSITIONS: tuple[tuple[float, float], ...] = (
@@ -28,11 +29,17 @@ class MainScene(Scene):
             - Quit: Exit the program normally
     """
 
-    def __init__(self, engine: Engine, display: MlxDisplay) -> None:
+    def __init__(
+            self,
+            engine: Engine,
+            display: MlxDisplay,
+            start_game: Callable[[], None] | None = None,
+    ) -> None:
         """ Init Method of the MainScreen Class """
         super().__init__()
         self.__engine = engine
         self.__display = display
+        self.__start_game = start_game
         self.__static_layer: bytes | None = None
         self.__pannel: List[TextPannel] = [
                 TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._start_game),
@@ -133,7 +140,9 @@ class MainScene(Scene):
         self.__pannel[self.__select_iter].callback()
 
     def _start_game(self) -> None:
-        """ Go the Game Selection Scene. """
+        """Start a fresh game and enter its scene."""
+        if self.__start_game is not None:
+            self.__start_game()
         self.__engine.scene_manager.change_scene("game_scene")
 
     def _leaderboard(self) -> None:

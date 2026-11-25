@@ -33,6 +33,8 @@ DEBUG_PANNEL_X: float = 0.765
 DEBUG_PANNEL_Y: float = 0.2
 PANNEL_COLOR1: Tuple[int, int] = (0xFF0A0A0A, 0xFF000000)
 PANNEL_COLOR2: Tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
+PAUSE_MENU_POSITION: Tuple[float, float] = (0.3, 0.3)
+PAUSE_MENU_SIZE: Tuple[float, float] = (0.2, 0.4)
 
 
 class MapScene(Scene):
@@ -50,20 +52,19 @@ class MapScene(Scene):
         self.map = Map(engine)
         self.display.clear(0xFF000000)
         self.__configure_map_layout()
+        self.__reference_cell_width = self.map.cell_size[0]
         self.map.draw(display)
         self.__player: Player = Player(engine)
-        self.__player.InitPlayer(display, self.map)
-        self.__ghosts: Dict[str, Ghost] = {
-                "blinky": Blinky(engine),
-                "inky": Inky(engine=engine),
-                "clyde": Clyde(engine=engine),
-                "pinky": Pinky(engine=engine)
-            }
+        self.__player.InitPlayer(
+            display, self.map, self.__reference_cell_width
+        )
+        self.__ghosts: Dict[str, Ghost] = self.__create_ghosts()
         self.__ghost_targets: dict[
             Ghost, tuple[Behaviour, TargetPlan]
         ] = {}
         for ghost in self.__ghosts.values():
             ghost.init_ghost(display, self.map)
+            ghost.set_reference_cell_width(self.__reference_cell_width)
 
         territories = self.map.graph_territories(
             {
@@ -105,9 +106,9 @@ class MapScene(Scene):
                 TextPannel(0.2, 0.075, PANNEL_COLOR2),
             ]
         pause_pannel_list: List[Component] = [
-                TextPannel(0.2, 0.1, PANNEL_COLOR2, self.__toggle_pause),
+                TextPannel(0.2, 0.1, PANNEL_COLOR1, self.__toggle_pause),
                 TextPannel(0.2, 0.1, PANNEL_COLOR1, self.__config_scene),
-                TextPannel(0.2, 0.1, PANNEL_COLOR2, self.__exit),
+                TextPannel(0.2, 0.1, PANNEL_COLOR1, self.__exit),
             ]
         self.__debug_pannel: Pannel = Pannel(
                 engine,
@@ -116,9 +117,16 @@ class MapScene(Scene):
             )
         self.__pause_menu: Pannel = Pannel(
                 engine,
-                0.2, 0.4,
-                pause_pannel_list
+                *PAUSE_MENU_SIZE,
+                pause_pannel_list,
+                self.__toggle_pause,
             )
+        self.__pause_menu.reset_selection()
+        for component, label in zip(
+                self.__pause_menu.components,
+                ("RESUME", "SETTINGS", "QUIT TO MAIN MENU"),
+        ):
+            component.add_label(label)
         self.__debug_pannel.components[4].add_label("press [C] to config")
         if self.__engine.get_config_key("debug"):
             self.__debug_pannel.render(
@@ -144,9 +152,13 @@ class MapScene(Scene):
                      self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.__player = Player(self.__engine)
-        self.__player.InitPlayer(self.display, self.map)
+        self.__player.InitPlayer(
+            self.display, self.map, self.__reference_cell_width
+        )
+        self.__ghost_targets.clear()
         for ghost in self.__ghosts.values():
             ghost.init_ghost(self.display, self.map)
+            ghost.set_reference_cell_width(self.__reference_cell_width)
 
         territories = self.map.graph_territories(
             {
@@ -180,6 +192,25 @@ class MapScene(Scene):
         self.mark_full_screen_dirty(self.display)
         self.__consume_player_pellet()
         self.__static_layer = self.display.snapshot()
+
+    def start_new_game(self) -> None:
+        """Reset the game and actors before returning from the main menu."""
+        self.game.start(self.game.state.mode)
+        self.__ghosts = self.__create_ghosts()
+        self.__pause_menu.reset_selection()
+        self.__reset_map()
+        self.lives.set_lives(self.game.state.lives)
+        self.score.set_score(self.game.state.scores)
+        self.power_timer.set_time(self.game.state.power_remaining)
+
+    def __create_ghosts(self) -> Dict[str, Ghost]:
+        """Create fresh ghost behavior state for a new game."""
+        return {
+            "blinky": Blinky(self.__engine),
+            "inky": Inky(engine=self.__engine),
+            "clyde": Clyde(engine=self.__engine),
+            "pinky": Pinky(engine=self.__engine),
+        }
 
     def __configure_map_layout(self) -> None:
         """Recalculate the map grid and cell colliders for this display."""
@@ -228,9 +259,9 @@ class MapScene(Scene):
         dirty_regions = self.restore_dirty_regions(
             self.display, self.__static_layer
         )
+        self.map.render_pellets(self.display, dirty_regions)
         if self.game.state.running:
             debug: bool = self.__engine.get_config_key("debug")
-            self.map.render_pellets(self.display, dirty_regions)
             self.__player.draw(self.display, debug)
             for ghost in self.__ghosts.values():
                 ghost.draw(self.display, debug)
@@ -249,17 +280,12 @@ class MapScene(Scene):
         else:
             self.__pause_menu.render(
                     self.display,
-                    (
-                        self.display.relative_width(0.3),
-                        self.display.relative_height(0.3)
-                    )
+                    self.__pause_menu_position()
                 )
+            self.display.render()
             self.__pause_menu.render_label(
                     self.display,
-                    (
-                        self.display.relative_width(0.3),
-                        self.display.relative_height(0.3)
-                    )
+                    self.__pause_menu_position()
                 )
 
         self.clear_dirty_regions()
@@ -282,7 +308,7 @@ class MapScene(Scene):
 
     def update(self, delta_time: float, input_handler: InputHandler) -> None:
         """ Update method for the MapScene Object """
-        if self.game.state.running: 
+        if self.game.state.running:
             self.game.state.time_in_level(delta_time)
             self.game.state.update_death_recovery(delta_time)
             self.game.state.update_power_remaining(delta_time)
@@ -303,7 +329,7 @@ class MapScene(Scene):
 
             if input_handler.was_key_pressed(KEY_ESC):
                 self.game.state.running = False
-                #self.display.close()
+                # self.display.close()
                 return
             self.__update_player(input_handler, delta_time)
             self.__update_ghosts(delta_time)
@@ -424,7 +450,7 @@ class MapScene(Scene):
                 self.__player.set_to_origin()
                 break
 
-    def __handle_debug_key(self, input_handler) -> None:
+    def __handle_debug_key(self, input_handler: InputHandler) -> None:
         """ Method to handle the debug key with the input_handler. """
         if input_handler.was_key_pressed(KEY_R):
             self.__reset_map()
@@ -461,6 +487,22 @@ class MapScene(Scene):
 
     def __toggle_pause(self) -> None:
         self.game.state.running = not self.game.state.running
+        self.mark_dirty(self.__pause_menu_region())
+
+    def __pause_menu_position(self) -> tuple[int, int]:
+        return (
+            self.display.relative_width(PAUSE_MENU_POSITION[0]),
+            self.display.relative_height(PAUSE_MENU_POSITION[1]),
+        )
+
+    def __pause_menu_region(self) -> tuple[int, int, int, int]:
+        x, y = self.__pause_menu_position()
+        return (
+            x,
+            y,
+            max(1, self.display.relative_width(PAUSE_MENU_SIZE[0])),
+            max(1, self.display.relative_height(PAUSE_MENU_SIZE[1])),
+        )
 
     def __config_scene(self) -> None:
         self.__engine.scene_manager.change_scene("option_scene")

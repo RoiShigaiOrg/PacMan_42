@@ -109,6 +109,36 @@ def test_ghost_layout_update_preserves_cell_position_and_path() -> None:
     assert ghost.path_complete is False
 
 
+def test_ghost_layout_round_trip_restores_original_speed() -> None:
+    actual_map = make_map([[True, True], [True, True]])
+    ghost = MovementGhost(movement_speed=10.0)
+    grid_position = actual_map.world_to_grid_position(
+        ghost.collider.world_position
+    )
+
+    actual_map.set_colliders(20, 30, 40, 40)
+    ghost.update_layout(actual_map, grid_position)
+    assert ghost.movement_speed == 20.0
+
+    actual_map.set_colliders(10, 20, 20, 20)
+    ghost.update_layout(actual_map, grid_position)
+
+    assert ghost.movement_speed == 10.0
+
+
+def test_new_ghost_uses_the_original_cell_width_after_a_resize() -> None:
+    actual_map = make_map([[True, True], [True, True]])
+    ghost = MovementGhost(movement_speed=10.0)
+
+    ghost.set_reference_cell_width(20)
+    assert ghost.movement_speed == 5.0
+
+    actual_map.set_colliders(20, 30, 40, 40)
+    ghost.update_layout(actual_map, Vector2(0.5, 0.5))
+
+    assert ghost.movement_speed == 10.0
+
+
 def test_ghost_does_not_enter_a_non_walkable_waypoint() -> None:
     actual_map = make_map([[True, False]])
     ghost = MovementGhost()
