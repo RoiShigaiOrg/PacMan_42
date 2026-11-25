@@ -125,9 +125,9 @@ def test_resuming_invalidates_the_pause_panel_region() -> None:
     scene._MapScene__toggle_pause()
 
     assert scene.game.state.running is True
-    assert scene.dirty_regions == ((60, 30, 40, 40),)
+    assert scene.dirty_regions == ((80, 30, 40, 30),)
     scene.restore_dirty_regions(display, b"")
-    assert display.restored_regions == [(60, 30, 40, 40)]
+    assert display.restored_regions == [(80, 30, 40, 30)]
 
 
 def test_escape_resumes_from_the_pause_menu() -> None:

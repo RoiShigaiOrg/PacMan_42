@@ -33,8 +33,8 @@ DEBUG_PANNEL_X: float = 0.765
 DEBUG_PANNEL_Y: float = 0.2
 PANNEL_COLOR1: Tuple[int, int] = (0xFF0A0A0A, 0xFF000000)
 PANNEL_COLOR2: Tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
-PAUSE_MENU_POSITION: Tuple[float, float] = (0.3, 0.3)
-PAUSE_MENU_SIZE: Tuple[float, float] = (0.2, 0.4)
+PAUSE_MENU_POSITION: Tuple[float, float] = (0.4, 0.3)
+PAUSE_MENU_SIZE: Tuple[float, float] = (0.2, 0.3)
 
 
 class MapScene(Scene):
@@ -329,7 +329,6 @@ class MapScene(Scene):
 
             if input_handler.was_key_pressed(KEY_ESC):
                 self.game.state.running = False
-                # self.display.close()
                 return
             self.__update_player(input_handler, delta_time)
             self.__update_ghosts(delta_time)
