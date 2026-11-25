@@ -325,6 +325,7 @@ class MapScene(Scene):
                 self.__engine.scene_manager.change_scene("main_scene")
 
             if self.__engine.get_config_key("debug"):
+                self.game.state.mark_as_cheated()
                 self.__handle_debug_key(input_handler)
 
             if input_handler.was_key_pressed(KEY_ESC):

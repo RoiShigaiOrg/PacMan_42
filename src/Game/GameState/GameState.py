@@ -43,7 +43,7 @@ class GameState(ABC):
     def __init__(self, lives: int = 3) -> None:
         """init class variables"""
         self.__start_lives = lives
-        self.cheat: bool = False
+        self.__cheat: bool = False
         self.running: bool = True
         self.reset_stats()
 
@@ -85,10 +85,6 @@ class GameState(ABC):
         if value <= 0:
             raise ValueError(f"speed must be positive, not {value}")
         self._speed = min(value, MAX_SPEED)
-
-    def cheat_mod(self, cheat: bool) -> None:
-        """ select cheat/normal mode"""
-        self.cheat = cheat
 
     def time_in_level(self, delta_time: float) -> None:
         """Call once per frame: the time left goes down to 0."""
@@ -151,8 +147,6 @@ class GameState(ABC):
 
     def lose_life(self) -> None:
         """ managing the loss of a life and the death of Pac-Man"""
-        if self.cheat:
-            return
         self.lives = max(0, self.lives - 1)
         self.ghost_combo = 0
         self.state = PacManState.DEAD
@@ -190,3 +184,7 @@ class GameState(ABC):
     def is_over(self) -> bool:
         """ init the end of game"""
         return self.lives <= 0
+
+    def mark_as_cheated(self) -> None:
+        """ Mark the current Game as cheated if DebugMode as been activated. """
+        self.__cheat = True
