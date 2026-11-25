@@ -139,7 +139,7 @@ class MapScene(Scene):
         self.score = Score(self.display.relative_width(0.6), 10, 0xFFFFFFFF)
         self.power_timer = PowerTimer(self.display.relative_width(0.35), 10)
 
-    def __reset_map(self) -> None:
+    def reset_map(self) -> None:
         """ Generate a New map and Reset the entity position """
         self.map = Map(self.__engine, self.game.state.level_seed())
         self.display.clear(0xFF000000)
@@ -198,7 +198,7 @@ class MapScene(Scene):
         self.game.start(self.game.state.mode)
         self.__ghosts = self.__create_ghosts()
         self.__pause_menu.reset_selection()
-        self.__reset_map()
+        self.reset_map()
         self.lives.set_lives(self.game.state.lives)
         self.score.set_score(self.game.state.scores)
         self.power_timer.set_time(self.game.state.power_remaining)
@@ -313,11 +313,11 @@ class MapScene(Scene):
             self.game.state.update_death_recovery(delta_time)
             self.game.state.update_power_remaining(delta_time)
             if self.game.state.is_over():
-                self.__reset_map()
+                self.reset_map()
                 self.__engine.scene_manager.change_scene("game_over_scene")
                 return
             if not self.map.contain_pellet():
-                self.__reset_map()
+                self.reset_map()
                 self.__engine.scene_manager.change_scene("endlevel_scene")
             if self.map.update_pellet_animation(delta_time):
                 self.mark_dirty(*self.map.animated_pellet_regions)
@@ -453,7 +453,7 @@ class MapScene(Scene):
     def __handle_debug_key(self, input_handler: InputHandler) -> None:
         """ Method to handle the debug key with the input_handler. """
         if input_handler.was_key_pressed(KEY_R):
-            self.__reset_map()
+            self.reset_map()
             return
         if input_handler.was_key_pressed(KEY_N):
             for ghost in self.__ghosts.values():
@@ -470,7 +470,6 @@ class MapScene(Scene):
             elif self.game.state.state == PacManState.SUPER:
                 self.game.state.state = PacManState.NORMAL
         if input_handler.was_key_pressed(KEY_X):
-            self.__reset_map()
             self.__engine.scene_manager.change_scene("endlevel_scene")
             return
         self.__debug_pannel.components[0].add_label(
