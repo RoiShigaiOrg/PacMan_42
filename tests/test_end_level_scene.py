@@ -2,7 +2,7 @@
 from typing import Any
 
 from Engine.Graphics.MlxDisplay import MlxDisplay
-from Engine.InputHandler.KeyCode import KEY_ESC
+from Engine.InputHandler.KeyCode import KEY_ENTER, KEY_ESC
 from Game.Scenes.EndLevelScene import EndLevel
 from Game.GameState.GameStateFactory import GameStateFactory
 
@@ -142,3 +142,32 @@ def test_escaping_end_level_keeps_the_bonus_already_awarded() -> None:
 
     assert engine.scene_manager.changes == ["main_scene"]
     assert stats.scores == 300 + (100 * 10) + 200
+
+
+def test_next_level_auto_win_awards_time_bonus_after_skipping_animation() -> None:
+    game = GameStateFactory(lives=1)
+    stats = game.state
+    stats.level_time = 0.0
+    scene, engine, session = make_scene(game)
+
+    scene.render_on_change()
+    score_after_first_level = stats.scores
+    scene.update(0.0, FakeInputHandler({KEY_ENTER}))
+
+    assert stats.level == 2
+    assert stats.level_time == 120.0
+    assert engine.scene_manager.changes == ["game_scene"]
+
+    # Simulate an auto-win on the next level, before its timer has ticked.
+    scene.render_on_change()
+    assert stats.scores == score_after_first_level + 1200 + 200
+
+    scene.render()
+    assert any(
+        "Time  00:00:00 / 00:02:00  +0" in text
+        for text in displayed_text(session)
+    )
+
+    scene.update(20.0, FakeInputHandler())
+    scene.render()
+    assert any("+1200" in text for text in displayed_text(session))

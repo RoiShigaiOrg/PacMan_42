@@ -64,6 +64,7 @@ class EndLevel(Scene):
             input_handler: InputHandler) -> None:
         """Advance the animation or leave the results scene immediately."""
         if input_handler.was_key_pressed(KEY_ENTER):
+            self.__reset_animation()
             self.game.state.next_level()
             self.__engine.scene_manager.change_scene("game_scene")
             return
@@ -180,7 +181,7 @@ class EndLevel(Scene):
         self.__bonus_applied = True
 
     def __reset_animation(self) -> None:
-        """Reset only the display counters; the awarded score stays applied."""
+        """Reset only the display counters, the awarded score stays applied."""
         self.__phase = _AnimationPhase.TIME
         self.__time_score = 0
         self.__lives_counted = 0

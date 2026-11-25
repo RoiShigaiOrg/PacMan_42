@@ -183,7 +183,7 @@ class GameState(ABC):
             self._speed = self._speed + SPEED_INCREASE
         self.level += 1
         self.ghost_combo = 0
-        self.level_time = 0.0
+        self.level_time = LEVEL_TIME
         self.state = PacManState.NORMAL
         self._death_recovery_remaining = 0.0
 

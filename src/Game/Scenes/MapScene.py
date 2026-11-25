@@ -469,6 +469,7 @@ class MapScene(Scene):
             elif self.game.state.state == PacManState.SUPER:
                 self.game.state.state = PacManState.NORMAL
         if input_handler.was_key_pressed(KEY_X):
+            self.__reset_map()
             self.__engine.scene_manager.change_scene("endlevel_scene")
             return
         self.__debug_pannel.components[0].add_label(
