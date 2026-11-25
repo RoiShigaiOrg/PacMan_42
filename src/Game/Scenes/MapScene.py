@@ -49,7 +49,7 @@ class MapScene(Scene):
         self.__engine = engine
         self.game = game
         self.display = display
-        self.map = Map(engine)
+        self.map = Map(engine, self.game.state.level_seed())
         self.display.clear(0xFF000000)
         self.__configure_map_layout()
         self.__reference_cell_width = self.map.cell_size[0]
@@ -141,7 +141,7 @@ class MapScene(Scene):
 
     def __reset_map(self) -> None:
         """ Generate a New map and Reset the entity position """
-        self.map = Map(self.__engine)
+        self.map = Map(self.__engine, self.game.state.level_seed())
         self.display.clear(0xFF000000)
         self.__configure_map_layout()
         self.map.draw(self.display)

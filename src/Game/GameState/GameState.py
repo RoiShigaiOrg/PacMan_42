@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from enum import Enum
 from pathlib import Path
 from typing import ClassVar
+import random
 
 PELLET_POINTS: int = 10
 POWER_PELLET_POINTS: int = 50
@@ -46,6 +47,7 @@ class GameState(ABC):
         self.__cheat: bool = False
         self.running: bool = True
         self.reset_stats()
+        self._seed: int = 56
 
     @property
     @abstractmethod
@@ -185,6 +187,17 @@ class GameState(ABC):
         """ init the end of game"""
         return self.lives <= 0
 
+    def cheated(self) -> bool:
+        """ Return if the actual Game is cheated or not. """
+        return self.__cheat
     def mark_as_cheated(self) -> None:
         """ Mark the current Game as cheated if DebugMode as been activated. """
         self.__cheat = True
+
+    def level_seed(self) -> int:
+        """ Return the seed for the actual level generation. """
+        if self.level == 1:
+            return self._seed
+        else:
+            self._seed = random.randint(0, 100)
+            return self._seed

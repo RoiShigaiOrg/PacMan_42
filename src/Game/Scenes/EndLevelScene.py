@@ -66,6 +66,7 @@ class EndLevel(Scene):
         if input_handler.was_key_pressed(KEY_ENTER):
             self.__reset_animation()
             self.game.state.next_level()
+            print(f"next level")
             self.__engine.scene_manager.change_scene("game_scene")
             return
         if input_handler.was_key_pressed(KEY_ESC):
