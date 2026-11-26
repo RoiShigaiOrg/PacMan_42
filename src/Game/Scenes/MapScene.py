@@ -56,7 +56,10 @@ class MapScene(Scene):
         self.map.draw(display)
         self.__player: Player = Player(engine)
         self.__player.InitPlayer(
-            display, self.map, self.__reference_cell_width
+            display,
+            self.map,
+            game.state.speed,
+            self.__reference_cell_width
         )
         self.__ghosts: Dict[str, Ghost] = self.__create_ghosts()
         self.__ghost_targets: dict[
@@ -153,7 +156,10 @@ class MapScene(Scene):
                 )
         self.__player = Player(self.__engine)
         self.__player.InitPlayer(
-            self.display, self.map, self.__reference_cell_width
+            self.display,
+            self.map,
+            self.game.state.speed,
+            self.__reference_cell_width
         )
         self.__ghost_targets.clear()
         for ghost in self.__ghosts.values():
@@ -351,6 +357,7 @@ class MapScene(Scene):
         old_position = self.__player.position
         old_center = self.__player.collider.world_position
         old_visual_state = self.__player.visual_state
+        self.__player.super = (self.game.state.state == PacManState.SUPER)
         self.__player.update_direction(
             input_handler, self.map, self.__physics, delta_time
         )

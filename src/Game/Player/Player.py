@@ -52,7 +52,7 @@ class Player(Entity):
             raise ValueError("movement_speed must be positive")
         self.__engine = engine
         self._movement_speed = movement_speed
-        self.__base_movement_speed = movement_speed
+        self._base_movement_speed = movement_speed
         self.__reference_cell_width: int | None = None
         self._direction = Vector2(0.0, 0.0)
         self._requested_direction: Vector2 | None = None
@@ -69,6 +69,7 @@ class Player(Entity):
                 ("down", "walk_down"),
             )
         }
+        self._super: bool = False
         animation_handler = AnimationHandler(player_animations)
         self.__animation_handler = animation_handler
         if self.__animation_handler is not None:
@@ -78,6 +79,7 @@ class Player(Entity):
             self,
             display: MlxDisplay,
             actual_map: Map,
+            speed_mult: float,
             reference_cell_width: int | None = None,
     ) -> None:
         """
@@ -88,7 +90,6 @@ class Player(Entity):
         with the right size.
         """
         map_center: Tuple[int, int] = actual_map.center()
-        print(f"map_center: {map_center} map size: {actual_map.size()}")
         self._width, self._height = actual_map.cell_size
         self.__reference_cell_width = (
             self._width
@@ -98,7 +99,7 @@ class Player(Entity):
         if self.__reference_cell_width <= 0:
             raise ValueError("reference_cell_width must be positive")
         self._movement_speed = (
-            self.__base_movement_speed
+            self._base_movement_speed
             * self._width / self.__reference_cell_width
         )
         map_pos_x, map_pos_y = actual_map.grid_origin
@@ -132,7 +133,18 @@ class Player(Entity):
                     pos_y + self._height / 2,
                     )
                 )
+        self._base_movement_speed = MOVEMENT_SPEED * speed_mult
         self._sync_graphics_position()
+
+    @property
+    def super(self) -> bool:
+        """ Getter Property for Player State. """
+        return self._super
+
+    @super.setter
+    def super(self, value: bool):
+        """ Setter Property for Player State. """
+        self._super = value
 
     @property
     def collider(self) -> Collider:
@@ -168,7 +180,7 @@ class Player(Entity):
         if self.__reference_cell_width is None:
             self.__reference_cell_width = old_width
         self._movement_speed = (
-            self.__base_movement_speed
+            self._base_movement_speed
             * self._width / self.__reference_cell_width
         )
         self._collider.shape = AABB(Vector2(
@@ -215,7 +227,11 @@ class Player(Entity):
             self.__sync_animation()
             return
 
-        remaining_distance = self._movement_speed * delta_time
+        if not self._super:
+            remaining_distance = self._movement_speed * delta_time
+        else:
+            remaining_distance = 1.5 * self._movement_speed * delta_time
+
         max_step = min(self._width, self._height) / 2
         wall_colliders = actual_map.wall_colliders()
         grid_origin = actual_map.grid_origin
