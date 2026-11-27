@@ -45,7 +45,6 @@ class GameState(ABC):
 
     def __init__(self,  engine: Engine) -> None:
         """init class variables"""
-        self.__cheat: bool = False
         self.running: bool = True
         self._seed: int = 56
         self.engine = engine
@@ -68,8 +67,10 @@ class GameState(ABC):
 
     def reset_stats(self) -> None:
         """ initialize variables for the start of a game/level"""
+        self.__cheat: bool = False
         self.lives: int = self.__start_lives
         self._speed: float = 1.0
+        self.speed = 1.0
         self.level_time: float = self.engine.get_config_key("level_time")
         self.scores: int = 0
         self.level: int = 1
@@ -190,7 +191,7 @@ class GameState(ABC):
         """ init the next level"""
         step_level = self.engine.get_config_key("step_level")
         if (self.level - 1) % step_level == 0:
-            self._speed = self._speed + self.engine.get_config_key(
+            self.speed = self._speed + self.engine.get_config_key(
                 "speed_increase")
         self.level += 1
         self.ghost_combo = 0
@@ -205,8 +206,9 @@ class GameState(ABC):
     def cheated(self) -> bool:
         """ Return if the actual Game is cheated or not. """
         return self.__cheat
+
     def mark_as_cheated(self) -> None:
-        """ Mark the current Game as cheated if DebugMode as been activated. """
+        """Mark the current run as cheated."""
         self.__cheat = True
 
     def level_seed(self) -> int:

@@ -13,6 +13,7 @@ from .Scenes.GameOverScene import GameOverScene
 from .GameState.GameStateFactory import GameStateFactory
 from .Scenes.ScoreScene import ScoreScene
 from .Loader import GameConfigLoader
+from .Scenes.CheatScene import CheatScene
 
 
 class PacMan(Application):
@@ -74,7 +75,13 @@ class PacMan(Application):
                 "mode_scene": ModeScene(
                     self.engine,
                     self.engine.create_display(self.dimension),
-                    self.game)
+                    self.game,
+                ),
+                "cheat_scene": CheatScene(
+                    self.engine,
+                    self.engine.create_display(self.dimension),
+                    self.game,
+                )
             }
         )
 

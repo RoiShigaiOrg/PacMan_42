@@ -1,5 +1,6 @@
-from Game.GameState import PacManState
+from Game.GameState import GameMode, PacManState
 from Game.GameState.ArcadeMode import ArcadeMode
+from Game.GameState.GameStateFactory import GameStateFactory
 from game_engine_stub import FakeGameEngine
 
 
@@ -50,9 +51,31 @@ def test_death_state_expires_after_shared_recovery_duration() -> None:
     assert stats.death_recovery_remaining == 0.0
 
 
-def test_reset_keeps_modes() -> None:
+def test_reset_clears_run_values_and_cheat_marker() -> None:
     stats = ArcadeMode(FakeGameEngine())
-    stats.cheat_mod(True)
+    stats.mark_as_cheated()
     stats.add_point(500)
+    stats.lives = 1
+    stats.speed = 2.0
+
     stats.reset_stats()
-    assert stats.scores == 0 and stats.cheat
+
+    assert stats.scores == 0
+    assert stats.lives == 3
+    assert stats.speed == 1.0
+    assert not stats.cheated()
+
+
+def test_factory_start_replaces_cheated_state_with_fresh_config() -> None:
+    game = GameStateFactory(FakeGameEngine(lives=2))
+    previous = game.state
+    previous.lives = 5
+    previous.scores = 9000
+    previous.speed = 2.0
+    previous.mark_as_cheated()
+
+    current = game.start(GameMode.NORMAL)
+
+    assert current is not previous
+    assert (current.lives, current.scores, current.speed) == (2, 0, 1.0)
+    assert not current.cheated()

@@ -1,0 +1,110 @@
+from Engine import Scene
+from Engine.Engine import Engine
+from Engine.Graphics.MlxDisplay import MlxDisplay
+from Engine.InputHandler import InputHandler
+from Engine.InputHandler.KeyCode import KEY_ESC
+from Game.GameState.GameStateFactory import GameStateFactory
+
+
+BLACK: int = 0xFF000000
+WHITE: int = 0xFFFFFFFF
+GREY: int = 0xFF9A9A9A
+SCORE_STEP: int = 1000
+SPEED_STEP: float = 0.1
+MIN_SPEED: float = 0.1
+
+
+class CheatScene(Scene):
+    """Edit values on the active run without changing engine config."""
+
+    def __init__(
+            self,
+            engine: Engine,
+            display: MlxDisplay,
+            game: GameStateFactory,
+    ) -> None:
+        super().__init__()
+        self.__engine = engine
+        self.__display = display
+        self.__game = game
+        self.__selection = 0
+
+    def update(
+            self,
+            delta_time: float,
+            input_handler: InputHandler,
+    ) -> None:
+        """Select a stat, adjust it, or return to the running game."""
+        if input_handler.was_key_pressed(KEY_ESC):
+            self.__engine.scene_manager.change_scene("game_scene")
+            return
+
+        if input_handler.was_key_pressed(
+                self.__engine.get_config_key("UP")):
+            self.__selection = (self.__selection - 1) % 3
+            return
+        if input_handler.was_key_pressed(
+                self.__engine.get_config_key("DOWN")):
+            self.__selection = (self.__selection + 1) % 3
+            return
+
+        if input_handler.was_key_pressed(
+                self.__engine.get_config_key("LEFT")):
+            self.__adjust(-1)
+        elif input_handler.was_key_pressed(
+                self.__engine.get_config_key("RIGHT")):
+            self.__adjust(1)
+
+    def render_on_change(self) -> None:
+        """Draw the cheat menu when it becomes the active scene."""
+        self.__display.clear_window()
+        self.__draw()
+
+    def render(self) -> None:
+        """Redraw the small menu so changed values are immediately visible."""
+        self.__draw()
+
+    def on_resolution_changed(self) -> None:
+        """The next render uses the display's current dimensions."""
+
+    def __adjust(self, step: int) -> None:
+        state = self.__game.state
+        if self.__selection == 0:
+            state.lives = max(0, state.lives + step)
+        elif self.__selection == 1:
+            state.scores = max(0, state.scores + step * SCORE_STEP)
+        else:
+            state.speed = max(
+                MIN_SPEED,
+                state.speed + step * SPEED_STEP,
+            )
+        state.mark_as_cheated()
+
+    def __draw(self) -> None:
+        state = self.__game.state
+        self.__display.clear(BLACK)
+        self.__display.render()
+
+        x = self.__display.relative_width(0.25)
+        y = self.__display.relative_height(0.2)
+        line_height = max(24, self.__display.relative_height(0.06))
+        self.__display.write_text(x, y, WHITE, "DEBUG CHEATS")
+        rows = (
+            f"Lives: {state.lives}",
+            f"Score: {state.scores}",
+            f"Speed: {state.speed:.1f}x",
+        )
+        for index, text in enumerate(rows):
+            marker = "> " if index == self.__selection else "  "
+            self.__display.write_text(
+                x,
+                y + (index + 1) * line_height,
+                WHITE,
+                marker + text,
+            )
+        self.__display.write_text(
+            x,
+            y + 5 * line_height,
+            GREY,
+            "UP/DOWN: SELECT  LEFT/RIGHT: CHANGE  ESC: RETURN",
+        )

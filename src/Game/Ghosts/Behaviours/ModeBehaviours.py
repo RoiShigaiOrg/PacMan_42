@@ -185,7 +185,12 @@ class EatenBehaviour(GhostBehaviour):
             self._wait_remaining = self._wait_duration
             return MovementResult(handled=True)
 
-        step = min(DEATH_MOVEMENT_SPEED * delta_time, distance)
+        speed_multiplier = (
+            context.game_state.speed if context.game_state is not None else 1.0
+        )
+        step = min(
+            DEATH_MOVEMENT_SPEED * speed_multiplier * delta_time, distance
+        )
         ghost._move(displacement.normalized() * step)
         if step >= distance:
             self._wait_remaining = self._wait_duration

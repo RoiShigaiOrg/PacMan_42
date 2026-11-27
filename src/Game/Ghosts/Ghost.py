@@ -309,7 +309,10 @@ class Ghost(Entity):
         if self.path_complete:
             return
 
-        remaining_distance = self._movement_speed * delta_time
+        speed_multiplier = game_state.speed if game_state is not None else 1.0
+        remaining_distance = (
+            self._movement_speed * speed_multiplier * delta_time
+        )
         cell_width, cell_height = actual_map.cell_size
         max_step = min(cell_width, cell_height) / 2
         grid_origin_x, grid_origin_y = actual_map.grid_origin

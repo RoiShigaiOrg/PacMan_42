@@ -79,7 +79,6 @@ class Player(Entity):
             self,
             display: MlxDisplay,
             actual_map: Map,
-            speed_mult: float,
             reference_cell_width: int | None = None,
     ) -> None:
         """
@@ -133,7 +132,6 @@ class Player(Entity):
                     pos_y + self._height / 2,
                     )
                 )
-        self._base_movement_speed = MOVEMENT_SPEED * speed_mult
         self._sync_graphics_position()
 
     @property
@@ -142,7 +140,7 @@ class Player(Entity):
         return self._super
 
     @super.setter
-    def super(self, value: bool):
+    def super(self, value: bool) -> None:
         """ Setter Property for Player State. """
         self._super = value
 
@@ -214,6 +212,7 @@ class Player(Entity):
             actual_map: Map,
             physics: PhysicsEngine,
             delta_time: float,
+            speed_multiplier: float = 1.0,
     ) -> None:
         """
         Buffer directional input and move when the physics query permits it.
@@ -227,10 +226,16 @@ class Player(Entity):
             self.__sync_animation()
             return
 
+        if speed_multiplier <= 0:
+            raise ValueError("speed_multiplier must be positive")
         if not self._super:
-            remaining_distance = self._movement_speed * delta_time
+            remaining_distance = (
+                self._movement_speed * speed_multiplier * delta_time
+            )
         else:
-            remaining_distance = 1.2 * self._movement_speed * delta_time
+            remaining_distance = (
+                1.2 * self._movement_speed * speed_multiplier * delta_time
+            )
 
         max_step = min(self._width, self._height) / 2
         wall_colliders = actual_map.wall_colliders()

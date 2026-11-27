@@ -164,6 +164,20 @@ def test_player_moves_smoothly_and_graphics_follow_collider() -> None:
     assert player.direction == Vector2(1.0, 0.0)
 
 
+def test_game_speed_multiplier_scales_player_movement_immediately() -> None:
+    player = make_player()
+
+    player.update_direction(
+        FakeInput(pressed={KEY_D}, down={KEY_D}),
+        FakeMap(),  # type: ignore[arg-type]
+        PhysicsEngine(),
+        0.025,
+        speed_multiplier=2.0,
+    )
+
+    assert player.collider.world_position == Vector2(31.0, 25.0)
+
+
 def test_player_uses_the_engine_movement_key_config() -> None:
     engine = FakeEngine()
     engine.config["RIGHT"] = KEY_RIGHT

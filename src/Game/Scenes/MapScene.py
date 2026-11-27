@@ -4,7 +4,7 @@ from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.InputHandler import InputHandler
 from ..GameState import PacManState
 from Engine.InputHandler.KeyCode import (
-        KEY_ESC, KEY_C, KEY_B, KEY_X, KEY_N, KEY_R
+        KEY_ESC, KEY_C, KEY_B, KEY_X, KEY_N, KEY_R, KEY_F1
     )
 from ..MapGeneration.MapGeneration import Map
 from ..MapGeneration import (
@@ -58,7 +58,6 @@ class MapScene(Scene):
         self.__player.InitPlayer(
             display,
             self.map,
-            game.state.speed,
             self.__reference_cell_width
         )
         self.__ghosts: Dict[str, Ghost] = self.__create_ghosts()
@@ -130,7 +129,7 @@ class MapScene(Scene):
                 ("RESUME", "SETTINGS", "QUIT TO MAIN MENU"),
         ):
             component.add_label(label)
-        self.__debug_pannel.components[4].add_label("press [C] to config")
+        self.__debug_pannel.components[4].add_label("F1: CHEATS")
         if self.__engine.get_config_key("debug"):
             self.__debug_pannel.render(
                     self.display,
@@ -158,7 +157,6 @@ class MapScene(Scene):
         self.__player.InitPlayer(
             self.display,
             self.map,
-            self.game.state.speed,
             self.__reference_cell_width
         )
         self.__ghost_targets.clear()
@@ -332,6 +330,9 @@ class MapScene(Scene):
 
             if self.__engine.get_config_key("debug"):
                 self.game.state.mark_as_cheated()
+                if input_handler.was_key_pressed(KEY_F1):
+                    self.__engine.scene_manager.change_scene("cheat_scene")
+                    return
                 self.__handle_debug_key(input_handler)
 
             if input_handler.was_key_pressed(KEY_ESC):
@@ -359,7 +360,11 @@ class MapScene(Scene):
         old_visual_state = self.__player.visual_state
         self.__player.super = (self.game.state.state == PacManState.SUPER)
         self.__player.update_direction(
-            input_handler, self.map, self.__physics, delta_time
+            input_handler,
+            self.map,
+            self.__physics,
+            delta_time,
+            self.game.state.speed,
         )
         self.__consume_player_pellet()
         new_position = self.__player.position
@@ -467,15 +472,11 @@ class MapScene(Scene):
                 ghost.change_behaviour(Behaviour.DEAD)
             return
         if input_handler.was_key_pressed(KEY_B):
-            if self.game.state == PacManState.NORMAL:
-                self.game.state = PacManState.SUPER
-            elif self.game.state == PacManState.SUPER:
-                self.game.state = PacManState.NORMAL
-            return
-            if self.game.state.state == PacManState.NORMAL:
+            if self.game.state.state is PacManState.NORMAL:
                 self.game.state.state = PacManState.SUPER
-            elif self.game.state.state == PacManState.SUPER:
+            elif self.game.state.state is PacManState.SUPER:
                 self.game.state.state = PacManState.NORMAL
+            return
         if input_handler.was_key_pressed(KEY_X):
             self.__engine.scene_manager.change_scene("endlevel_scene")
             return
