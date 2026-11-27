@@ -140,10 +140,9 @@ class MainScene(Scene):
         self.__pannel[self.__select_iter].callback()
 
     def _start_game(self) -> None:
-        """Start a fresh game and enter its scene."""
+        """ Go the Game Selection Scene. """
         if self.__start_game is not None:
-            self.__start_game()
-        self.__engine.scene_manager.change_scene("game_scene")
+            self.__engine.scene_manager.change_scene("mode_scene")
 
     def _leaderboard(self) -> None:
         """ Go to the LeaderBoard Scene """

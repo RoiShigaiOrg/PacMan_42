@@ -124,4 +124,4 @@ def test_main_scene_starts_a_fresh_game_before_entering_game_scene() -> None:
     scene.update(0.0, FakeInput(KEY_ENTER))
 
     assert starts == [True]
-    assert engine.scene_manager.changed_scenes == ["game_scene"]
+    assert engine.scene_manager.changed_scenes == ["mode_scene"]

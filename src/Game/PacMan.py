@@ -5,6 +5,7 @@ from .Scenes.MainScene import MainScene
 from .Scenes.MapScene import MapScene
 from .Scenes.OptionScene import OptionScene
 from .Scenes.EndLevelScene import EndLevel
+from .Scenes.ModeScene import ModeScene
 from Engine.Graphics.MlxDisplay import MlxDisplay
 from typing import Tuple
 from pathlib import Path
@@ -25,7 +26,7 @@ class PacMan(Application):
     def __init__(self, config_file: Path) -> None:
         """ Init Method of the PacMan """
         self.engine: Engine = Engine("Pac-Man", GameConfigLoader(config_file))
-        self.game: GameStateFactory = GameStateFactory()
+        self.game: GameStateFactory = GameStateFactory(self.engine)
         self.color: str
         self.dimension: Tuple[int, int] = self.engine.get_config_key(
             "dimension"
@@ -69,7 +70,11 @@ class PacMan(Application):
                 "option_scene": OptionScene(
                     self.engine,
                     self.engine.create_display(self.dimension),
-                )
+                ),
+                "mode_scene": ModeScene(
+                    self.engine,
+                    self.engine.create_display(self.dimension),
+                    self.game)
             }
         )
 
