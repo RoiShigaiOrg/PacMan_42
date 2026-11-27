@@ -5,6 +5,7 @@ from typing import ClassVar
 import random
 
 PELLET_POINTS: int = 10
+BONUS_LIFE_POINT: int = 2000
 POWER_PELLET_POINTS: int = 50
 POWER_DURATION: float = 10.0
 GHOST_POINTS: tuple[int, ...] = (200, 400, 800, 1600)
@@ -76,6 +77,7 @@ class GameState(ABC):
         self._death_recovery_remaining: float = 0.0
         self.play_time: float = 0.0
         self._power_remaining: float = 0.0
+        self.perfect: bool = False
 
     @property
     def speed(self) -> float:
@@ -101,6 +103,10 @@ class GameState(ABC):
         if not self.extra_life_given and self.scores >= EXTRA_LIFE_SCORE:
             self.lives += 1
             self.extra_life_given = True
+        elif (not self.extra_life_given
+              and self.scores >= EXTRA_LIFE_SCORE
+              and self.lives == 4):
+            self.scores += BONUS_LIFE_POINT
 
     def eat_pac_dot(self) -> None:
         """add value point of pellet"""

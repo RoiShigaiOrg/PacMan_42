@@ -230,7 +230,7 @@ class Player(Entity):
         if not self._super:
             remaining_distance = self._movement_speed * delta_time
         else:
-            remaining_distance = 1.5 * self._movement_speed * delta_time
+            remaining_distance = 1.2 * self._movement_speed * delta_time
 
         max_step = min(self._width, self._height) / 2
         wall_colliders = actual_map.wall_colliders()
