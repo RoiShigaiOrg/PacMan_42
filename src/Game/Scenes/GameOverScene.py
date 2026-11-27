@@ -76,29 +76,15 @@ class GameOverScene(Scene):
         self.__stats.reset_stats()
         self.__engine.scene_manager.change_scene(scene)
 
-    def __format_time(self) -> str:
-        """ Format the time in '00:00:00' model """
-        hour: int = int(self.__stats.play_time // 3600)
-        minutes: int = int(self.__stats.play_time // 60)
-        seconds: int = int(self.__stats.play_time % 60)
-        res: str = ""
-
-        if hour < 10:
-            res = f"{res}0{hour}:"
-        else:
-            res = f"{res}{hour}:"
-        if minutes < 10:
-            res = f"{res}0{minutes}:"
-        else:
-            res = f"{res}{minutes}:"
-        if seconds < 10:
-            res = f"{res}0{seconds}"
-        else:
-            res = f"{res}{seconds}"
-        return res
+    def __format_time(self, time: int) -> str:
+        """Format a duration as ``HH:MM:SS``."""
+        hours, remainder = divmod(max(0, time), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
     def render(self) -> None:
         """ Present the image, then write the texts over it """
+        time: int = int(self.__stats.play_time)
         bar_pos = (
             self.__display.relative_width(0.35),
             self.__display.relative_height(0.6),
@@ -109,4 +95,4 @@ class GameOverScene(Scene):
         self.__display.write_text(bar_pos[0] + 100, bar_pos[1] - 70, WHITE,
                                   f"Your score : {self.__stats.scores}")
         self.__display.write_text(bar_pos[0] + 100, bar_pos[1] - 40, WHITE,
-                                  f"Your time  : {self.__format_time()}")
+                                  f"Your time  : {self.__format_time(time)}")
