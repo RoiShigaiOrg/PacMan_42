@@ -163,6 +163,8 @@ class GameState(ABC):
     def lose_life(self) -> None:
         """ managing the loss of a life and the death of Pac-Man"""
         self.lives = max(0, self.lives - 1)
+        if self.extra_life_given:
+            self.extra_life_given = False
         self.ghost_combo = 0
         self.state = PacManState.DEAD
         self._death_recovery_remaining = self.engine.get_config_key(

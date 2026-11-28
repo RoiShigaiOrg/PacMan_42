@@ -61,12 +61,14 @@ class GameOverScene(Scene):
             ) -> None:
         """ Save the score when the player validates a login """
         login = self.__bar.update(input_handler)
-        if login is not None and not self.game.cheated():
+        if login is not None and not self.__game.state.cheated():
             self.__file_manager.store(ScoreLoader(
                     self.__stats.score_file,
                     score={"login": login,
                            "score": self.__stats.scores,
                            "time": int(self.__stats.play_time)}))
+            self.__leave("score_scene")
+        elif login is not None:
             self.__leave("score_scene")
         elif input_handler.was_key_pressed(KEY_ESC):
             self.__leave("main_scene")
