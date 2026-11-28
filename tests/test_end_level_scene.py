@@ -99,6 +99,60 @@ def test_end_level_applies_time_and_life_bonus_once() -> None:
     assert stats.scores == 500 + (90 * 10) + (2 * 200) + 50
 
 
+def test_end_level_bonus_crossing_milestone_awards_and_shows_extra_life(
+) -> None:
+    game = GameStateFactory(FakeGameEngine(lives=3))
+    stats = game.state
+    stats.scores = 9900
+    stats.level_time = 0.0
+    scene, _, session = make_scene(game)
+
+    scene.render_on_change()
+
+    assert stats.scores == 10500
+    assert stats.lives == 4
+
+    scene.update(0.1, FakeInputHandler())
+    scene.render()
+
+    assert any(
+        "Milestone reward  +1 life" in text
+        for text in displayed_text(session)
+    )
+
+
+def test_end_level_bonus_crossing_milestone_awards_and_shows_extra_score(
+) -> None:
+    game = GameStateFactory(FakeGameEngine(lives=4))
+    stats = game.state
+    stats.scores = 9900
+    stats.level_time = 0.0
+    scene, _, session = make_scene(game)
+
+    scene.render_on_change()
+
+    # Four remaining lives yield 800 level-bonus points, crossing 10,000;
+    # the already-full life count converts that milestone to 2,000 points.
+    assert stats.scores == 12700
+    assert stats.lives == 4
+
+    scene.update(0.1, FakeInputHandler())
+    scene.render()
+
+    assert any(
+        "Milestone reward  +2000 points" in text
+        for text in displayed_text(session)
+    )
+
+    scene.update(1.5, FakeInputHandler())
+    scene.update(2.0, FakeInputHandler())
+    scene.render()
+    assert any("Score  12700" in text for text in displayed_text(session))
+
+    scene.render_on_change()
+    assert stats.scores == 12700
+
+
 def test_end_level_animates_time_then_lives_then_final_score() -> None:
     game = GameStateFactory(FakeGameEngine(lives=2))
     stats = game.state
@@ -145,7 +199,8 @@ def test_escaping_end_level_keeps_the_bonus_already_awarded() -> None:
     assert stats.scores == 300 + (100 * 10) + 200
 
 
-def test_next_level_auto_win_awards_time_bonus_after_skipping_animation() -> None:
+def test_next_level_auto_win_awards_time_bonus_after_skipping_animation(
+) -> None:
     game = GameStateFactory(lives=1)
     stats = game.state
     stats.level_time = 0.0

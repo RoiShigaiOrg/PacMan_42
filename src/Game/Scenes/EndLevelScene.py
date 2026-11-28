@@ -46,6 +46,8 @@ class EndLevel(Scene):
         self.__time_limit: int = 0
         self.__time_bonus: int = 0
         self.__life_bonus: int = 0
+        self.__milestone_lives: int = 0
+        self.__milestone_score: int = 0
         self.__final_score: int = 0
         self.__bonus_applied: bool = False
 
@@ -121,6 +123,23 @@ class EndLevel(Scene):
                 f"Lives  {self.__cached_lives}  +{self.__life_score}",
             )
 
+        if (
+                self.__phase is not _AnimationPhase.TIME
+                and (self.__milestone_lives or self.__milestone_score)
+        ):
+            rewards: list[str] = []
+            if self.__milestone_lives:
+                label = "life" if self.__milestone_lives == 1 else "lives"
+                rewards.append(f"+{self.__milestone_lives} {label}")
+            if self.__milestone_score:
+                rewards.append(f"+{self.__milestone_score} points")
+            self.__display.write_text(
+                text_x,
+                self.__display.relative_height(0.53),
+                WHITE,
+                f"Milestone reward  {' / '.join(rewards)}",
+            )
+
         if self.__phase in (
                 _AnimationPhase.SCORE,
                 _AnimationPhase.COMPLETE):
@@ -180,10 +199,16 @@ class EndLevel(Scene):
         self.__elapsed_time = self.__time_limit - remaining_seconds
         self.__time_bonus = remaining_seconds * TIME_POINTS_PER_SECOND
         self.__life_bonus = self.__cached_lives * LIFE_POINTS
-        self.__final_score = (
-            self.__cached_score + self.__time_bonus + self.__life_bonus
+        bonus_points = self.__time_bonus + self.__life_bonus
+        self.game.state.add_point(bonus_points)
+        self.__milestone_lives = max(
+            0, self.game.state.lives - self.__cached_lives
         )
-        self.game.state.scores = self.__final_score
+        self.__milestone_score = max(
+            0,
+            self.game.state.scores - self.__cached_score - bonus_points,
+        )
+        self.__final_score = self.game.state.scores
         self.__bonus_applied = True
 
     def __reset_animation(self) -> None:

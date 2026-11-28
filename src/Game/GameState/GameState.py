@@ -49,6 +49,9 @@ class GameState(ABC):
         self._seed: int = 56
         self.engine = engine
         self.__start_lives = engine.get_config_key("lives")
+        self.__extra_life_milestone: int = self.engine.get_config_key(
+                "extra_life"
+            )
         self.reset_stats()
 
     @property
@@ -75,6 +78,9 @@ class GameState(ABC):
         self.scores: int = 0
         self.level: int = 1
         self.ghost_combo: int = 0
+        self.__extra_life_milestone = self.engine.get_config_key(
+                "extra_life"
+            )
         self.extra_life_given: bool = False
         self.state: PacManState = PacManState.NORMAL
         self._death_recovery_remaining: float = 0.0
@@ -102,15 +108,20 @@ class GameState(ABC):
 
     def add_point(self, points: int) -> None:
         """ increases the score"""
+        old_score = self.scores
         self.scores += points
-        if (not self.extra_life_given
-                and self.scores >= self.engine.get_config_key("extra_life")):
-            self.lives += 1
-            self.extra_life_given = True
-        elif (not self.extra_life_given
-              and self.scores >= EXTRA_LIFE_SCORE
-              and self.lives == 4):
-            self.scores += BONUS_LIFE_POINT
+        interval = int(self.engine.get_config_key("extra_life"))
+
+        milestones_crossed = max(
+            0,
+            self.scores // interval - old_score // interval,
+        )
+
+        for _ in range(milestones_crossed):
+            if self.lives < 4:
+                self.lives += 1
+            else:
+                self.scores += BONUS_LIFE_POINT
 
     def eat_pac_dot(self) -> None:
         """add value point of pellet"""
