@@ -14,6 +14,7 @@ from .GameState.GameStateFactory import GameStateFactory
 from .Scenes.ScoreScene import ScoreScene
 from .Loader import GameConfigLoader
 from .Scenes.CheatScene import CheatScene
+from .Scenes.InstructionScene import InstructionScene
 
 
 class PacMan(Application):
@@ -81,6 +82,10 @@ class PacMan(Application):
                     self.engine,
                     self.engine.create_display(self.dimension),
                     self.game,
+                ),
+                "instruction_scene": InstructionScene(
+                    self.engine,
+                    self.engine.create_display(self.dimension),
                 )
             }
         )

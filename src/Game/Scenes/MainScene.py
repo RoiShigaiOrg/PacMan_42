@@ -12,6 +12,7 @@ PANNEL_POSITIONS: tuple[tuple[float, float], ...] = (
     (0.3, 0.55),
     (0.3, 0.6),
     (0.3, 0.65),
+    (0.3, 0.70),
 )
 PANNEL_SIZE: tuple[float, float] = (0.4, 0.05)
 PANNEL_COLOR: tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
@@ -45,11 +46,12 @@ class MainScene(Scene):
                 TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._start_game),
                 TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._leaderboard),
                 TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._settings),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._instruction),
                 TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._exit),
             ]
         for pannel, label in zip(
                 self.__pannel,
-                ("Start Game", "LeaderBoard", "Settings", "Exit"),
+                ("Start Game", "LeaderBoard", "Settings", "Instruction","Exit"),
         ):
             pannel.add_label(label)
         self.__select_iter = 0
@@ -151,6 +153,10 @@ class MainScene(Scene):
     def _settings(self) -> None:
         """ Go to the Settings Scene """
         self.__engine.scene_manager.change_scene("option_scene")
+
+    def _instruction(self) -> None:
+        """ Go to the instruction Scene """
+        self.__engine.scene_manager.change_scene("instruction_scene")
 
     def _exit(self) -> None:
         """ Exit the Game """

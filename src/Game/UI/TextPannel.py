@@ -62,6 +62,7 @@ class TextPannel(Component):
                     pos[0], pos[1],
                     self._color[0],
                 )
+            print("bite")
             if self.__text_box is not None:
                 self.__shape.add_text(self.__text_box, TEXT_CENTER)
         else:

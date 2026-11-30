@@ -3,6 +3,7 @@ from .OptionScene import OptionScene
 from .MapScene import MapScene
 from .EndLevelScene import EndLevel
 from .CheatScene import CheatScene
+from .InstructionScene import InstructionScene
 
 __all__ = [
         "MainScene",
@@ -12,4 +13,5 @@ __all__ = [
         "EndLevel",
         "OptionScene",
         "CheatScene",
+        "InstructionScene",
         ]
