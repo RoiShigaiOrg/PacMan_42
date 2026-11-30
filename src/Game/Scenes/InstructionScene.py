@@ -10,9 +10,9 @@ CONTROL_POSITIONS = (0.1, 0.2)
 DEBUG_POSITIONS = (0.32, 0.4, 0.48)
 RULE_POSITIONS = (0.6, 0.66, 0.72, 0.78)
 DEBUG_ROWS = (
-    "F1: Open cheats     R: Reset map",
-    "N: Kill ghosts      B: Toggle Super",
-    "X: End level        ESC: Return",
+    "F1: Open cheats     F2: Reset map",
+    "F3: Kill ghosts      F4: Toggle Super",
+    "F5: End level        ESC: Return",
 )
 GAME_RULES = (
     "Eat all Pellet to complete the level",

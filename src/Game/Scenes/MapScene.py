@@ -4,7 +4,7 @@ from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.InputHandler import InputHandler
 from ..GameState import PacManState
 from Engine.InputHandler.KeyCode import (
-        KEY_ESC, KEY_C, KEY_B, KEY_X, KEY_N, KEY_R, KEY_F1
+        KEY_ESC, KEY_C, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5
     )
 from ..MapGeneration.MapGeneration import Map
 from ..MapGeneration import (
@@ -505,20 +505,20 @@ class MapScene(Scene):
 
     def __handle_debug_key(self, input_handler: InputHandler) -> None:
         """ Method to handle the debug key with the input_handler. """
-        if input_handler.was_key_pressed(KEY_R):
+        if input_handler.was_key_pressed(KEY_F2):
             self.reset_map()
             return
-        if input_handler.was_key_pressed(KEY_N):
+        if input_handler.was_key_pressed(KEY_F3):
             for ghost in self.__ghosts.values():
                 ghost.change_behaviour(Behaviour.DEAD)
             return
-        if input_handler.was_key_pressed(KEY_B):
+        if input_handler.was_key_pressed(KEY_F4):
             if self.game.state.state is PacManState.NORMAL:
                 self.game.state.state = PacManState.SUPER
             elif self.game.state.state is PacManState.SUPER:
                 self.game.state.state = PacManState.NORMAL
             return
-        if input_handler.was_key_pressed(KEY_X):
+        if input_handler.was_key_pressed(KEY_F5):
             self.__engine.scene_manager.change_scene("endlevel_scene")
             return
         self.__debug_pannel.components[1].add_label(
