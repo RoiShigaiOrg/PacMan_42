@@ -68,10 +68,23 @@ def test_chasing_ghost_collision_costs_one_life() -> None:
     assert ghost.behaviour is Behaviour.CHASE
 
 
+def test_invulnerable_pacman_is_not_hurt_by_chasing_ghost() -> None:
+    ghost = CollisionGhost(Vector2(18.0, 10.0))
+    scene = make_scene({"blinky": ghost})
+    scene.game.state.invulnerable = True
+
+    check_collisions(scene)
+
+    assert scene.game.state.lives == 3
+    assert scene.game.state.state is PacManState.NORMAL
+    assert ghost.behaviour is Behaviour.CHASE
+
+
 def test_fleeing_ghost_collision_awards_points_and_kills_ghost() -> None:
     ghost = CollisionGhost(Vector2(18.0, 10.0), Behaviour.FLEAT)
     scene = make_scene({"blinky": ghost})
     scene.game.state.state = PacManState.SUPER
+    scene.game.state.invulnerable = True
 
     check_collisions(scene)
 

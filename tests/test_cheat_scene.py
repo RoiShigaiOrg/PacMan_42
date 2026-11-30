@@ -34,6 +34,7 @@ class FakeInput:
 
 
 DOWN_KEY = ord("s")
+LEFT_KEY = ord("a")
 RIGHT_KEY = ord("d")
 
 
@@ -80,3 +81,20 @@ def test_cheat_scene_uses_configured_down_key_for_selection() -> None:
     scene.update(0.0, FakeInput({RIGHT_KEY}))
 
     assert game.state.scores == 1000
+
+
+def test_cheat_scene_toggles_invulnerability() -> None:
+    engine = FakeEngine()
+    game = GameStateFactory(engine)
+    scene = CheatScene(engine, None, game)  # type: ignore[arg-type]
+
+    for _ in range(3):
+        scene.update(0.0, FakeInput({DOWN_KEY}))
+    scene.update(0.0, FakeInput({RIGHT_KEY}))
+
+    assert game.state.invulnerable
+    assert game.state.cheated()
+
+    scene.update(0.0, FakeInput({LEFT_KEY}))
+
+    assert not game.state.invulnerable

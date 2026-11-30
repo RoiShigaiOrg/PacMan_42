@@ -81,6 +81,7 @@ def test_death_state_expires_after_shared_recovery_duration() -> None:
 def test_reset_clears_run_values_and_cheat_marker() -> None:
     stats = ArcadeMode(FakeGameEngine())
     stats.mark_as_cheated()
+    stats.invulnerable = True
     stats.add_point(500)
     stats.lives = 1
     stats.speed = 2.0
@@ -90,6 +91,7 @@ def test_reset_clears_run_values_and_cheat_marker() -> None:
     assert stats.scores == 0
     assert stats.lives == 3
     assert stats.speed == 1.0
+    assert not stats.invulnerable
     assert not stats.cheated()
 
 

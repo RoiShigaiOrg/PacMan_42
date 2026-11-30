@@ -73,6 +73,7 @@ class GameState(ABC):
     def reset_stats(self) -> None:
         """ initialize variables for the start of a game/level"""
         self.__cheat: bool = False
+        self.invulnerable: bool = False
         self.lives: int = self.__start_lives
         self._speed: float = 1.0
         self.speed = 1.0

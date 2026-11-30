@@ -12,6 +12,7 @@ GREY: int = 0xFF9A9A9A
 SCORE_STEP: int = 1000
 SPEED_STEP: float = 0.1
 MIN_SPEED: float = 0.1
+CHEAT_COUNT: int = 4
 
 
 class CheatScene(Scene):
@@ -41,11 +42,11 @@ class CheatScene(Scene):
 
         if input_handler.was_key_pressed(
                 self.__engine.get_config_key("UP")):
-            self.__selection = (self.__selection - 1) % 3
+            self.__selection = (self.__selection - 1) % CHEAT_COUNT
             return
         if input_handler.was_key_pressed(
                 self.__engine.get_config_key("DOWN")):
-            self.__selection = (self.__selection + 1) % 3
+            self.__selection = (self.__selection + 1) % CHEAT_COUNT
             return
 
         if input_handler.was_key_pressed(
@@ -73,11 +74,13 @@ class CheatScene(Scene):
             state.lives = max(0, state.lives + step)
         elif self.__selection == 1:
             state.scores = max(0, state.scores + step * SCORE_STEP)
-        else:
+        elif self.__selection == 2:
             state.speed = max(
                 MIN_SPEED,
                 state.speed + step * SPEED_STEP,
             )
+        else:
+            state.invulnerable = not state.invulnerable
         state.mark_as_cheated()
 
     def __draw(self) -> None:
@@ -93,6 +96,7 @@ class CheatScene(Scene):
             f"Lives: {state.lives}",
             f"Score: {state.scores}",
             f"Speed: {state.speed:.1f}x",
+            f"Invulnerable: {'ON' if state.invulnerable else 'OFF'}",
         )
         for index, text in enumerate(rows):
             marker = "> " if index == self.__selection else "  "

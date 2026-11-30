@@ -497,6 +497,8 @@ class MapScene(Scene):
                 self.game.state.eat_ghost()
                 ghost.change_behaviour(Behaviour.DEAD)
             elif ghost.behaviour is Behaviour.CHASE:
+                if self.game.state.invulnerable:
+                    continue
                 self.game.state.lose_life()
                 self.__player.set_to_origin()
                 break
