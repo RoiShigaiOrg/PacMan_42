@@ -1,10 +1,9 @@
-from Engine.FileManager.JsonHandler import JsonHandler
 from pathlib import Path
 from typing import Any, Literal, cast
-
 from ...Sprite.SpriteMetadata import AsepriteMetadata
 from ...Sprite.SpriteSheet import SpriteSheet
 from .Loader import Loader
+import json
 
 
 class SpriteLoader(Loader):
@@ -56,7 +55,8 @@ class SpriteLoader(Loader):
         """
         if self.__json is None:
             raise RuntimeError("No metadata JSON file was provided")
-        data = JsonHandler.load(self.__json)
+        with self.__json.open("r", encoding="utf-8") as metadata_file:
+            data = json.load(metadata_file)
         return cast(AsepriteMetadata, AsepriteMetadata.model_validate(data))
 
     def __extract_pixel(self) -> list[list[int]]:
