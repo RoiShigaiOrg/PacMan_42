@@ -320,6 +320,7 @@ class MapScene(Scene):
             self.game.state.time_in_level(delta_time)
             self.game.state.update_death_recovery(delta_time)
             self.game.state.update_power_remaining(delta_time)
+            self.game.state.update_ghost_eat_slow(delta_time)
             if self.game.state.is_over():
                 self.reset_map()
                 self.__engine.scene_manager.change_scene("game_over_scene")
@@ -402,7 +403,7 @@ class MapScene(Scene):
             self.map,
             self.__physics,
             delta_time,
-            self.game.state.speed,
+            self.game.state.movement_speed,
         )
         self.__consume_player_pellet()
         new_position = self.__player.position

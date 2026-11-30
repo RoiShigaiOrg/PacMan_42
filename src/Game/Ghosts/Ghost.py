@@ -323,7 +323,9 @@ class Ghost(Entity):
         if self.path_complete:
             return
 
-        speed_multiplier = game_state.speed if game_state is not None else 1.0
+        speed_multiplier = (
+            game_state.movement_speed if game_state is not None else 1.0
+        )
         remaining_distance = (
             self._movement_speed * speed_multiplier * delta_time
         )

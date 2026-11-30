@@ -13,6 +13,8 @@ GHOST_POINTS: tuple[int, ...] = (200, 400, 800, 1600)
 EXTRA_LIFE_SCORE: int = 10000
 LEVEL_TIME: float = 120.0
 DEATH_RECOVERY_DURATION: float = 3.0
+GHOST_EAT_SLOW_DURATION: float = 0.2
+GHOST_EAT_SLOW_FACTOR: float = 0.2
 SPEED_STEP_LEVELS: int = 3
 SPEED_INCREASE: float = 0.1
 MAX_SPEED = 3.0
@@ -84,6 +86,7 @@ class GameState(ABC):
         self.extra_life_given: bool = False
         self.state: PacManState = PacManState.NORMAL
         self._death_recovery_remaining: float = 0.0
+        self._ghost_eat_slow_remaining: float = 0.0
         self.play_time: float = 0.0
         self._power_remaining: float = 0.0
         self.perfect: bool = False
@@ -98,6 +101,20 @@ class GameState(ABC):
         if value <= 0:
             raise ValueError(f"speed must be positive, not {value}")
         self._speed = min(value, self.engine.get_config_key("max_speed"))
+
+    @property
+    def movement_speed(self) -> float:
+        """Return the normal speed with any active hit-feedback slowdown."""
+        if self._ghost_eat_slow_remaining > 0:
+            return self.speed * GHOST_EAT_SLOW_FACTOR
+        return self.speed
+
+    def update_ghost_eat_slow(self, delta_time: float) -> None:
+        """Advance the short slowdown triggered by eating a ghost."""
+        if delta_time > 0:
+            self._ghost_eat_slow_remaining = max(
+                0.0, self._ghost_eat_slow_remaining - delta_time
+            )
 
     def time_in_level(self, delta_time: float) -> None:
         """Call once per frame: the time left goes down to 0."""
@@ -138,6 +155,7 @@ class GameState(ABC):
 
     def eat_ghost(self) -> int:
         """ add value of consumed ghost: doubled for each ghost in a row"""
+        self._ghost_eat_slow_remaining = GHOST_EAT_SLOW_DURATION
         base = int(self.engine.get_config_key("ghost_points"))
         combo = min(self.ghost_combo, int(self.engine.get_config_key(
             "max_ghost_combo")))

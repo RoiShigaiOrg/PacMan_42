@@ -238,6 +238,7 @@ def test_idle_animation_frame_change_invalidates_player_region() -> None:
     scene.game = SimpleNamespace(state=SimpleNamespace(
         state=PacManState.NORMAL,
         speed=1.0,
+        movement_speed=1.0,
     ))
 
     scene._MapScene__update_player(FakeInput(), 0.1)

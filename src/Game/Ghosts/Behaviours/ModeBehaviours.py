@@ -191,7 +191,8 @@ class EatenBehaviour(GhostBehaviour):
             return MovementResult(handled=True)
 
         speed_multiplier = (
-            context.game_state.speed if context.game_state is not None else 1.0
+            context.game_state.movement_speed
+            if context.game_state is not None else 1.0
         )
         step = min(
             DEATH_MOVEMENT_SPEED * speed_multiplier * delta_time, distance
