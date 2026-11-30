@@ -141,6 +141,11 @@ class EatenBehaviour(GhostBehaviour):
     def on_enter(self) -> None:
         self._wait_remaining = None
 
+    @property
+    def is_waiting_to_respawn(self) -> bool:
+        """Whether the ghost has reached home and is waiting there."""
+        return self._wait_remaining is not None and self._wait_remaining > 0
+
     def compute_target(self, context: BehaviourContext) -> TargetPlan:
         return TargetPlan(context.ghost.origin, pathfinding=False)
 

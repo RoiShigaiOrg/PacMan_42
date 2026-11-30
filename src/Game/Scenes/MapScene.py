@@ -35,6 +35,8 @@ PANNEL_COLOR1: Tuple[int, int] = (0xFF0A0A0A, 0xFF000000)
 PANNEL_COLOR2: Tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
 PAUSE_MENU_POSITION: Tuple[float, float] = (0.4, 0.3)
 PAUSE_MENU_SIZE: Tuple[float, float] = (0.2, 0.3)
+BLINK_INTERVAL: float = 0.2
+SUPER_BLINK_WARNING: float = 2.0
 
 
 class MapScene(Scene):
@@ -49,6 +51,7 @@ class MapScene(Scene):
         self.__engine = engine
         self.game = game
         self.display = display
+        self.__blink_elapsed = 0.0
         self.map = Map(engine, self.game.state.level_seed())
         self.display.clear(0xFF000000)
         self.__configure_map_layout()
@@ -163,6 +166,7 @@ class MapScene(Scene):
         for ghost in self.__ghosts.values():
             ghost.init_ghost(self.display, self.map)
             ghost.set_reference_cell_width(self.__reference_cell_width)
+            ghost.blink_visible = True
 
         territories = self.map.graph_territories(
             {
@@ -341,11 +345,45 @@ class MapScene(Scene):
             self.__update_player(input_handler, delta_time)
             self.__update_ghosts(delta_time)
             self.__check_player_ghost_collision()
+            self.__update_blinking(delta_time)
             self.lives.set_lives(self.game.state.lives)
             self.score.set_score(self.game.state.scores)
             self.power_timer.set_time(self.game.state.power_remaining)
         else:
             self.__pause_menu.update(input_handler)
+
+    def __update_blinking(self, delta_time: float) -> None:
+        """Blink the player during recovery and ghosts while they wait at home.
+        """
+        self.__blink_elapsed += max(0.0, delta_time)
+        phase_visible = (
+            int(self.__blink_elapsed / BLINK_INTERVAL) % 2 == 0
+        )
+        game_state = self.game.state
+        player_should_blink = (
+            game_state.state is PacManState.DEAD
+            or (
+                game_state.state is PacManState.SUPER
+                and game_state.power_remaining <= SUPER_BLINK_WARNING
+            )
+        )
+        self.__set_blink_visibility(
+            self.__player, not player_should_blink or phase_visible
+        )
+        for ghost in self.__ghosts.values():
+            self.__set_blink_visibility(
+                ghost,
+                not ghost.is_waiting_to_respawn or phase_visible,
+            )
+
+    def __set_blink_visibility(
+            self, entity: Player | Ghost, visible: bool
+    ) -> None:
+        """Update entity visibility and invalidate its region on a blink."""
+        if entity.blink_visible == visible:
+            return
+        entity.blink_visible = visible
+        self.mark_dirty(self.movement_region(entity.size, entity.position))
 
     def __update_player(
             self,

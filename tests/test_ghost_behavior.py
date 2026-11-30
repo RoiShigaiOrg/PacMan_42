@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from Engine.Physics import AABB, Collider, Vector2
+from Engine.Physics import AABB, Collider, PhysicsEngine, Vector2
 from Game.GameState import GameState, PacManState
 from Game.Ghosts.Blinky import Blinky
 from Game.Ghosts.Clyde import Clyde
@@ -135,6 +135,36 @@ def test_dead_pacman_sends_ghost_home_then_roaming_until_recovery_ends(
 
     assert game_state.state is PacManState.NORMAL
     assert ghost.behaviour is Behaviour.CHASE
+
+
+def test_eaten_ghost_wait_state_starts_only_after_reaching_home() -> None:
+    actual_map = make_map([[True] * 7 for _ in range(3)])
+    game_state = make_game_state()
+    travelling_ghost = make_ghost((1, 1), origin=(3, 1))
+    travelling_ghost._width = 10
+    travelling_ghost._height = 10
+    travelling_ghost._graphical_shape = type(
+        "Shape", (), {"update_pos": lambda _self, _x, _y: None}
+    )()
+    travelling_ghost.change_behaviour(Behaviour.DEAD)
+
+    assert not travelling_ghost.is_waiting_to_respawn
+    travelling_ghost.update_movement(
+        actual_map, PhysicsEngine(), 0.1, game_state
+    )
+    assert not travelling_ghost.is_waiting_to_respawn
+
+    waiting_ghost = make_ghost((3, 1), origin=(3, 1))
+    waiting_ghost.change_behaviour(Behaviour.DEAD)
+    waiting_ghost.update_movement(
+        actual_map, PhysicsEngine(), 0.1, game_state
+    )
+    assert waiting_ghost.is_waiting_to_respawn
+
+    waiting_ghost.update_movement(
+        actual_map, PhysicsEngine(), 3.0, game_state
+    )
+    assert not waiting_ghost.is_waiting_to_respawn
 
 
 def test_ghost_flees_in_super_mode_when_player_is_within_five_cells() -> None:

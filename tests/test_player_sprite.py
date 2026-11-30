@@ -1,4 +1,5 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 from Engine.InputHandler.KeyCode import KEY_D, KEY_Q, KEY_S, KEY_Z
 from Engine.Physics import PhysicsEngine
@@ -8,6 +9,7 @@ from Game.MapGeneration.Cell import Cell
 from Game.MapGeneration.MapGeneration import Map
 from Game.Player.Player import Player
 from Game.Scenes.MapScene import MapScene
+from Game.GameState import PacManState
 
 
 class FakeDisplay:
@@ -169,6 +171,63 @@ def test_player_sprite_is_scaled_to_square_cell_display_pixels() -> None:
     assert max(y for _x, y in display.pixels) == 39
 
 
+def test_hidden_player_does_not_draw_its_sprite() -> None:
+    player, _actual_map = make_player()
+    display = PixelDisplay()
+    player.blink_visible = False
+
+    player.draw(display)
+
+    assert display.pixels == set()
+
+
+def test_blink_visibility_tracks_player_state_and_ghost_home_wait() -> None:
+    scene = MapScene.__new__(MapScene)
+    Scene.__init__(scene)
+    scene._MapScene__blink_elapsed = 0.0
+    scene.game = SimpleNamespace(state=SimpleNamespace(
+        state=PacManState.DEAD,
+        power_remaining=0.0,
+    ))
+    player = SimpleNamespace(
+        blink_visible=True, position=(10, 10), size=(10, 10)
+    )
+    travelling_ghost = SimpleNamespace(
+        blink_visible=True,
+        is_waiting_to_respawn=False,
+        position=(30, 10),
+        size=(10, 10),
+    )
+    scene._MapScene__player = player
+    scene._MapScene__ghosts = {"ghost": travelling_ghost}
+
+    scene._MapScene__update_blinking(0.2)
+
+    assert player.blink_visible is False
+    assert travelling_ghost.blink_visible is True
+    assert scene.dirty_regions == ((10, 10, 10, 10),)
+
+    travelling_ghost.is_waiting_to_respawn = True
+    scene._MapScene__update_blinking(0.01)
+
+    assert travelling_ghost.blink_visible is False
+    assert scene.dirty_regions == (
+        (10, 10, 10, 10), (30, 10, 10, 10)
+    )
+
+    scene.game.state.state = PacManState.SUPER
+    scene.game.state.power_remaining = 1.5
+    scene._MapScene__update_blinking(0.2)
+    assert player.blink_visible is True
+
+    scene._MapScene__update_blinking(0.2)
+    assert player.blink_visible is False
+
+    scene.game.state.power_remaining = 5.0
+    scene._MapScene__update_blinking(0.01)
+    assert player.blink_visible is True
+
+
 def test_idle_animation_frame_change_invalidates_player_region() -> None:
     player, actual_map = make_player()
     scene = MapScene.__new__(MapScene)
@@ -176,6 +235,10 @@ def test_idle_animation_frame_change_invalidates_player_region() -> None:
     scene.map = actual_map
     scene._MapScene__player = player
     scene._MapScene__physics = PhysicsEngine()
+    scene.game = SimpleNamespace(state=SimpleNamespace(
+        state=PacManState.NORMAL,
+        speed=1.0,
+    ))
 
     scene._MapScene__update_player(FakeInput(), 0.1)
 

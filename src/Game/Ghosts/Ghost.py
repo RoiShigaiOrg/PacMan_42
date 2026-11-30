@@ -58,6 +58,7 @@ class Ghost(Entity):
         self._base_movement_speed = movement_speed
         self._reference_cell_width: int | None = None
         self._direction_key = "right"
+        self.blink_visible = True
         self.__animation_handler: AnimationHandler | None = None
         if engine is not None and sprite_sheet_paths is not None:
             sprite_sheet = engine.load_sprite_sheet(*sprite_sheet_paths)
@@ -94,6 +95,16 @@ class Ghost(Entity):
     def behaviour_handler(self) -> BehaviourHandler:
         """Return this ghost's strategy dispatcher."""
         return self._behaviour_handler
+
+    @property
+    def is_waiting_to_respawn(self) -> bool:
+        """Whether an eaten ghost is waiting at home before returning."""
+        active_behaviour = self._behaviour_handler.active_behaviour
+        return (
+            self.behaviour is Behaviour.DEAD
+            and isinstance(active_behaviour, EatenBehaviour)
+            and active_behaviour.is_waiting_to_respawn
+        )
 
     def change_behaviour(self, behaviour: Behaviour) -> None:
         """Change behavior and discard a path planned for the previous mode."""
@@ -229,10 +240,13 @@ class Ghost(Entity):
 
     def draw(self, display: MlxDisplay, debug: bool = False) -> None:
         """Draw the ghost and its debug collider."""
-        if self.__animation_handler is None:
-            self._graphical_shape.fill(display)
-        else:
-            self.__animation_handler.draw(display, self.position, self.size)
+        if self.blink_visible:
+            if self.__animation_handler is None:
+                self._graphical_shape.fill(display)
+            else:
+                self.__animation_handler.draw(
+                    display, self.position, self.size
+                )
         if debug:
             self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
 

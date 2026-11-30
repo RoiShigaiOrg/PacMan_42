@@ -56,6 +56,7 @@ class Player(Entity):
         self.__reference_cell_width: int | None = None
         self._direction = Vector2(0.0, 0.0)
         self._requested_direction: Vector2 | None = None
+        self.blink_visible = True
         sprite_sheet = engine.load_sprite_sheet(
             Path("assets/PacManSprite/pacman-sprites-sheet.png"),
             Path("assets/PacManSprite/pacman-sprites.json"),
@@ -352,11 +353,12 @@ class Player(Entity):
 
     def draw(self, display: MlxDisplay, debug: bool = False) -> None:
         """Draw the animated Player and its debug collider."""
-        if self.__animation_handler is None:
-            self._graphical_shape.fill(display)
-        else:
-            self.__animation_handler.draw(
-                display, self.position, self.size
-            )
+        if self.blink_visible:
+            if self.__animation_handler is None:
+                self._graphical_shape.fill(display)
+            else:
+                self.__animation_handler.draw(
+                    display, self.position, self.size
+                )
         if debug:
             self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
