@@ -6,6 +6,7 @@ from Engine.Engine import Engine
 from typing import List
 from collections.abc import Callable
 from ..UI.TextPannel import TextPannel
+from ..UI.XpmAlphabet import XpmAlphabet
 
 PANNEL_POSITIONS: tuple[tuple[float, float], ...] = (
     (0.3, 0.5),
@@ -16,6 +17,9 @@ PANNEL_POSITIONS: tuple[tuple[float, float], ...] = (
 )
 PANNEL_SIZE: tuple[float, float] = (0.4, 0.05)
 PANNEL_COLOR: tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
+FILE_ALPHABET: str = "assets/alphabet"
+TITLE: str = "pacman"
+TITLE_POSITION: float = 0.1
 
 
 class MainScene(Scene):
@@ -40,6 +44,7 @@ class MainScene(Scene):
         super().__init__()
         self.__engine = engine
         self.__display = display
+        self.__title_font: XpmAlphabet = XpmAlphabet(FILE_ALPHABET)
         self.__start_game = start_game
         self.__static_layer: bytes | None = None
         self.__pannel: List[TextPannel] = [
@@ -62,6 +67,7 @@ class MainScene(Scene):
     def __rebuild_layout(self) -> None:
         """Cache the clean background for the current display size."""
         self.__display.clear(0xFF000000)
+        self.__render_title()
         self.__static_layer = self.__display.snapshot()
 
     def on_resolution_changed(self) -> None:
@@ -116,6 +122,16 @@ class MainScene(Scene):
         for pannel, pos in zip(self.__pannel, self.__pannel_positions()):
             pannel.render_label(self.__display, pos)
         self.clear_dirty_regions()
+
+    def __render_title(self) -> None:
+        """ Draw the XPM title, centered, in the static layer. """
+        width = self.__title_font.length_texte(TITLE)
+        self.__title_font.write(
+            self.__display,
+            (self.__display.width - width) // 2,
+            self.__display.relative_height(TITLE_POSITION),
+            TITLE,
+        )
 
     def __process_up(self) -> None:
         """ Process the Up key for the Option Scene. """

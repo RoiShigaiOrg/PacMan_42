@@ -4,11 +4,15 @@ from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.InputHandler import InputHandler
 from Engine.InputHandler.KeyCode import KEY_ESC
 from Game.GameState.GameStateFactory import GameStateFactory
+from ..UI.XpmAlphabet import XpmAlphabet
 
 
 BLACK: int = 0xFF000000
 WHITE: int = 0xFFFFFFFF
 GREY: int = 0xFF9A9A9A
+FILE_ALPHABET: str = "assets/alphabet"
+TITLE_POSITION: float = 0.1
+TITLE: str = "Settings"
 SCORE_STEP: int = 1000
 SPEED_STEP: float = 0.1
 MIN_SPEED: float = 0.1
@@ -25,6 +29,7 @@ class CheatScene(Scene):
             game: GameStateFactory,
     ) -> None:
         super().__init__()
+        self.__title_font: XpmAlphabet = XpmAlphabet(FILE_ALPHABET)
         self.__engine = engine
         self.__display = display
         self.__game = game
@@ -59,11 +64,22 @@ class CheatScene(Scene):
     def render_on_change(self) -> None:
         """Draw the cheat menu when it becomes the active scene."""
         self.__display.clear_window()
+        self.__render_title()
         self.__draw()
 
     def render(self) -> None:
         """Redraw the small menu so changed values are immediately visible."""
         self.__draw()
+
+    def __render_title(self) -> None:
+        """ Draw the XPM title, centered, in the static layer. """
+        width = self.__title_font.length_texte(TITLE)
+        self.__title_font.write(
+            self.__display,
+            (self.__display.width - width) // 2,
+            self.__display.relative_height(TITLE_POSITION),
+            TITLE,
+        )
 
     def on_resolution_changed(self) -> None:
         """The next render uses the display's current dimensions."""
@@ -88,6 +104,7 @@ class CheatScene(Scene):
         self.__display.clear(BLACK)
         self.__display.render()
 
+        self.__render_title()
         x = self.__display.relative_width(0.25)
         y = self.__display.relative_height(0.2)
         line_height = max(24, self.__display.relative_height(0.06))

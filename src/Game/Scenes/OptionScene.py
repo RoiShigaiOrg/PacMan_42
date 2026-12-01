@@ -8,8 +8,12 @@ from ..UI.Component import Component
 from ..UI.Selector import Selector
 from ..UI.Clickable import Clickable
 from ..UI.InputBar import InputBar
+from ..UI.XpmAlphabet import XpmAlphabet
 from typing import List
 
+FILE_ALPHABET: str = "assets/alphabet"
+TITLE_POSITION: float = 0.1
+TITLE: str = "Settings"
 BLACK: int = 0xFF000000
 OPTION_SIZE: tuple[float, float] = (0.3, 0.05)
 OPTION_POSITIONS: tuple[tuple[float, float], ...] = (
@@ -56,6 +60,7 @@ class OptionScene(Scene):
                 self.__engine.get_config_key("debug")
             )
         ]
+        self.__title_font: XpmAlphabet = XpmAlphabet(FILE_ALPHABET)
         self.__input: InputBar = InputBar(*INPUT_SIZE)
         self.__input_target: str | None = None
         self.__config_option[0].add_label("RESOLUTION")
@@ -142,8 +147,19 @@ class OptionScene(Scene):
         for component, pos in zip(
                 self.__config_option, self.__option_positions()):
             component.render(self.__display, pos)
+        self.__render_title()
         self.__static_layer = self.__display.snapshot()
         self.mark_full_screen_dirty(self.__display)
+
+    def __render_title(self) -> None:
+        """ Draw the XPM title, centered, in the static layer. """
+        width = self.__title_font.length_texte(TITLE)
+        self.__title_font.write(
+            self.__display,
+            (self.__display.width - width) // 2,
+            self.__display.relative_height(TITLE_POSITION),
+            TITLE,
+        )
 
     def on_exit(self) -> None:
         """Apply the selected resolution when leaving the options menu."""
