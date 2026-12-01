@@ -148,6 +148,7 @@ class MapScene(Scene):
 
     def reset_map(self) -> None:
         """ Generate a New map and Reset the entity position """
+        self.__blink_elapsed = 0.0
         self.map = Map(self.__engine, self.game.state.level_seed())
         self.display.clear(0xFF000000)
         self.__configure_map_layout()
@@ -167,6 +168,7 @@ class MapScene(Scene):
         self.__ghost_targets.clear()
         for ghost in self.__ghosts.values():
             ghost.init_ghost(self.display, self.map)
+            ghost.change_behaviour(Behaviour.CHASE)
             ghost.set_reference_cell_width(self.__reference_cell_width)
             ghost.blink_visible = True
 
