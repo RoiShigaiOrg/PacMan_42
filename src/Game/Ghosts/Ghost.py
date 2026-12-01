@@ -55,7 +55,10 @@ class Ghost(Entity):
         if movement_speed <= 0:
             raise ValueError("movement_speed must be positive")
         self._movement_speed = movement_speed
+        self._base_movement_speed = movement_speed
+        self._reference_cell_width: int | None = None
         self._direction_key = "right"
+        self.blink_visible = True
         self.__animation_handler: AnimationHandler | None = None
         if engine is not None and sprite_sheet_paths is not None:
             sprite_sheet = engine.load_sprite_sheet(*sprite_sheet_paths)
@@ -92,6 +95,16 @@ class Ghost(Entity):
     def behaviour_handler(self) -> BehaviourHandler:
         """Return this ghost's strategy dispatcher."""
         return self._behaviour_handler
+
+    @property
+    def is_waiting_to_respawn(self) -> bool:
+        """Whether an eaten ghost is waiting at home before returning."""
+        active_behaviour = self._behaviour_handler.active_behaviour
+        return (
+            self.behaviour is Behaviour.DEAD
+            and isinstance(active_behaviour, EatenBehaviour)
+            and active_behaviour.is_waiting_to_respawn
+        )
 
     def change_behaviour(self, behaviour: Behaviour) -> None:
         """Change behavior and discard a path planned for the previous mode."""
@@ -168,6 +181,15 @@ class Ghost(Entity):
         """Return movement speed in pixels per second."""
         return self._movement_speed
 
+    def set_reference_cell_width(self, cell_width: int) -> None:
+        """Scale speed against the game's stable map-cell reference."""
+        if cell_width <= 0:
+            raise ValueError("reference cell width must be positive")
+        self._reference_cell_width = cell_width
+        self._movement_speed = (
+            self._base_movement_speed * self._width / cell_width
+        )
+
     @property
     def collider(self) -> Collider:
         """Return the collider that owns this ghost's world position."""
@@ -184,7 +206,12 @@ class Ghost(Entity):
         """Resize the ghost while retaining its continuous map position."""
         old_width = self._width
         self._width, self._height = actual_map.cell_size
-        self._movement_speed *= self._width / old_width
+        if self._reference_cell_width is None:
+            self._reference_cell_width = old_width
+        self._movement_speed = (
+            self._base_movement_speed
+            * self._width / self._reference_cell_width
+        )
         self._collider.shape = AABB(Vector2(
             self._width * COLLIDER_SIZE_RATIO / 2,
             self._height * COLLIDER_SIZE_RATIO / 2,
@@ -211,13 +238,17 @@ class Ghost(Entity):
             self.__animation_handler.current_frame_index,
         )
 
-    def draw(self, display: MlxDisplay) -> None:
+    def draw(self, display: MlxDisplay, debug: bool = False) -> None:
         """Draw the ghost and its debug collider."""
-        if self.__animation_handler is None:
-            self._graphical_shape.fill(display)
-        else:
-            self.__animation_handler.draw(display, self.position, self.size)
-        self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
+        if self.blink_visible:
+            if self.__animation_handler is None:
+                self._graphical_shape.fill(display)
+            else:
+                self.__animation_handler.draw(
+                    display, self.position, self.size
+                )
+        if debug:
+            self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
 
     def _move(self, delta: Vector2) -> None:
         """Move the ghost and remember the direction of actual travel."""
@@ -292,7 +323,12 @@ class Ghost(Entity):
         if self.path_complete:
             return
 
-        remaining_distance = self._movement_speed * delta_time
+        speed_multiplier = (
+            game_state.movement_speed if game_state is not None else 1.0
+        )
+        remaining_distance = (
+            self._movement_speed * speed_multiplier * delta_time
+        )
         cell_width, cell_height = actual_map.cell_size
         max_step = min(cell_width, cell_height) / 2
         grid_origin_x, grid_origin_y = actual_map.grid_origin

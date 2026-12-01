@@ -5,14 +5,16 @@ from .Scenes.MainScene import MainScene
 from .Scenes.MapScene import MapScene
 from .Scenes.OptionScene import OptionScene
 from .Scenes.EndLevelScene import EndLevel
+from .Scenes.ModeScene import ModeScene
 from Engine.Graphics.MlxDisplay import MlxDisplay
 from typing import Tuple
 from pathlib import Path
 from .Scenes.GameOverScene import GameOverScene
 from .GameState.GameStateFactory import GameStateFactory
 from .Scenes.ScoreScene import ScoreScene
-from .Config import GameConfigLoader
-from Game.Scenes.ModeScene import ModeScene
+from .Loader import GameConfigLoader
+from .Scenes.CheatScene import CheatScene
+from .Scenes.InstructionScene import InstructionScene
 
 
 class PacMan(Application):
@@ -32,17 +34,19 @@ class PacMan(Application):
             "dimension"
         )
         self.display: MlxDisplay
+        game_scene = MapScene(
+            self.engine,
+            self.engine.create_display(self.dimension),
+            self.game,
+        )
         self.engine.scene_manager.add_scene(
             {
                 "main_scene": MainScene(
                     self.engine,
-                    self.engine.create_display(self.dimension)
-                ),
-                "game_scene": MapScene(
-                    self.engine,
                     self.engine.create_display(self.dimension),
-                    self.game
+                    game_scene.start_new_game,
                 ),
+                "game_scene": game_scene,
                 "game_over_scene": GameOverScene(
                     self.engine,
                     self.engine.create_display(self.dimension),
@@ -73,7 +77,16 @@ class PacMan(Application):
                 "mode_scene": ModeScene(
                     self.engine,
                     self.engine.create_display(self.dimension),
-                    self.game
+                    self.game,
+                ),
+                "cheat_scene": CheatScene(
+                    self.engine,
+                    self.engine.create_display(self.dimension),
+                    self.game,
+                ),
+                "instruction_scene": InstructionScene(
+                    self.engine,
+                    self.engine.create_display(self.dimension),
                 ),
                 "victory_scene": GameOverScene(
                     self.engine,

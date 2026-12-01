@@ -1,13 +1,19 @@
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
 
 from Engine.InputHandler.KeyCode import KEY_D, KEY_Q, KEY_S, KEY_Z
 from Engine.Physics import PhysicsEngine
 from Engine.SceneManager.Scene.Scene import Scene
 from Engine.Sprite import Sprite, SpriteFrame
+from Game.Ghosts.Ghost import Behaviour
 from Game.MapGeneration.Cell import Cell
 from Game.MapGeneration.MapGeneration import Map
 from Game.Player.Player import Player
 from Game.Scenes.MapScene import MapScene
+from Game.GameState import PacManState
 
 
 class FakeDisplay:
@@ -169,6 +175,168 @@ def test_player_sprite_is_scaled_to_square_cell_display_pixels() -> None:
     assert max(y for _x, y in display.pixels) == 39
 
 
+def test_hidden_player_does_not_draw_its_sprite() -> None:
+    player, _actual_map = make_player()
+    display = PixelDisplay()
+    player.blink_visible = False
+
+    player.draw(display)
+
+    assert display.pixels == set()
+
+
+def test_blink_visibility_tracks_player_state_and_ghost_home_wait() -> None:
+    scene = MapScene.__new__(MapScene)
+    Scene.__init__(scene)
+    scene._MapScene__blink_elapsed = 0.0
+    scene.game = SimpleNamespace(state=SimpleNamespace(
+        state=PacManState.DEAD,
+        power_remaining=0.0,
+    ))
+    player = SimpleNamespace(
+        blink_visible=True, position=(10, 10), size=(10, 10)
+    )
+    travelling_ghost = SimpleNamespace(
+        blink_visible=True,
+        is_waiting_to_respawn=False,
+        position=(30, 10),
+        size=(10, 10),
+    )
+    scene._MapScene__player = player
+    scene._MapScene__ghosts = {"ghost": travelling_ghost}
+
+    scene._MapScene__update_blinking(0.2)
+
+    assert player.blink_visible is False
+    assert travelling_ghost.blink_visible is True
+    assert scene.dirty_regions == ((10, 10, 10, 10),)
+
+    travelling_ghost.is_waiting_to_respawn = True
+    scene._MapScene__update_blinking(0.01)
+
+    assert travelling_ghost.blink_visible is False
+    assert scene.dirty_regions == (
+        (10, 10, 10, 10), (30, 10, 10, 10)
+    )
+
+    scene.game.state.state = PacManState.SUPER
+    scene.game.state.power_remaining = 1.5
+    scene._MapScene__update_blinking(0.2)
+    assert player.blink_visible is True
+
+    scene._MapScene__update_blinking(0.2)
+    assert player.blink_visible is False
+
+    scene.game.state.power_remaining = 5.0
+    scene._MapScene__update_blinking(0.01)
+    assert player.blink_visible is True
+
+
+def test_reset_map_resets_ghost_state_and_blink_phase(
+        monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class ResetMap:
+        def __init__(self, _engine: Any, _seed: int) -> None:
+            self.graph = object()
+
+        def draw(self, _display: Any) -> None:
+            pass
+
+        def graph_territories(
+                self, _origins: dict[str, tuple[int, int]], _radius: int
+        ) -> dict[str, tuple[tuple[int, int], ...]]:
+            return {
+                name: (origin,) for name, origin in _origins.items()
+            }
+
+        def cell_coordinates_at(self, _position: Any) -> tuple[int, int]:
+            return (0, 0)
+
+    class ResetPlayer:
+        def __init__(self, _engine: Any) -> None:
+            pass
+
+        def InitPlayer(
+                self, _display: Any, _map: Any, _cell_width: int
+        ) -> None:
+            pass
+
+    class ResetGhost:
+        def __init__(self) -> None:
+            self.behaviour = Behaviour.DEAD
+            self.waiting_to_respawn = True
+            self.blink_visible = False
+            self.origin = (0, 0)
+            self.collider = SimpleNamespace(world_position=(0, 0))
+
+        def init_ghost(self, _display: Any, _map: Any) -> None:
+            pass
+
+        def change_behaviour(self, behaviour: Behaviour) -> None:
+            self.behaviour = behaviour
+            self.waiting_to_respawn = False
+
+        def set_reference_cell_width(self, _cell_width: int) -> None:
+            pass
+
+        def set_roam_territory(
+                self, _territory: tuple[tuple[int, int], ...]
+        ) -> None:
+            pass
+
+        def behaviour_context(self, *_args: Any) -> None:
+            return None
+
+        def compute_target(self, _context: Any) -> Any:
+            return SimpleNamespace(
+                target=(0, 0), allowed_cells=None, pathfinding=True
+            )
+
+        def compute_path(self, *_args: Any) -> None:
+            pass
+
+    class ResetDisplay:
+        def clear(self, _color: int) -> None:
+            pass
+
+        def snapshot(self) -> bytes:
+            return b""
+
+    scene = MapScene.__new__(MapScene)
+    Scene.__init__(scene)
+    scene._MapScene__blink_elapsed = 0.4
+    scene._MapScene__engine = SimpleNamespace(
+        get_config_key=lambda _key: False
+    )
+    scene.game = SimpleNamespace(
+        state=SimpleNamespace(level_seed=lambda: 1)
+    )
+    scene.display = ResetDisplay()
+    scene._MapScene__reference_cell_width = 10
+    ghost = ResetGhost()
+    scene._MapScene__ghosts = {"ghost": ghost}
+    scene._MapScene__ghost_targets = {}
+
+    monkeypatch.setitem(MapScene.reset_map.__globals__, "Map", ResetMap)
+    monkeypatch.setitem(MapScene.reset_map.__globals__, "Player", ResetPlayer)
+    monkeypatch.setattr(
+        MapScene, "_MapScene__configure_map_layout", lambda _self: None
+    )
+    monkeypatch.setattr(
+        MapScene, "_MapScene__consume_player_pellet", lambda _self: None
+    )
+    monkeypatch.setattr(
+        MapScene, "mark_full_screen_dirty", lambda _self, _display: None
+    )
+
+    scene.reset_map()
+
+    assert scene._MapScene__blink_elapsed == 0.0
+    assert ghost.behaviour is Behaviour.CHASE
+    assert not ghost.waiting_to_respawn
+    assert ghost.blink_visible
+
+
 def test_idle_animation_frame_change_invalidates_player_region() -> None:
     player, actual_map = make_player()
     scene = MapScene.__new__(MapScene)
@@ -176,6 +344,11 @@ def test_idle_animation_frame_change_invalidates_player_region() -> None:
     scene.map = actual_map
     scene._MapScene__player = player
     scene._MapScene__physics = PhysicsEngine()
+    scene.game = SimpleNamespace(state=SimpleNamespace(
+        state=PacManState.NORMAL,
+        speed=1.0,
+        movement_speed=1.0,
+    ))
 
     scene._MapScene__update_player(FakeInput(), 0.1)
 

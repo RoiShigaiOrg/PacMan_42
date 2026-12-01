@@ -16,7 +16,7 @@ from ..MapGeneration import Map
 from pathlib import Path
 
 
-MOVEMENT_SPEED: float = 160.0
+MOVEMENT_SPEED: float = 176.0
 PLAYER_COLOR: int = 0xFFFFFF00
 COLLIDER_DEBUG_COLOR: int = 0xFFFF0000
 COLLIDER_SIZE_RATIO: float = 0.8
@@ -52,8 +52,11 @@ class Player(Entity):
             raise ValueError("movement_speed must be positive")
         self.__engine = engine
         self._movement_speed = movement_speed
+        self._base_movement_speed = movement_speed
+        self.__reference_cell_width: int | None = None
         self._direction = Vector2(0.0, 0.0)
         self._requested_direction: Vector2 | None = None
+        self.blink_visible = True
         sprite_sheet = engine.load_sprite_sheet(
             Path("assets/PacManSprite/pacman-sprites-sheet.png"),
             Path("assets/PacManSprite/pacman-sprites.json"),
@@ -67,12 +70,18 @@ class Player(Entity):
                 ("down", "walk_down"),
             )
         }
+        self._super: bool = False
         animation_handler = AnimationHandler(player_animations)
         self.__animation_handler = animation_handler
         if self.__animation_handler is not None:
             self.__animation_handler.set_animation("right")
 
-    def InitPlayer(self, display: MlxDisplay, actual_map: Map) -> None:
+    def InitPlayer(
+            self,
+            display: MlxDisplay,
+            actual_map: Map,
+            reference_cell_width: int | None = None,
+    ) -> None:
         """
         Init Methode for the Player
 
@@ -81,8 +90,18 @@ class Player(Entity):
         with the right size.
         """
         map_center: Tuple[int, int] = actual_map.center()
-        print(f"map_center: {map_center} map size: {actual_map.size()}")
         self._width, self._height = actual_map.cell_size
+        self.__reference_cell_width = (
+            self._width
+            if reference_cell_width is None
+            else reference_cell_width
+        )
+        if self.__reference_cell_width <= 0:
+            raise ValueError("reference_cell_width must be positive")
+        self._movement_speed = (
+            self._base_movement_speed
+            * self._width / self.__reference_cell_width
+        )
         map_pos_x, map_pos_y = actual_map.grid_origin
         pos_x: int = int(
                 map_pos_x + map_center[0] * self._width
@@ -117,6 +136,16 @@ class Player(Entity):
         self._sync_graphics_position()
 
     @property
+    def super(self) -> bool:
+        """ Getter Property for Player State. """
+        return self._super
+
+    @super.setter
+    def super(self, value: bool) -> None:
+        """ Setter Property for Player State. """
+        self._super = value
+
+    @property
     def collider(self) -> Collider:
         """Return the collider that owns the Player's world-space position."""
         return self._collider
@@ -147,7 +176,12 @@ class Player(Entity):
         """Resize the player while retaining its continuous map position."""
         old_width = self._width
         self._width, self._height = actual_map.cell_size
-        self._movement_speed *= self._width / old_width
+        if self.__reference_cell_width is None:
+            self.__reference_cell_width = old_width
+        self._movement_speed = (
+            self._base_movement_speed
+            * self._width / self.__reference_cell_width
+        )
         self._collider.shape = AABB(Vector2(
             self._width * COLLIDER_SIZE_RATIO / 2,
             self._height * COLLIDER_SIZE_RATIO / 2,
@@ -179,6 +213,7 @@ class Player(Entity):
             actual_map: Map,
             physics: PhysicsEngine,
             delta_time: float,
+            speed_multiplier: float = 1.0,
     ) -> None:
         """
         Buffer directional input and move when the physics query permits it.
@@ -192,7 +227,17 @@ class Player(Entity):
             self.__sync_animation()
             return
 
-        remaining_distance = self._movement_speed * delta_time
+        if speed_multiplier <= 0:
+            raise ValueError("speed_multiplier must be positive")
+        if not self._super:
+            remaining_distance = (
+                self._movement_speed * speed_multiplier * delta_time
+            )
+        else:
+            remaining_distance = (
+                1.2 * self._movement_speed * speed_multiplier * delta_time
+            )
+
         max_step = min(self._width, self._height) / 2
         wall_colliders = actual_map.wall_colliders()
         grid_origin = actual_map.grid_origin
@@ -306,12 +351,14 @@ class Player(Entity):
         if held is not None:
             self._requested_direction = held
 
-    def draw(self, display: MlxDisplay) -> None:
+    def draw(self, display: MlxDisplay, debug: bool = False) -> None:
         """Draw the animated Player and its debug collider."""
-        if self.__animation_handler is None:
-            self._graphical_shape.fill(display)
-        else:
-            self.__animation_handler.draw(
-                display, self.position, self.size
-            )
-        self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
+        if self.blink_visible:
+            if self.__animation_handler is None:
+                self._graphical_shape.fill(display)
+            else:
+                self.__animation_handler.draw(
+                    display, self.position, self.size
+                )
+        if debug:
+            self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)

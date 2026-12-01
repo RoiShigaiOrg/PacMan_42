@@ -93,7 +93,7 @@ def test_map_creates_a_pellet_for_every_walkable_cell_after_opening_center(
 
     monkeypatch.setattr(map_module, "MazeGenerator", ClosedMaze)
 
-    actual_map = Map(FakeEngine())
+    actual_map = Map(FakeEngine(), seed=56)
 
     walkable_cells = {
         cell.coordinate

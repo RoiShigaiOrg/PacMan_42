@@ -3,6 +3,21 @@ from enum import Enum
 from pathlib import Path
 from typing import ClassVar
 from Engine.Engine import Engine
+import random
+
+PELLET_POINTS: int = 10
+BONUS_LIFE_POINT: int = 2000
+POWER_PELLET_POINTS: int = 50
+POWER_DURATION: float = 10.0
+GHOST_POINTS: tuple[int, ...] = (200, 400, 800, 1600)
+EXTRA_LIFE_SCORE: int = 10000
+LEVEL_TIME: float = 120.0
+DEATH_RECOVERY_DURATION: float = 3.0
+GHOST_EAT_SLOW_DURATION: float = 0.2
+GHOST_EAT_SLOW_FACTOR: float = 0.2
+SPEED_STEP_LEVELS: int = 3
+SPEED_INCREASE: float = 0.1
+MAX_SPEED = 3.0
 
 
 class PacManState(Enum):
@@ -32,9 +47,13 @@ class GameState(ABC):
 
     def __init__(self,  engine: Engine) -> None:
         """init class variables"""
+        self.running: bool = True
+        self._seed: int = 56
         self.engine = engine
         self.__start_lives = engine.get_config_key("lives")
-        self.cheat: bool = False
+        self.__extra_life_milestone: int = self.engine.get_config_key(
+                "extra_life"
+            )
         self.reset_stats()
 
     @property
@@ -53,17 +72,26 @@ class GameState(ABC):
 
     def reset_stats(self) -> None:
         """ initialize variables for the start of a game/level"""
+        self.__cheat: bool = False
+        self.invulnerable: bool = False
         self.lives: int = self.__start_lives
         self._speed: float = 1.0
+        self.speed = 1.0
         self.level_time: float = self.engine.get_config_key("level_time")
         self.scores: int = 0
         self.level: int = 1
         self.ghost_combo: int = 0
+        self.__extra_life_milestone = self.engine.get_config_key(
+                "extra_life"
+            )
         self.extra_life_given: bool = False
         self.state: PacManState = PacManState.NORMAL
         self._death_recovery_remaining: float = 0.0
+        self._ghost_eat_slow_remaining: float = 0.0
         self.play_time: float = 0.0
+        self.level_play_time: float = 0.0
         self._power_remaining: float = 0.0
+        self.perfect: bool = False
 
     @property
     def speed(self) -> float:
@@ -76,24 +104,44 @@ class GameState(ABC):
             raise ValueError(f"speed must be positive, not {value}")
         self._speed = min(value, self.engine.get_config_key("max_speed"))
 
-    def cheat_mod(self, cheat: bool) -> None:
-        """ select cheat/normal mode"""
-        self.cheat = cheat
+    @property
+    def movement_speed(self) -> float:
+        """Return the normal speed with any active hit-feedback slowdown."""
+        if self._ghost_eat_slow_remaining > 0:
+            return self.speed * GHOST_EAT_SLOW_FACTOR
+        return self.speed
+
+    def update_ghost_eat_slow(self, delta_time: float) -> None:
+        """Advance the short slowdown triggered by eating a ghost."""
+        if delta_time > 0:
+            self._ghost_eat_slow_remaining = max(
+                0.0, self._ghost_eat_slow_remaining - delta_time
+            )
 
     def time_in_level(self, delta_time: float) -> None:
         """Call once per frame: the time left goes down to 0."""
         self.play_time += delta_time
+        self.level_play_time += delta_time
         if self.level_time <= 0:
             return
         self.level_time = max(0.0, self.level_time - delta_time)
 
     def add_point(self, points: int) -> None:
         """ increases the score"""
+        old_score = self.scores
         self.scores += points
-        if (not self.extra_life_given
-                and self.scores >= self.engine.get_config_key("extra_life")):
-            self.lives += 1
-            self.extra_life_given = True
+        interval = int(self.engine.get_config_key("extra_life"))
+
+        milestones_crossed = max(
+            0,
+            self.scores // interval - old_score // interval,
+        )
+
+        for _ in range(milestones_crossed):
+            if self.lives < 4:
+                self.lives += 1
+            else:
+                self.scores += BONUS_LIFE_POINT
 
     def eat_pac_dot(self) -> None:
         """add value point of pellet"""
@@ -110,6 +158,7 @@ class GameState(ABC):
 
     def eat_ghost(self) -> int:
         """ add value of consumed ghost: doubled for each ghost in a row"""
+        self._ghost_eat_slow_remaining = GHOST_EAT_SLOW_DURATION
         base = int(self.engine.get_config_key("ghost_points"))
         combo = min(self.ghost_combo, int(self.engine.get_config_key(
             "max_ghost_combo")))
@@ -145,9 +194,9 @@ class GameState(ABC):
 
     def lose_life(self) -> None:
         """ managing the loss of a life and the death of Pac-Man"""
-        if self.cheat:
-            return
         self.lives = max(0, self.lives - 1)
+        if self.extra_life_given:
+            self.extra_life_given = False
         self.ghost_combo = 0
         self.state = PacManState.DEAD
         self._death_recovery_remaining = self.engine.get_config_key(
@@ -176,14 +225,31 @@ class GameState(ABC):
         """ init the next level"""
         step_level = self.engine.get_config_key("step_level")
         if (self.level - 1) % step_level == 0:
-            self._speed = self._speed + self.engine.get_config_key(
+            self.speed = self._speed + self.engine.get_config_key(
                 "speed_increase")
         self.level += 1
         self.ghost_combo = 0
-        self.level_time = 0.0
+        self.level_time = LEVEL_TIME
+        self.level_play_time = 0.0
         self.state = PacManState.NORMAL
         self._death_recovery_remaining = 0.0
 
     def is_over(self) -> bool:
         """ init the end of game"""
         return self.lives <= 0
+
+    def cheated(self) -> bool:
+        """ Return if the actual Game is cheated or not. """
+        return self.__cheat
+
+    def mark_as_cheated(self) -> None:
+        """Mark the current run as cheated."""
+        self.__cheat = True
+
+    def level_seed(self) -> int:
+        """ Return the seed for the actual level generation. """
+        if self.level == 1:
+            return self._seed
+        else:
+            self._seed = random.randint(0, 100)
+            return self._seed

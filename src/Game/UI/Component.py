@@ -15,6 +15,7 @@ class Component(ABC):
 
     _label: str | None = None
     _selected: bool = False
+    _dimension: Tuple[float, float]
 
     @abstractmethod
     def update(self, input_handler: InputHandler) -> object | None:
@@ -30,6 +31,11 @@ class Component(ABC):
     def callback(self) -> None:
         """Activate the component from the option scene."""
         ...
+
+    @property
+    def size(self) -> Tuple[float, float]:
+        """ Return the size ratio of the Component. """
+        return self._dimension
 
     def select(self) -> None:
         """ Select Method of the component """

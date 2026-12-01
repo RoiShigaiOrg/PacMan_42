@@ -24,6 +24,7 @@ HINT: str = "ESC : main menu"
 HINT_Y: float = 0.9
 CHAR_WIDTH: int = 10
 TEXT_HEIGHT: int = 20
+PANNEL_COLOR: tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
 
 
 MODE_TEXTS: dict[GameMode, tuple[str, str]] = {
@@ -62,7 +63,11 @@ class ModeScene(Scene):
         self.__modes: tuple[GameMode, ...] = tuple(GAME_STATES)
         self.__options: list[TextPannel] = []
         for mode in self.__modes:
-            option = TextPannel(*OPTION_SIZE, partial(self.__start, mode))
+            option = TextPannel(
+                    *OPTION_SIZE,
+                    PANNEL_COLOR,
+                    partial(self.__start, mode)
+                )
             option.add_label(MODE_TEXTS[mode][0])
             self.__options.append(option)
         self.__select_iter: int = 0
@@ -73,7 +78,6 @@ class ModeScene(Scene):
                delta_time: float,
                input_handler: InputHandler) -> None:
         """ Update the Screen using the current frame's input state. """
-        # The ENTER that opened this scene must be released first
         if not input_handler.is_key_down(KEY_ENTER):
             self.__enter_ready = True
         if input_handler.was_key_pressed(
@@ -137,6 +141,7 @@ class ModeScene(Scene):
     def __start(self, mode: GameMode) -> None:
         """ Create the game of this mode and open its map. """
         self.__game.start(mode)
+        self.__engine.scene_manager.screens["game_scene"].reset_map()
         self.__engine.scene_manager.change_scene("game_scene")
 
     def __description(self) -> str:

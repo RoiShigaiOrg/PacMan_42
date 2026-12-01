@@ -4,15 +4,22 @@ from Engine.InputHandler.KeyCode import KEY_ENTER
 from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.Engine import Engine
 from typing import List
+from collections.abc import Callable
 from ..UI.TextPannel import TextPannel
+from ..UI.XpmAlphabet import XpmAlphabet
 
 PANNEL_POSITIONS: tuple[tuple[float, float], ...] = (
     (0.3, 0.5),
     (0.3, 0.55),
     (0.3, 0.6),
     (0.3, 0.65),
+    (0.3, 0.70),
 )
 PANNEL_SIZE: tuple[float, float] = (0.4, 0.05)
+PANNEL_COLOR: tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
+FILE_ALPHABET: str = "assets/alphabet"
+TITLE: str = "pacman"
+TITLE_POSITION: float = 0.1
 
 
 class MainScene(Scene):
@@ -27,21 +34,35 @@ class MainScene(Scene):
             - Quit: Exit the program normally
     """
 
-    def __init__(self, engine: Engine, display: MlxDisplay) -> None:
+    def __init__(
+            self,
+            engine: Engine,
+            display: MlxDisplay,
+            start_game: Callable[[], None] | None = None,
+    ) -> None:
         """ Init Method of the MainScreen Class """
         super().__init__()
         self.__engine = engine
         self.__display = display
+        self.__title_font: XpmAlphabet = XpmAlphabet(FILE_ALPHABET)
+        self.__start_game = start_game
         self.__static_layer: bytes | None = None
         self.__pannel: List[TextPannel] = [
-                TextPannel(*PANNEL_SIZE, self._start_game),
-                TextPannel(*PANNEL_SIZE, self._leaderboard),
-                TextPannel(*PANNEL_SIZE, self._settings),
-                TextPannel(*PANNEL_SIZE, self._exit),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._start_game),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._leaderboard),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._settings),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._instruction),
+                TextPannel(*PANNEL_SIZE, PANNEL_COLOR, self._exit),
             ]
         for pannel, label in zip(
                 self.__pannel,
-                ("Start Game", "LeaderBoard", "Settings", "Exit"),
+                (
+                    "Start Game",
+                    "LeaderBoard",
+                    "Settings",
+                    "Instruction",
+                    "Exit"
+                ),
         ):
             pannel.add_label(label)
         self.__select_iter = 0
@@ -52,6 +73,7 @@ class MainScene(Scene):
     def __rebuild_layout(self) -> None:
         """Cache the clean background for the current display size."""
         self.__display.clear(0xFF000000)
+        self.__render_title()
         self.__static_layer = self.__display.snapshot()
 
     def on_resolution_changed(self) -> None:
@@ -107,6 +129,16 @@ class MainScene(Scene):
             pannel.render_label(self.__display, pos)
         self.clear_dirty_regions()
 
+    def __render_title(self) -> None:
+        """ Draw the XPM title, centered, in the static layer. """
+        width = self.__title_font.length_texte(TITLE)
+        self.__title_font.write(
+            self.__display,
+            (self.__display.width - width) // 2,
+            self.__display.relative_height(TITLE_POSITION),
+            TITLE,
+        )
+
     def __process_up(self) -> None:
         """ Process the Up key for the Option Scene. """
         previous = self.__select_iter
@@ -133,7 +165,8 @@ class MainScene(Scene):
 
     def _start_game(self) -> None:
         """ Go the Game Selection Scene. """
-        self.__engine.scene_manager.change_scene("mode_scene")
+        if self.__start_game is not None:
+            self.__engine.scene_manager.change_scene("mode_scene")
 
     def _leaderboard(self) -> None:
         """ Go to the LeaderBoard Scene """
@@ -142,6 +175,10 @@ class MainScene(Scene):
     def _settings(self) -> None:
         """ Go to the Settings Scene """
         self.__engine.scene_manager.change_scene("option_scene")
+
+    def _instruction(self) -> None:
+        """ Go to the instruction Scene """
+        self.__engine.scene_manager.change_scene("instruction_scene")
 
     def _exit(self) -> None:
         """ Exit the Game """

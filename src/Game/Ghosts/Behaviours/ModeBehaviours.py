@@ -141,6 +141,11 @@ class EatenBehaviour(GhostBehaviour):
     def on_enter(self) -> None:
         self._wait_remaining = None
 
+    @property
+    def is_waiting_to_respawn(self) -> bool:
+        """Whether the ghost has reached home and is waiting there."""
+        return self._wait_remaining is not None and self._wait_remaining > 0
+
     def compute_target(self, context: BehaviourContext) -> TargetPlan:
         return TargetPlan(context.ghost.origin, pathfinding=False)
 
@@ -185,7 +190,13 @@ class EatenBehaviour(GhostBehaviour):
             self._wait_remaining = self._wait_duration
             return MovementResult(handled=True)
 
-        step = min(DEATH_MOVEMENT_SPEED * delta_time, distance)
+        speed_multiplier = (
+            context.game_state.movement_speed
+            if context.game_state is not None else 1.0
+        )
+        step = min(
+            DEATH_MOVEMENT_SPEED * speed_multiplier * delta_time, distance
+        )
         ghost._move(displacement.normalized() * step)
         if step >= distance:
             self._wait_remaining = self._wait_duration

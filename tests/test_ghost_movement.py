@@ -92,6 +92,18 @@ def test_ghost_moves_smoothly_toward_next_cell_center() -> None:
     assert ghost.collider.world_position == Vector2(17.5, 25.0)
 
 
+def test_game_speed_multiplier_scales_ghost_path_movement() -> None:
+    actual_map = make_map([[True, True]])
+    ghost = MovementGhost(movement_speed=10.0)
+    ghost.set_path(nodes((0, 0), (1, 0)))
+    game_state = ArcadeMode(FakeGameEngine())
+    game_state.speed = 2.0
+
+    ghost.update_movement(actual_map, PhysicsEngine(), 0.25, game_state)
+
+    assert ghost.collider.world_position == Vector2(20.0, 25.0)
+
+
 def test_ghost_layout_update_preserves_cell_position_and_path() -> None:
     actual_map = make_map([[True, True], [True, True]])
     ghost = MovementGhost(movement_speed=10.0)
@@ -108,6 +120,36 @@ def test_ghost_layout_update_preserves_cell_position_and_path() -> None:
     assert ghost._graphical_shape.size == (20, 20)
     assert ghost.movement_speed == 20.0
     assert ghost.path_complete is False
+
+
+def test_ghost_layout_round_trip_restores_original_speed() -> None:
+    actual_map = make_map([[True, True], [True, True]])
+    ghost = MovementGhost(movement_speed=10.0)
+    grid_position = actual_map.world_to_grid_position(
+        ghost.collider.world_position
+    )
+
+    actual_map.set_colliders(20, 30, 40, 40)
+    ghost.update_layout(actual_map, grid_position)
+    assert ghost.movement_speed == 20.0
+
+    actual_map.set_colliders(10, 20, 20, 20)
+    ghost.update_layout(actual_map, grid_position)
+
+    assert ghost.movement_speed == 10.0
+
+
+def test_new_ghost_uses_the_original_cell_width_after_a_resize() -> None:
+    actual_map = make_map([[True, True], [True, True]])
+    ghost = MovementGhost(movement_speed=10.0)
+
+    ghost.set_reference_cell_width(20)
+    assert ghost.movement_speed == 5.0
+
+    actual_map.set_colliders(20, 30, 40, 40)
+    ghost.update_layout(actual_map, Vector2(0.5, 0.5))
+
+    assert ghost.movement_speed == 10.0
 
 
 def test_ghost_does_not_enter_a_non_walkable_waypoint() -> None:
@@ -145,6 +187,29 @@ def test_dead_ghost_returns_directly_through_walls_to_origin() -> None:
     ghost.update_movement(actual_map, PhysicsEngine(), 1.0)
 
     assert ghost.collider.world_position == Vector2(35.0, 45.0)
+
+
+def test_game_speed_multiplier_scales_dead_ghost_return_movement() -> None:
+    actual_map = make_map([
+        [True, False, False],
+        [False, False, False],
+        [False, False, True],
+    ])
+    ghost = MovementGhost()
+    ghost._origin = (2, 2)
+    ghost.change_behaviour(Behaviour.DEAD)
+    game_state = ArcadeMode(FakeGameEngine())
+    game_state.speed = 2.0
+
+    ghost.update_movement(
+        actual_map, PhysicsEngine(), 0.025, game_state
+    )
+
+    distance = (
+        (ghost.collider.world_position.x - 15.0) ** 2
+        + (ghost.collider.world_position.y - 25.0) ** 2
+    ) ** 0.5
+    assert distance == pytest.approx(7.0)
 
 
 def test_dead_ghost_waits_then_chases_after_three_seconds() -> None:

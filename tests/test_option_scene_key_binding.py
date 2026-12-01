@@ -81,6 +81,7 @@ class FakeEngine:
         self.scene_manager = FakeSceneManager()
         self.updated_keys: list[tuple[str, object]] = []
         self.applied_resolutions: list[tuple[int, int]] = []
+        self.resolution_apply_calls: list[tuple[int, int]] = []
 
     def get_config_key(self, key: str) -> object:
         return self.config[key]
@@ -90,6 +91,7 @@ class FakeEngine:
         self.updated_keys.append((key, value))
 
     def apply_resolution(self, size: tuple[int, int]) -> None:
+        self.resolution_apply_calls.append(size)
         if list(size) == self.config["dimension"]:
             return
         self.applied_resolutions.append(size)
@@ -154,6 +156,16 @@ def test_resolution_selection_applies_when_leaving_options() -> None:
 
     assert engine.config["dimension"] == [1280, 720]
     assert engine.applied_resolutions == [(1280, 720)]
+
+
+def test_resolution_is_not_reapplied_on_exit() -> None:
+    scene, engine = make_scene()
+    scene.update(0.0, FakeInput(ord("q")))
+    scene.update(0.0, FakeInput(KEY_ENTER))
+
+    scene.on_exit()
+
+    assert engine.resolution_apply_calls == [(1280, 720)]
 
 
 def test_option_scene_blits_only_when_dirty_and_restores_bar_region() -> None:

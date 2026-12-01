@@ -1,8 +1,9 @@
 
 from typing import Any
+from types import SimpleNamespace
 
 from Engine.Graphics.MlxDisplay import MlxDisplay
-from Engine.InputHandler.KeyCode import KEY_ESC
+from Engine.InputHandler.KeyCode import KEY_ENTER, KEY_ESC
 from Game.Scenes.EndLevelScene import EndLevel
 from Game.GameState.GameStateFactory import GameStateFactory
 from game_engine_stub import FakeGameEngine
@@ -46,6 +47,7 @@ class FakeMlx:
 class FakeSceneManager:
     def __init__(self) -> None:
         self.changes: list[str] = []
+        self.screens: dict[str, Any] = {}
 
     def change_scene(self, scene_id: str) -> None:
         self.changes.append(scene_id)
@@ -99,6 +101,60 @@ def test_end_level_applies_time_and_life_bonus_once() -> None:
     assert stats.scores == 500 + (90 * 10) + (2 * 200) + 50
 
 
+def test_end_level_bonus_crossing_milestone_awards_and_shows_extra_life(
+) -> None:
+    game = GameStateFactory(FakeGameEngine(lives=3))
+    stats = game.state
+    stats.scores = 9900
+    stats.level_time = 0.0
+    scene, _, session = make_scene(game)
+
+    scene.render_on_change()
+
+    assert stats.scores == 10500
+    assert stats.lives == 4
+
+    scene.update(0.1, FakeInputHandler())
+    scene.render()
+
+    assert any(
+        "Milestone reward  +1 life" in text
+        for text in displayed_text(session)
+    )
+
+
+def test_end_level_bonus_crossing_milestone_awards_and_shows_extra_score(
+) -> None:
+    game = GameStateFactory(FakeGameEngine(lives=4))
+    stats = game.state
+    stats.scores = 9900
+    stats.level_time = 0.0
+    scene, _, session = make_scene(game)
+
+    scene.render_on_change()
+
+    # Four remaining lives yield 800 level-bonus points, crossing 10,000;
+    # the already-full life count converts that milestone to 2,000 points.
+    assert stats.scores == 12700
+    assert stats.lives == 4
+
+    scene.update(0.1, FakeInputHandler())
+    scene.render()
+
+    assert any(
+        "Milestone reward  +2000 points" in text
+        for text in displayed_text(session)
+    )
+
+    scene.update(1.5, FakeInputHandler())
+    scene.update(2.0, FakeInputHandler())
+    scene.render()
+    assert any("Score  12700" in text for text in displayed_text(session))
+
+    scene.render_on_change()
+    assert stats.scores == 12700
+
+
 def test_end_level_animates_time_then_lives_then_final_score() -> None:
     game = GameStateFactory(FakeGameEngine(lives=2))
     stats = game.state
@@ -143,3 +199,38 @@ def test_escaping_end_level_keeps_the_bonus_already_awarded() -> None:
 
     assert engine.scene_manager.changes == ["main_scene"]
     assert stats.scores == 300 + (100 * 10) + 200
+
+
+def test_next_level_auto_win_awards_time_bonus_after_skipping_animation(
+) -> None:
+    game = GameStateFactory(FakeGameEngine(lives=1))
+    stats = game.state
+    stats.level_time = 0.0
+    scene, engine, session = make_scene(game)
+
+    scene.render_on_change()
+    score_after_first_level = stats.scores
+    reset_calls: list[bool] = []
+    engine.scene_manager.screens["game_scene"] = SimpleNamespace(
+        reset_map=lambda: reset_calls.append(True)
+    )
+    scene.update(0.0, FakeInputHandler({KEY_ENTER}))
+
+    assert stats.level == 2
+    assert stats.level_time == 120.0
+    assert reset_calls == [True]
+    assert engine.scene_manager.changes == ["game_scene"]
+
+    # Simulate an auto-win on the next level, before its timer has ticked.
+    scene.render_on_change()
+    assert stats.scores == score_after_first_level + 1200 + 200
+
+    scene.render()
+    assert any(
+        "Time  00:00:00 / 00:02:00  +0" in text
+        for text in displayed_text(session)
+    )
+
+    scene.update(20.0, FakeInputHandler())
+    scene.render()
+    assert any("+1200" in text for text in displayed_text(session))

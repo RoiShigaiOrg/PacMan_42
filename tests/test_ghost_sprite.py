@@ -35,6 +35,14 @@ class FakeSpriteSheet:
         return (SpriteFrame(sprite, 100), SpriteFrame(sprite, 100))
 
 
+class PixelDisplay:
+    def __init__(self) -> None:
+        self.pixels: set[tuple[int, int]] = set()
+
+    def draw_pixel(self, x: int, y: int, _color: int) -> None:
+        self.pixels.add((x, y))
+
+
 class FakeEngine:
     def __init__(self) -> None:
         self.sheet_loads: list[tuple[Path, Path]] = []
@@ -109,6 +117,16 @@ def test_all_ghosts_load_their_directional_spritesheets() -> None:
         "clydesheet.png",
     ]
     assert all(ghost.visual_state == ("right", 0) for ghost in ghosts)
+
+
+def test_hidden_ghost_does_not_draw_its_sprite() -> None:
+    ghost = MovementGhost(FakeEngine())
+    display = PixelDisplay()
+    ghost.blink_visible = False
+
+    ghost.draw(display)
+
+    assert display.pixels == set()
 
 
 def test_fleeing_uses_roam_and_stationary_ghost_keeps_facing() -> None:

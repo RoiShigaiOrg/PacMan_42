@@ -7,8 +7,8 @@ class PlayTimer:
     """
         PlayTimer Class Definition
 
-        Show the play time of the game: "TIME 3:42".
-            It is the same value as the "time" saved in the leaderboard.
+        Show the elapsed time in the current level: "TIME 3:42".
+            The leaderboard stores the total game play time separately.
             The text is written with write_text over the image:
             it must be drawn at every frame, after display.render().
     """

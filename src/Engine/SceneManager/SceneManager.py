@@ -17,11 +17,11 @@ class SceneManager:
             self,
             screen_dict: Dict[str, Scene] | None = None) -> None:
         """ Init Method of the ScreenManager Object """
-        self.__screens: Dict[str, Scene] = dict(screen_dict or {})
+        self.screens: Dict[str, Scene] = dict(screen_dict or {})
         self.__actual_screen: Scene | None = None
         self.__last: Scene | None = None
-        if self.__screens:
-            self.__actual_screen = next(iter(self.__screens.values()))
+        if self.screens:
+            self.__actual_screen = next(iter(self.screens.values()))
 
     @property
     def actual_screen(self) -> Scene | None:
@@ -30,9 +30,8 @@ class SceneManager:
 
     def change_scene(self, scene_id: str) -> None:
         """ Change to the given screen_id to render in the mlx window """
-        print(f"scene_id: {scene_id}")
-        if scene_id in self.__screens:
-            next_screen = self.__screens[scene_id]
+        if scene_id in self.screens:
+            next_screen = self.screens[scene_id]
             if next_screen is self.__actual_screen:
                 return
             if self.__actual_screen is not None:
@@ -45,7 +44,7 @@ class SceneManager:
 
     def add_scene(self, scene: Dict[str, Scene]) -> None:
         """Register a screen under ``screen_id``."""
-        self.__screens.update(scene)
+        self.screens.update(scene)
 
     def last_scene(self) -> None:
         """ Set the SceneManager to the last scene. """
@@ -67,7 +66,7 @@ class SceneManager:
 
     def resolution_changed(self) -> None:
         """Notify registered scenes and redraw the active one."""
-        for scene in dict.fromkeys(self.__screens.values()):
+        for scene in dict.fromkeys(self.screens.values()):
             scene.on_resolution_changed()
         if self.__actual_screen is not None:
             self.__actual_screen.render_on_change()

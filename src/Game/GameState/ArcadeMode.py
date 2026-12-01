@@ -20,4 +20,4 @@ class ArcadeMode(GameState):
 
     def has_won(self) -> bool:
         """ Won after the last level """
-        return self.level > int(self.engine.get_config_key("max_level"))
+        return self.level >= int(self.engine.get_config_key("max_level"))

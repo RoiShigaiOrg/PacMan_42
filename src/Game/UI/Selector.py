@@ -23,7 +23,7 @@ class Selector(Component):
         if width <= 0.0 or height <= 0.0:
             raise ValueError("Selector: Negative dimension")
         self.__engine: Engine = engine
-        self.__dimension: Tuple[float, float] = (width, height)
+        self._dimension: Tuple[float, float] = (width, height)
         self._label: str | None = None
         self.__key: Any = list(key.keys()) if isinstance(key, dict) else key
         self.__callback: Callable[[Any], None] | None = callback
@@ -67,8 +67,8 @@ class Selector(Component):
             display: MlxDisplay,
             pos: Tuple[int, int]) -> None:
         """ Render Method of the Selector Object """
-        width = max(1, display.relative_width(self.__dimension[0]))
-        height = max(1, display.relative_height(self.__dimension[1]))
+        width = max(1, display.relative_width(self._dimension[0]))
+        height = max(1, display.relative_height(self._dimension[1]))
         if not self.__shape:
             self.__shape = Rect(
                     width,
@@ -85,7 +85,7 @@ class Selector(Component):
 
     def render_label(self, display: MlxDisplay, pos: Tuple[int, int]) -> None:
         """ Render label method of the Selector class """
-        text_x: int = int(display.relative_width(self.__dimension[0]) * 0.7)
+        text_x: int = int(display.relative_width(self._dimension[0]) * 0.7)
         select_text: str = f"<  {self.__display_key}  >"
         if self._label:
             display.write_text(pos[0], pos[1], 0xFFFFFFFF, self._label)

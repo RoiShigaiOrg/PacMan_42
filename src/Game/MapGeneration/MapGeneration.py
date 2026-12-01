@@ -10,7 +10,6 @@ from Engine.Physics.Vector2 import Vector2
 from pathlib import Path
 from .Cell import Cell
 from .MapNode import MapNode
-import random
 import math
 
 TOP: int = 1
@@ -73,10 +72,12 @@ class Map():
     """class builds the map from the mazegenerator modules"""
 
     def __init__(
-            self, engine: Engine, width: int = 5, height: int = 5):
+            self, engine: Engine, seed: int):
         """ Init Method of Map Generation """
-        seed: int = random.randint(0, 100)
-        gen = MazeGenerator(size=(width, height), perfect=False, seed=seed)
+        if not seed:
+            raise ValueError("Map: need a seed int to generate a Map")
+        print(f"seed {seed}")
+        gen = MazeGenerator(size=(5, 5), perfect=False, seed=seed)
         gen.generate(seed=seed)
         self.grid: List[List[Cell]] = self._symmetrize_vertical(
                 self._convert(gen.maze)
