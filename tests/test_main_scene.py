@@ -73,7 +73,7 @@ def test_main_scene_defers_window_drawing_until_render() -> None:
 
     assert session.events[0] == ("image", "mlx", "window", "image", 0, 0)
     assert [event[0] for event in session.events] == [
-        "image", "text", "text", "text", "text"
+        "image", "text", "text", "text", "text", "text"
     ]
     leaderboard_label = next(
         event for event in session.events if event[-1] == "LeaderBoard"
@@ -99,18 +99,20 @@ def test_main_scene_marks_old_and_new_panels_dirty_on_navigation() -> None:
     assert scene.dirty_regions == ()
 
 
-def test_main_scene_activates_selected_panel() -> None:
+def test_main_scene_activates_settings_panel() -> None:
     session = FakeMlx()
     display = MlxDisplay(session, "image", "mlx", "window", (200, 200))
     engine = FakeEngine()
     scene = MainScene(engine, display)  # type: ignore[arg-type]
 
+    scene.update(0.0, FakeInput(ord("s")))
+    scene.update(0.0, FakeInput(ord("s")))
     scene.update(0.0, FakeInput(KEY_ENTER))
 
-    assert engine.scene_manager.changed_scenes == ["game_scene"]
+    assert engine.scene_manager.changed_scenes == ["option_scene"]
 
 
-def test_main_scene_starts_a_fresh_game_before_entering_game_scene() -> None:
+def test_main_scene_routes_start_to_mode_selection() -> None:
     session = FakeMlx()
     display = MlxDisplay(session, "image", "mlx", "window", (200, 200))
     engine = FakeEngine()
@@ -123,5 +125,7 @@ def test_main_scene_starts_a_fresh_game_before_entering_game_scene() -> None:
 
     scene.update(0.0, FakeInput(KEY_ENTER))
 
-    assert starts == [True]
+    # MainScene uses the callback's presence to enable the Start Game entry;
+    # the selected mode and game reset are handled by ModeScene.
+    assert starts == []
     assert engine.scene_manager.changed_scenes == ["mode_scene"]

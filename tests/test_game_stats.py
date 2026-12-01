@@ -42,12 +42,12 @@ def test_eating_ghost_temporarily_slows_entity_movement() -> None:
     stats.eat_ghost()
 
     assert stats.speed == 2.0
-    assert stats.movement_speed == 1.0
+    assert stats.movement_speed == 0.4
 
     stats.update_ghost_eat_slow(0.05)
-    assert stats.movement_speed == 1.0
+    assert stats.movement_speed == 0.4
 
-    stats.update_ghost_eat_slow(0.05)
+    stats.update_ghost_eat_slow(0.16)
     assert stats.movement_speed == 2.0
 
 
@@ -59,7 +59,10 @@ def test_eating_another_ghost_refreshes_the_slowdown() -> None:
     stats.eat_ghost()
     stats.update_ghost_eat_slow(0.05)
 
-    assert stats.movement_speed == 0.5
+    assert stats.movement_speed == 0.2
+
+    stats.update_ghost_eat_slow(0.16)
+    assert stats.movement_speed == 1.0
 
 
 def test_extra_life_given_once() -> None:
@@ -120,7 +123,7 @@ def test_factory_start_replaces_cheated_state_with_fresh_config() -> None:
     previous.speed = 2.0
     previous.mark_as_cheated()
 
-    current = game.start(GameMode.NORMAL)
+    current = game.start(GameMode.ARCADE)
 
     assert current is not previous
     assert (current.lives, current.scores, current.speed) == (2, 0, 1.0)

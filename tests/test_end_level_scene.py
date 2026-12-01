@@ -1,5 +1,6 @@
 
 from typing import Any
+from types import SimpleNamespace
 
 from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.InputHandler.KeyCode import KEY_ENTER, KEY_ESC
@@ -46,6 +47,7 @@ class FakeMlx:
 class FakeSceneManager:
     def __init__(self) -> None:
         self.changes: list[str] = []
+        self.screens: dict[str, Any] = {}
 
     def change_scene(self, scene_id: str) -> None:
         self.changes.append(scene_id)
@@ -201,17 +203,22 @@ def test_escaping_end_level_keeps_the_bonus_already_awarded() -> None:
 
 def test_next_level_auto_win_awards_time_bonus_after_skipping_animation(
 ) -> None:
-    game = GameStateFactory(lives=1)
+    game = GameStateFactory(FakeGameEngine(lives=1))
     stats = game.state
     stats.level_time = 0.0
     scene, engine, session = make_scene(game)
 
     scene.render_on_change()
     score_after_first_level = stats.scores
+    reset_calls: list[bool] = []
+    engine.scene_manager.screens["game_scene"] = SimpleNamespace(
+        reset_map=lambda: reset_calls.append(True)
+    )
     scene.update(0.0, FakeInputHandler({KEY_ENTER}))
 
     assert stats.level == 2
     assert stats.level_time == 120.0
+    assert reset_calls == [True]
     assert engine.scene_manager.changes == ["game_scene"]
 
     # Simulate an auto-win on the next level, before its timer has ticked.

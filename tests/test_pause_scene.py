@@ -7,6 +7,7 @@ from Game.GameState.GameStateFactory import GameStateFactory
 from Game.Scenes.MapScene import MapScene
 from Game.UI.Pannel import Pannel
 from Game.UI.TextPannel import TextPannel
+from game_engine_stub import FakeGameEngine
 
 
 class FakeDisplay:
@@ -70,6 +71,7 @@ def test_paused_scene_presents_menu_in_the_same_frame() -> None:
     )
     scene._MapScene__pause_menu = menu
     scene._MapScene__static_layer = b""
+    scene.play_timer = SimpleNamespace(draw=lambda _display: None)
 
     scene.render()
 
@@ -89,6 +91,7 @@ def test_paused_scene_redraws_pellets_in_invalidated_regions() -> None:
     ))
     scene._MapScene__pause_menu = menu
     scene._MapScene__static_layer = b""
+    scene.play_timer = SimpleNamespace(draw=lambda _display: None)
     scene.mark_full_screen_dirty(display)
 
     scene.render()
@@ -152,7 +155,7 @@ def test_start_new_game_resets_game_state_and_pause_selection(
 ) -> None:
     scene = MapScene.__new__(MapScene)
     Scene.__init__(scene)
-    game = GameStateFactory()
+    game = GameStateFactory(FakeGameEngine())
     game.state.running = False
     game.state.scores = 1200
     game.state.lives = 1
@@ -172,7 +175,7 @@ def test_start_new_game_resets_game_state_and_pause_selection(
     monkeypatch.setattr(MapScene, "_MapScene__create_ghosts", lambda _self: {})
     monkeypatch.setattr(
         MapScene,
-        "_MapScene__reset_map",
+        "reset_map",
         lambda _self: reset_calls.append(True),
     )
 
