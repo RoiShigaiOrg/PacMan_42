@@ -1,7 +1,6 @@
 from Engine.FileManager.Loader import EngineConfig, Loader
+from Engine.FileManager.JsonHandler import JsonHandler
 from pathlib import Path
-from typing import cast
-import json
 
 
 class GameConfig(EngineConfig):
@@ -37,17 +36,16 @@ class GameConfigLoader(Loader):
         if file is None:
             raise ValueError("GameConfigLoader: File is None")
         self.__file = file
+        self.__config: GameConfig | None = None
 
     def load(self) -> GameConfig:
         """ load Method for the GameConfigLoader """
-        with open(self.__file, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        return cast(GameConfig, GameConfig.model_validate(data))
+        data = JsonHandler.load(self.__file)
+        self.__config = GameConfig.model_validate(data)
+        return self.__config
 
-    def store(self, config: GameConfig) -> None:
+    def store(self) -> None:
         """ Store method for the GameConfigLoader """
-        if config is None:
+        if self.__config is None:
             raise ValueError("GameConfigLoader: config is None")
-        json_str: str = config.model_dump_json()
-        with open(self.__file, "w+", encoding="utf-8") as f:
-            f.write(json_str)
+        JsonHandler.update(self.__file, self.__config.model_dump())

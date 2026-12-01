@@ -1,5 +1,6 @@
 from .Graphics.MlxDisplay import MlxDisplay
-from .FileManager import FileManager, ConfigLoader
+from .FileManager import FileManager
+from .FileManager.Loader import Loader
 from typing import Any, Tuple, cast
 from .Graphics.MlxWindow import MlxWindow
 from .Application.Application import Application
@@ -31,7 +32,7 @@ class Engine:
     def __init__(
             self,
             program_name: str,
-            config_loader: ConfigLoader,
+            config_loader: Loader,
             target_fps: float | None = 60.0,
     ) -> None:
         """Initialize the engine.
@@ -46,6 +47,7 @@ class Engine:
         if not self._mlx_ptr:
             raise RuntimeError("failed to initialize MLX")
         self.__file_manager: FileManager = FileManager()
+        self.__config_loader = config_loader
         self.__config: ConfigHandler[BaseModel] = ConfigHandler(
                 self.__file_manager.load(
                     config_loader
@@ -171,5 +173,6 @@ class Engine:
         try:
             self._session.mlx_loop(self._mlx_ptr)
         finally:
+            self.__file_manager.store(self.__config_loader)
             self._window.close()
             self._session.mlx_release(self._mlx_ptr)
