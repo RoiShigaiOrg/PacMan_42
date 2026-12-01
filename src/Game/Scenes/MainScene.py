@@ -56,7 +56,13 @@ class MainScene(Scene):
             ]
         for pannel, label in zip(
                 self.__pannel,
-                ("Start Game", "LeaderBoard", "Settings", "Instruction","Exit"),
+                (
+                    "Start Game",
+                    "LeaderBoard",
+                    "Settings",
+                    "Instruction",
+                    "Exit"
+                ),
         ):
             pannel.add_label(label)
         self.__select_iter = 0

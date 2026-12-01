@@ -27,6 +27,7 @@ from ..UI.PowerTime import PowerTimer
 from ..UI.Pannel import Pannel
 from ..UI.TextPannel import TextPannel
 from ..UI import Component
+from ..UI.TimerComponent import PlayTimer
 from ..GameState.GameStateFactory import GameStateFactory
 
 DEBUG_PANNEL_X: float = 0.765
@@ -37,7 +38,6 @@ PAUSE_MENU_POSITION: Tuple[float, float] = (0.4, 0.3)
 PAUSE_MENU_SIZE: Tuple[float, float] = (0.2, 0.3)
 BLINK_INTERVAL: float = 0.2
 SUPER_BLINK_WARNING: float = 2.0
-from Game.UI.TimerCopenent import PlayTimer
 
 
 class MapScene(Scene):
