@@ -1,10 +1,9 @@
-import json
 from pathlib import Path
 from typing import Any, Literal, cast
-
 from ...Sprite.SpriteMetadata import AsepriteMetadata
 from ...Sprite.SpriteSheet import SpriteSheet
 from .Loader import Loader
+import json
 
 
 class SpriteLoader(Loader):

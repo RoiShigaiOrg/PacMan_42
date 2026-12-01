@@ -37,6 +37,7 @@ PAUSE_MENU_POSITION: Tuple[float, float] = (0.4, 0.3)
 PAUSE_MENU_SIZE: Tuple[float, float] = (0.2, 0.3)
 BLINK_INTERVAL: float = 0.2
 SUPER_BLINK_WARNING: float = 2.0
+from Game.UI.TimerCopenent import PlayTimer
 
 
 class MapScene(Scene):
@@ -143,6 +144,7 @@ class MapScene(Scene):
         self.lives = Lives(10, 10, max_lives=4, scale=2)
         self.score = Score(self.display.relative_width(0.6), 10, 0xFFFFFFFF)
         self.power_timer = PowerTimer(self.display.relative_width(0.35), 10)
+        self.play_timer = PlayTimer(self.display.relative_width(0.2), 10)
 
     def reset_map(self) -> None:
         """ Generate a New map and Reset the entity position """
@@ -296,6 +298,7 @@ class MapScene(Scene):
                     self.__pause_menu_position()
                 )
 
+        self.play_timer.draw(self.display)
         self.clear_dirty_regions()
 
     def render_on_change(self) -> None:

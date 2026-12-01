@@ -28,7 +28,7 @@ PANNEL_COLOR: tuple[int, int] = (0xFF000000, 0xFF0A0A0A)
 
 
 MODE_TEXTS: dict[GameMode, tuple[str, str]] = {
-    GameMode.NORMAL: ("Arcade", "Clear every level to win"),
+    GameMode.ARCADE: ("Arcade", "Clear every level to win"),
     GameMode.INFINITE: ("Infinity", "Endless levels, survive"),
 }
 

@@ -50,7 +50,8 @@ class PacMan(Application):
                 "game_over_scene": GameOverScene(
                     self.engine,
                     self.engine.create_display(self.dimension),
-                    self.game
+                    self.game,
+                    "game  over"
                 ),
                 "score_scene": ScoreScene(
                     self.engine,
@@ -86,8 +87,15 @@ class PacMan(Application):
                 "instruction_scene": InstructionScene(
                     self.engine,
                     self.engine.create_display(self.dimension),
+                ),
+                "victory_scene": GameOverScene(
+                    self.engine,
+                    self.engine.create_display(self.dimension),
+                    self.game,
+                    "victory"
                 )
             }
+
         )
 
     def update(

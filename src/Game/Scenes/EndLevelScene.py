@@ -67,7 +67,7 @@ class EndLevel(Scene):
         """Advance the animation or leave the results scene immediately."""
         if input_handler.was_key_pressed(KEY_ENTER):
             if self.game.state.has_won():
-                self.__engine.scene_manager.change_scene("game_over_scene")
+                self.__engine.scene_manager.change_scene("victory_scene")
             else:
                 self.__reset_animation()
                 self.game.state.next_level()
