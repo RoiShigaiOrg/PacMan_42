@@ -11,6 +11,23 @@ def test_new_game() -> None:
     assert not stats.is_over()
 
 
+def test_level_play_time_resets_without_resetting_total_play_time() -> None:
+    stats = ArcadeMode(FakeGameEngine())
+    stats.time_in_level(12.5)
+
+    assert stats.play_time == 12.5
+    assert stats.level_play_time == 12.5
+
+    stats.next_level()
+
+    assert stats.level_play_time == 0.0
+    assert stats.play_time == 12.5
+
+    stats.time_in_level(1.0)
+    assert stats.level_play_time == 1.0
+    assert stats.play_time == 13.5
+
+
 def test_ghost_combo_doubles() -> None:
     stats = ArcadeMode(FakeGameEngine())
     stats.eat_fruit()

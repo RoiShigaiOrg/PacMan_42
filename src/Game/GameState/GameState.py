@@ -89,6 +89,7 @@ class GameState(ABC):
         self._death_recovery_remaining: float = 0.0
         self._ghost_eat_slow_remaining: float = 0.0
         self.play_time: float = 0.0
+        self.level_play_time: float = 0.0
         self._power_remaining: float = 0.0
         self.perfect: bool = False
 
@@ -120,6 +121,7 @@ class GameState(ABC):
     def time_in_level(self, delta_time: float) -> None:
         """Call once per frame: the time left goes down to 0."""
         self.play_time += delta_time
+        self.level_play_time += delta_time
         if self.level_time <= 0:
             return
         self.level_time = max(0.0, self.level_time - delta_time)
@@ -228,6 +230,7 @@ class GameState(ABC):
         self.level += 1
         self.ghost_combo = 0
         self.level_time = LEVEL_TIME
+        self.level_play_time = 0.0
         self.state = PacManState.NORMAL
         self._death_recovery_remaining = 0.0
 
