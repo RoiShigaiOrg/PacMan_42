@@ -12,7 +12,7 @@ WHITE: int = 0xFFFFFFFF
 GREY: int = 0xFF9A9A9A
 FILE_ALPHABET: str = "assets/alphabet"
 TITLE_POSITION: float = 0.1
-TITLE: str = "Settings"
+TITLE: str = "Cheats"
 SCORE_STEP: int = 1000
 SPEED_STEP: float = 0.1
 MIN_SPEED: float = 0.1
@@ -64,7 +64,10 @@ class CheatScene(Scene):
     def render_on_change(self) -> None:
         """Draw the cheat menu when it becomes the active scene."""
         self.__display.clear_window()
+        self.__display.clear(BLACK)
         self.__render_title()
+        self.__static_layer = self.__display.snapshot()
+        self.mark_full_screen_dirty(self.__display)
         self.__draw()
 
     def render(self) -> None:
@@ -102,11 +105,11 @@ class CheatScene(Scene):
     def __draw(self) -> None:
         state = self.__game.state
         self.__display.clear(BLACK)
+        self.__render_title()
         self.__display.render()
 
-        self.__render_title()
         x = self.__display.relative_width(0.25)
-        y = self.__display.relative_height(0.2)
+        y = self.__display.relative_height(0.3)
         line_height = max(24, self.__display.relative_height(0.06))
         self.__display.write_text(x, y, WHITE, "DEBUG CHEATS")
         rows = (
