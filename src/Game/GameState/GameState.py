@@ -92,6 +92,9 @@ class GameState(ABC):
         self.level_play_time: float = 0.0
         self._power_remaining: float = 0.0
         self.perfect: bool = False
+        self.max_level = self.engine.get_config_key(
+                "max_level"
+            )
 
     @property
     def speed(self) -> float:
@@ -149,7 +152,7 @@ class GameState(ABC):
 
     def eat_fruit(self) -> None:
         """ add value point of power by pellet"""
-        self.add_point(self.engine.get_config_key("power_pellet_points"))
+        self.add_point(self.engine.get_config_key("super_points"))
         if self.state is not PacManState.DEAD:
             self.state = PacManState.SUPER
             self._power_remaining = self.engine.get_config_key(

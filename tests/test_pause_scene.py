@@ -59,6 +59,13 @@ class FakePauseMenu:
         self.selection_resets += 1
 
 
+def add_fake_hud(scene: MapScene) -> None:
+    """ HUD elements drawn by render() in every state, even when paused """
+    scene.play_timer = SimpleNamespace(draw=lambda _display: None)
+    scene.level_display = SimpleNamespace(draw=lambda _display: None)
+    scene.score = SimpleNamespace(draw=lambda _display: None)
+
+
 def test_paused_scene_presents_menu_in_the_same_frame() -> None:
     scene = MapScene.__new__(MapScene)
     Scene.__init__(scene)
@@ -71,7 +78,7 @@ def test_paused_scene_presents_menu_in_the_same_frame() -> None:
     )
     scene._MapScene__pause_menu = menu
     scene._MapScene__static_layer = b""
-    scene.play_timer = SimpleNamespace(draw=lambda _display: None)
+    add_fake_hud(scene)
 
     scene.render()
 
@@ -91,7 +98,7 @@ def test_paused_scene_redraws_pellets_in_invalidated_regions() -> None:
     ))
     scene._MapScene__pause_menu = menu
     scene._MapScene__static_layer = b""
-    scene.play_timer = SimpleNamespace(draw=lambda _display: None)
+    add_fake_hud(scene)
     scene.mark_full_screen_dirty(display)
 
     scene.render()

@@ -2,7 +2,7 @@ from Engine import Scene
 from Engine.Engine import Engine
 from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.InputHandler import InputHandler
-from ..GameState import PacManState
+from ..GameState import PacManState, GameMode
 from Engine.InputHandler.KeyCode import (
         KEY_ESC, KEY_C, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5
     )
@@ -28,6 +28,7 @@ from ..UI.Pannel import Pannel
 from ..UI.TextPannel import TextPannel
 from ..UI import Component
 from ..UI.TimerComponent import PlayTimer
+from ..UI.LevelDisplay import LevelDisplay
 from ..GameState.GameStateFactory import GameStateFactory
 
 DEBUG_PANNEL_X: float = 0.765
@@ -145,6 +146,8 @@ class MapScene(Scene):
         self.score = Score(self.display.relative_width(0.6), 10, 0xFFFFFFFF)
         self.power_timer = PowerTimer(self.display.relative_width(0.35), 10)
         self.play_timer = PlayTimer(self.display.relative_width(0.2), 10)
+        self.level_display = LevelDisplay(self.display.relative_width(0.90),
+                                          10)
 
     def reset_map(self) -> None:
         """ Generate a New map and Reset the entity position """
@@ -280,7 +283,6 @@ class MapScene(Scene):
             self.display.render()
             self.power_timer.draw(self.display)
             self.lives.draw(self.display, 0xFF000000)
-            self.score.draw(self.display)
             if debug:
                 self.__debug_pannel.render_label(
                         self.display,
@@ -301,6 +303,8 @@ class MapScene(Scene):
                 )
 
         self.play_timer.draw(self.display)
+        self.score.draw(self.display)
+        self.level_display.draw(self.display)
         self.clear_dirty_regions()
 
     def render_on_change(self) -> None:
@@ -356,6 +360,12 @@ class MapScene(Scene):
             self.lives.set_lives(self.game.state.lives)
             self.score.set_score(self.game.state.scores)
             self.power_timer.set_time(self.game.state.power_remaining)
+            state = self.game.state
+            if state.mode is GameMode.ARCADE:
+                max_level = int(self.__engine.get_config_key("max_level"))
+                self.level_display.set_level(state.level, max_level)
+            else:
+                self.level_display.hide()
         else:
             self.__pause_menu.update(input_handler)
 

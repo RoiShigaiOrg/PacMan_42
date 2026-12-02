@@ -51,7 +51,6 @@ class Engine:
                     config_loader
                 )
             )
-        print(f"config: {self.__config}")
         self._window = MlxWindow(
                 self._session,
                 self._mlx_ptr,
