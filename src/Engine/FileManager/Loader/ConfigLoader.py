@@ -77,4 +77,4 @@ class ConfigLoader(Loader):
         """ Write the actual config into the JSON config file """
         if self.__data is None:
             raise ValueError("ConfigLoader: Data is None")
-        JsonHandler.dump(self.__config.model_dump(mode="json"), self.__file)
+        JsonHandler.dump(self.__data.model_dump(mode="json"), self.__file)
