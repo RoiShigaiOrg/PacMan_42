@@ -32,10 +32,10 @@ class GameConfig(EngineConfig):
     death_recovery_duration: float = Field(
         default=3.0, ge=0.0, le=10.0, description="time after death")
     max_ghost_combo: int = Field(
-        default=3, ge=0.0, le=10, description="Number of doublings"
+        default=3, ge=0, le=10, description="Number of doublings"
         " of ghost_points")
     max_level: int = Field(
-        default=10, ge=0.0, le=100, description="Number of max level possible")
+        default=10, ge=0, le=100, description="Number of max level possible")
 
 
 class GameConfigLoader(Loader):
