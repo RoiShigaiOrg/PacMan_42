@@ -37,6 +37,11 @@
         },
         {
             "login": "leo",
+            "score": 2880,
+            "time": 67
+        },
+        {
+            "login": "leo",
             "score": 300,
             "time": 16
         },
@@ -44,21 +49,6 @@
             "login": "leo 42",
             "score": 230,
             "time": 17
-        },
-        {
-            "login": "leo",
-            "score": 210,
-            "time": 34
-        },
-        {
-            "login": "leo",
-            "score": 0,
-            "time": 0
-        },
-        {
-            "login": "leo",
-            "score": 0,
-            "time": 0
         }
     ]
 }
