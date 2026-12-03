@@ -13,7 +13,6 @@ low level graphical wrapper setting up Vulkan and provide us some primitive API 
 - **Software Architecture**
 - **Implementation**
 - **Highscore**
-- **MazeGeneration**
 - **Resources**
 
 # Description
@@ -225,14 +224,16 @@ The Engine execution loop is pretty simple.
 6) Display the frame into the MlxWindow holded by the Engine.
 7) loop with step 3
 
-![(docs/PacMandiagram.png)]
+![pacman](docs/PacMandiagram.png)
+
 *Diagram representing the core execution loop*
 
 ### Engine
 
 The Engine is the core backend of the project, it holds all the services needed to run the Game and serve as an interface between the application and the resources(loading/writing files, configuration...).
 
-![(docs/SceneDiagram.png)]
+![enginediagram](docs/Enginediagram.png)
+
 *Engine Class representation and the services it holds*
 
 ### Scene and SceneManager
@@ -243,7 +244,8 @@ The Scenes will provide the method called by the engine to render and update the
 
 The SceneManager will hold a Dictionary linking all the Scene instance with a key for easy changes. The render and updated scene are holded in *actual_scene* class attribute.
 
-![(docs/SceneDiagram.png)]
+![scenediagram](docs/SceneDiagram.png)
+
 *Scene Abstract Class and SceneManager Class representation*
 
 ### MlxWindow/MlxDisplay
@@ -266,7 +268,8 @@ MlxDisplay is Class created for easier drawing/scene rendering convinience and b
 
 One of the main the Class to create movable object in the Game is provided by the Abstract Class Definition that the devs can inherit from to create any Object that contain Graphical and Physical properties.
 
-![(docs/EntityClass.png)]
+![entitydiagram](docs/EntityClass.png)
+
 *Entity Abstract Class representing*
 
 This section will detail the Class Composition of the entities of the Project.
@@ -279,11 +282,11 @@ The Player is the entity class representing obvioulsy representing the Player(Pa
 
 The Ghost is the entity class representing the foundation of all of the Ghosts within the Game. As the Player each ghost will contain Sprites, Animation, Position, velocity and ColliderBox. As the Ghost are not controlled by the User, they will also contain a BehaviourHandler and their respective Behaviour in it.
 
-## Implementation
+# Implementation
 
 This section wil detail how the mechanics has been implemented, why they have been made this way, make a deep dive focus on some core functionality and the feature added in the Project.
 
-### Implementation Table
+## Implementation Table
 
 - Physics, Collision and Velocity
 - Maze Generation
@@ -294,7 +297,7 @@ This section wil detail how the mechanics has been implemented, why they have be
 - Sprite and Animation
 - FileManager and JsonHandler
 
-### Physics, Collision and Velocity
+## Physics, Collision and Velocity
 
 The Engine provide the barebone for a Physical Engine in it's API. To stay in the bound of the project, the current Engine implementation provide only 2 data structure to handle the physic interaction within the game.
 
@@ -309,20 +312,20 @@ With those data structure we can easily represent any object into a physical wor
 - **AABB:** Main collider type used in this project, representing a rectangle box.
 - **Circle:** Circle was implemented to represent PacMan in the world, but was layoff during project development in favor of AABB simplicity.
 
-#### AABB
+### AABB
 
 In this project AABB was selected for standard collision detection. 
 This algorithm was choosen because it is an industry standard way to detect whether 2 shapes are  colliding or a point is in a Shape. And with this simplicity the algorithm is also really fast.
 
 The way it works is by checking whether their corresponding vector overlap between them.
 
-#### Why Collision ?
+### Why Collision ?
 
 We choose to use Collider for many purpose during the Game, the first obvious purpose is to detect collision between the PacMan and Ghost. 
 But it also serve to keep the Player and Ghost in right track and check wheter they can turn or not in the map.
 Every walls hold their own Collier shape, so the player cannot run into a wall and stays aligned/centered with the path maze.
 
-#### Velocity
+### Velocity
 
 Velocity in the Game is pretty straight forward. Like in the real world, we can represent a Physical Object and it's movement with a 
 set of Vector and speed (distance / time).
@@ -337,7 +340,7 @@ the Window size.
 
 This is why the velocity is base on the cell per frames instead of previously pixel per frames.
 
-### Maze Generation
+## Maze Generation
 
 In this project instead of the original game, the map will be generated randomly between each level,
 using the 42-a-maze-ing maze generator.
@@ -359,7 +362,7 @@ each seed let us to create the same map for each seed.
 
 This is important because the subject specified that the first level generated should remain the same between games.
 
-#### Map Formatting
+### Map Formatting
 
 After generating a Maze Object with the MazeGenerator with have to work it a bit. 
 1) Conversion
@@ -397,7 +400,7 @@ To handle the Ghosts pathfinding we create a NavMesh/Graph containing each cells
 is a dictionnary containing the cell coordonates as key and a MapNode object, representing the cells and it's walkable neighbors.
 So the graph is already cached a compile time and can be directly used for A* based Ghost Pathfinding.
 
-### InputHandling and Configuration
+## InputHandling and Configuration
 
 The Inputhandler is a DataStrucure that will store every intputs registerd by the Mlx API.
 The Object will contain every key code of every pressed key at this unique time then this API can let us read the value needed.
@@ -412,7 +415,7 @@ the desired key.
         self.__hooks_registered = True
 *Capturing the Inputs for a Frame using the Mlx API*
 
-#### Configuration and Input
+### Configuration and Input
 
 To make the inputs more versatile better to use for the user, we can mix the ConfigHandler API with the action 
 of reading a Key in the Input Handler. 
@@ -433,7 +436,7 @@ The next feature link with all of this is the OptionScene Key configuration that
 action with a desired keycode and at the end of the program, the current ConfigHandler is store in the config file,
 so the game remember your key configuration at the next execution.
 
-### Ghost Behaviour, AI PathFinding and Territory
+## Ghost Behaviour, AI PathFinding and Territory
 
 The Ghost Behaviour and their PathFinding is one of the most technical part of the Project.
 To stay relatively fidel with the original game, we tried to implement the exact Behaviours
@@ -444,7 +447,7 @@ we use a A* based Pathfinding method provided by the engine. We take the Ghost c
 and it's target (PacMan grid position for example) and gives it into the A* algorithm that will quickly
 compute a path (which is a Sequence of cell coordonates) that the Ghost must follow. 
 
-#### Determining the target and Ghost Behaviour
+### Determining the target and Ghost Behaviour
 
 Determining a path from the Ghost position to a target was the easy part, the real complexity comes 
 in how we determine the target ? What is the Ghost Behaviour N-State of the Game ?
@@ -466,7 +469,8 @@ class BehaviourContext:
 ```
 *BehaviourContext DataClass Definition to calculate the target*
 
-![(docs/behaviourDiagram.png)]
+![behaviourdiagram](docs/behaviourDiagram.png)
+
 *Behaviour Diagram to illustrate how it works*
 
 With this system we can now register multiple Behviour for each Ghost:
@@ -480,7 +484,7 @@ so they don't stuck in place (those cells are part of a 'territory' sub-graph fr
 and wait for 3 sec before passing in chasing mode. During the travel, the path is compute using the A* with **euclidian heuristic** to 
 bypass all the walls.
 
-#### Ghost territory and RoamingBehaviour
+### Ghost territory and RoamingBehaviour
 
 The Ghost territory is a special sub-graph of the original map graph containing only cells that are around the ghost origin corner cell.
 The goal of this sub-graph is to avoid making the Ghost fully static at a corner of the map when they are not chasing PacMan. This sub-graph is built
@@ -488,7 +492,7 @@ at Ghost initialization time, taking an origin cell (usually the Ghost origin ce
 
 During Roaming Behaviour the Ghost, if in their own territory, will pick a random cell coordonates from their territory graph and use it as a target.
 
-### Movement and Input Buffering
+## Movement and Input Buffering
 
 The way of making the movement are little bit more sophisticate than we can expect. The goal in this project was having 'smooth' movement of entities
 around the map, not a tile by tile sequence and making sure that all entities (Player and Ghost) stay aligned with center of their corridor.
@@ -496,14 +500,14 @@ That's why we used to calculate velocity and add collider box to the wall.
 
 The velocity serve to displace their world position of X-pixels each time a frame is generated to make their movement smooth.
 
-#### Ghost Movement
+### Ghost Movement
 
 During their move the ghost will check and compare their world position with their next pathing cell center, this is used to make them always
 aligned with the corridor, they can't change their direction if it is blocked by a Wall collider. The program will check if they are trying 
 to go out of the center of their respective corridor and block if it's the case. They pass to the next pathing target cell when they reached the 
 center of the current aimed cell.
 
-#### Player Movement
+### Player Movement
 
 The Player movement follow the same logic as the ghost but has tiny tricky mechanics. As the Ghost, the Player must stay aligned with it's respective corrifor by checking the if it can collide or not with the wall around and checking if it's world position is always in the tolerance bound. This lead to 
 a GamePlay issue for the user, theorically with those rules the user must change direction in a tiny window of time, when PacMan is at the exact center 
@@ -515,7 +519,7 @@ then the program will store the desired input in a buffer and wait the exact mom
 In our case, this is when the player want to change direction but pacman is blocked by wall or is not center with the cell, then the program will store
 the desired direction and keep advancing PacMan in the current direction until it is possible make him change direction.
 
-### Scenes, Static Layer and Window Resizing
+## Scenes, Static Layer and Window Resizing
 
 As intended by the subject, the game must contain multiple scene in it (MainMenu, Instruction, GameScene...). We saw before that each scene 
 are holded by the scene manager that will render and update the right scene at the right GameState. But what is a Scene ?
@@ -536,10 +540,11 @@ List of the Project Scenes:
 - **EndLevelScene:** EndLevelScene is a accessible after finishing a Level, it will calculate and display the bonus point for the Player.
 - **GameOverScene/VictoryScene:** GameOverScene and VictoryScene are the scene display when the player finish the game or lose the game, only the message change and the player can register his score from it if cheatmode has not been activated.
 
-![(docs/SceneNetworkDiagram.png)]
+![scenenetworkdiagram](docs/SceneNetworkDiagram.png)
+
 *Scene Network representation within the project*
 
-#### Static Layer and Dirty Region
+### Static Layer and Dirty Region
 
 To improve the performance during scene rendering pipeline as been set to not recreate the whole frame entierly. This 
 achieve by the static layer which is a snapshot of the whole frame with the objects that won't move or change their 
@@ -550,7 +555,7 @@ between frames and need to be regenerated with the static Layer. Those dirty reg
 of scene object and when the rendering arrive, the scene will automatically restore the region pixel bound with the static layer. 
 This is the main gain of performance at frame generation. 
 
-#### Window resizing
+### Window resizing
 
 The User can resize the window during execution from the OptionScene. Unfortunately the Mlx API doesn't provide any method to make it easily,
 the Vulkan Session spawned by the Mlx is set in a way that the window cannot be resized so we countered the issue by creating a new window.
@@ -564,7 +569,7 @@ the engine will:
 
 This action is highly intensive and can be improve but it works.
 
-### Sprite and Animation
+## Sprite and Animation
 
 The Game come with Sprites that has been made by hand using Aseprite software to feel a bit unique
 and keeping original game ambiance. The engine provide a way to create and handle Sprite and SpriteSheet
@@ -584,7 +589,7 @@ sprite or using the tags name with the AsepriteMetadata corresponding to the spr
 
 When the sprite has been extract, we can call the draw method to directly draw the sprite bytes at the right position in the MlxDisplay.
 
-#### Animation
+### Animation
 
 With those Sprite implementation and the strength of Aseprite metadata file, we can easily create a AnimationHandler. 
 An Animation Object is a list of SpriteFrame object which are just sprite with a related time attribute. With delta time,
@@ -595,7 +600,7 @@ Some Entity can have multiple Animation depending on the GameState, to make it m
 AnimationHandler that will hold like BehaviourHandler, multiple Animation Object and set the right animation to run
 for the right GameState. Those Animation can be set using key to select the right animation to run.
 
-### FileManager and JsonHandler
+## FileManager and JsonHandler
 
 The FileManager is the backend service of the engine that will load the desired resources.
 It works as an Interface design patter, taking Loader Abstract Class Instances and run their load/store method.
@@ -605,7 +610,7 @@ loader for their own file and loading/storing method conveniently.
 The Loader Object is a simple abstract Class with 2 abstract methods, load and store, when creating an 
 instance of that class the file path must be provide.
 
-#### JsonHandler
+### JsonHandler
 
 As intended in the subject a special JsonHandler has been implemented to read json file with comments in it.
 This comes with another constraint we had, it's the modification of the config.file to register the user configuration.
@@ -615,3 +620,30 @@ file string and will recursively call the right function to parse the object ope
 the value in the corresponding data structure.
 - **writing:** Writing is more tricky as we have to preserve the file comments and being able to modify some value. So the process is made in 2 times,
 first we read the actual file like load method using the parser, we rewrite each new value to their corresponding key. Some rules strict because how hard it is to find the right way, so we don't authorize comments on key/value line, comments can only be on their reserved line.
+
+# HighScore
+
+The HighScore system is pretty simple, we tried to make the game feel like an arcade game like the original games. The score is constently display at the top of the screen and follow the player achievement.
+
+The way we implements is, is that the player score is constently hold by the gamestate instance of the game and increment it with right amount of points each time.
+
+## Multiple Points origin
+
+We implemented multiple ways for the player to implement points during the game. 
+
+point source table:
+
+| action | points earned | description |
+|:------:|:-------------:|:-----------|
+| eat ghost | 200 pts | Gain 200 points when eating a ghost |
+| combo  | pts*2    | Gained points when eating ghost are multiple by 2 |
+| pellets | 10 pts    | each pellet gives 10 points |
+| power pellets | 50 pts | eating a power pellets gives 50 pts |
+| bonus time | 10pts/sec | if player finish below 2min gain bonus pts |
+| millestone | 2000 pts | gain if player reach milestone and has extra life |
+
+### Milestone System
+
+when the player accumulate 10000 points he gains one bonus life, to achieve this correctly within the whole game we implemented a milestone system for easier tracking convenience.
+
+A Milestone will always be a multiple of 10000 so even when the player earns 20000 or more, the player will gain 
