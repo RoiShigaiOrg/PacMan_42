@@ -1,7 +1,8 @@
 from Engine.FileManager.Loader import EngineConfig, Loader
 from Engine.FileManager.JsonHandler import JsonHandler
 from pathlib import Path
-from pydantic import Field
+from pydantic import Field, model_validator
+MAX_KEY_CODE: int = 0xFFFF
 
 
 class GameConfig(EngineConfig):
@@ -35,6 +36,30 @@ class GameConfig(EngineConfig):
         " of ghost_points")
     max_level: int = Field(
         default=10, ge=0, le=100, description="Number of max level possible")
+    UP: int = Field(
+        default=122, ge=0, le=MAX_KEY_CODE, description="Move up (z)")
+    DOWN: int = Field(
+        default=115, ge=0, le=MAX_KEY_CODE, description="Move down (s)")
+    LEFT: int = Field(
+        default=113, ge=0, le=MAX_KEY_CODE, description="Move left (q)")
+    RIGHT: int = Field(
+        default=100, ge=0, le=MAX_KEY_CODE, description="Move right (d)")
+
+    debug: bool = Field(
+        default=False, description="Show the debug information in game")
+
+    @model_validator(mode="after")
+    def check_config(self) -> "EngineConfig":
+        """ Settings that depend on each other """
+        if self.dimension not in self.available_dimension.values():
+            raise ValueError(
+                f"dimension {list(self.dimension)} is not in "
+                "available_dimension")
+        keys = [self.UP, self.DOWN, self.LEFT, self.RIGHT]
+        if len(set(keys)) != len(keys):
+            raise ValueError("UP, DOWN, LEFT and RIGHT must be 4 different "
+                             "keys")
+        return self
 
 
 class GameConfigLoader(Loader):

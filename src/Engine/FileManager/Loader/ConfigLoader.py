@@ -1,14 +1,10 @@
 from .Loader import Loader
 from pathlib import Path
-from typing import List, Dict
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
-from typing import cast
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 from ..JsonHandler import JsonHandler
 
 
 Size = tuple[PositiveInt, PositiveInt]
-
-MAX_KEY_CODE: int = 0xFFFF
 
 
 class EngineConfig(BaseModel):
@@ -26,30 +22,6 @@ class EngineConfig(BaseModel):
         },
         min_length=1,
         description="Resolutions offered in the options, by name")
-    UP: int = Field(
-        default=122, ge=0, le=MAX_KEY_CODE, description="Move up (z)")
-    DOWN: int = Field(
-        default=115, ge=0, le=MAX_KEY_CODE, description="Move down (s)")
-    LEFT: int = Field(
-        default=113, ge=0, le=MAX_KEY_CODE, description="Move left (q)")
-    RIGHT: int = Field(
-        default=100, ge=0, le=MAX_KEY_CODE, description="Move right (d)")
-
-    debug: bool = Field(
-        default=False, description="Show the debug information in game")
-
-    @model_validator(mode="after")
-    def check_config(self) -> "EngineConfig":
-        """ Settings that depend on each other """
-        if self.dimension not in self.available_dimension.values():
-            raise ValueError(
-                f"dimension {list(self.dimension)} is not in "
-                "available_dimension")
-        keys = [self.UP, self.DOWN, self.LEFT, self.RIGHT]
-        if len(set(keys)) != len(keys):
-            raise ValueError("UP, DOWN, LEFT and RIGHT must be 4 different "
-                             "keys")
-        return self
 
 
 class ConfigLoader(Loader):

@@ -100,7 +100,10 @@ class JsonHandler():
                 ))
             return edits
 
-        if isinstance(current, list) and isinstance(updated, list):
+        if (
+                isinstance(current, (list, tuple))
+                and isinstance(updated, (list, tuple))
+        ):
             if len(current) != len(updated):
                 raise JsonHandlerError(
                     "Cannot change JSON array length while preserving comments"
@@ -113,8 +116,8 @@ class JsonHandler():
             return edits
 
         if (
-                isinstance(current, (dict, list))
-                or isinstance(updated, (dict, list))
+                isinstance(current, (dict, list, tuple))
+                or isinstance(updated, (dict, list, tuple))
         ):
             raise JsonHandlerError(
                 "Cannot change JSON container types while preserving comments"
