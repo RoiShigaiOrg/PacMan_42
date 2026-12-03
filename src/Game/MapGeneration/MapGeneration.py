@@ -11,6 +11,8 @@ from pathlib import Path
 from .Cell import Cell
 from .MapNode import MapNode
 import math
+import contextlib
+import io
 
 TOP: int = 1
 RIGHT: int = 2
@@ -76,9 +78,9 @@ class Map():
         """ Init Method of Map Generation """
         if not seed:
             raise ValueError("Map: need a seed int to generate a Map")
-        print(f"seed {seed}")
-        gen = MazeGenerator(size=(5, 5), perfect=False, seed=seed)
-        gen.generate(seed=seed)
+        with contextlib.redirect_stdout(io.StringIO()):
+            gen = MazeGenerator(size=(5, 5), perfect=False, seed=seed)
+            gen.generate(seed=seed)
         self.grid: List[List[Cell]] = self._symmetrize_vertical(
                 self._convert(gen.maze)
             )
@@ -122,7 +124,6 @@ class Map():
         self.__grid_origin: Tuple[int, int] | None = None
         self.__cell_size: Tuple[int, int] | None = None
         self.graph: Dict[Tuple[int, int], MapNode] = self.build_graph()
-        print("map generated")
 
     def contain_pellet(self) -> bool:
         """

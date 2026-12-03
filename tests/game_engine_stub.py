@@ -16,9 +16,6 @@ GAME_CONFIG: dict[str, Any] = {
     "death_recovery_duration": 3.0,
     "max_level": 10,
     "pellet_points": 10,
-    "power_pellet_points": 50,
-    "extra_life_score": 10000,
-    "speed_step_levels": 3,
     "max_ghost_combo": 3
 }
 

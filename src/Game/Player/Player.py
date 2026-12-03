@@ -112,10 +112,6 @@ class Player(Entity):
         self.__origin: Tuple[int, int] = (
                 pos_x, pos_y
             )
-        print(
-            f"width: {self._width} height: {self._height} "
-            f"x: {pos_x} y: {pos_y}"
-        )
         self._graphical_shape: Circle = Circle(
                 self._width,
                 self._height,
