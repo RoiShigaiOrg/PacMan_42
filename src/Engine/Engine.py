@@ -93,10 +93,6 @@ class Engine:
         """ Set the value of a Config key """
         self.__config[key] = value
 
-    def update_config(self, data: dict[str, Any]) -> None:
-        """ Update the config with the new value """
-        self.__config.update(data)
-
     def get_window(self) -> MlxWindow:
         """ Return the MlxWindow Object Instance """
         return self._window

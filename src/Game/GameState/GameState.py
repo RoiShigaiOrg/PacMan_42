@@ -5,19 +5,11 @@ from typing import ClassVar
 from Engine.Engine import Engine
 import random
 
-PELLET_POINTS: int = 10
 BONUS_LIFE_POINT: int = 2000
-POWER_PELLET_POINTS: int = 50
-POWER_DURATION: float = 10.0
-GHOST_POINTS: tuple[int, ...] = (200, 400, 800, 1600)
 EXTRA_LIFE_SCORE: int = 10000
 LEVEL_TIME: float = 120.0
-DEATH_RECOVERY_DURATION: float = 3.0
 GHOST_EAT_SLOW_DURATION: float = 0.2
 GHOST_EAT_SLOW_FACTOR: float = 0.2
-SPEED_STEP_LEVELS: int = 3
-SPEED_INCREASE: float = 0.1
-MAX_SPEED = 3.0
 
 
 class PacManState(Enum):

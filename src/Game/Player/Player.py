@@ -13,10 +13,11 @@ from Engine.Physics.Shapes import AABB
 from Engine.Physics.Vector2 import Vector2
 from Engine.Entity.Entity import Entity
 from ..MapGeneration import Map
+from ..Movement import PLAYER_SPEED_CELLS_PER_SECOND
 from pathlib import Path
 
 
-MOVEMENT_SPEED: float = 176.0
+MOVEMENT_SPEED_CELLS_PER_SECOND: float = PLAYER_SPEED_CELLS_PER_SECOND
 PLAYER_COLOR: int = 0xFFFFFF00
 COLLIDER_DEBUG_COLOR: int = 0xFFFF0000
 COLLIDER_SIZE_RATIO: float = 0.8
@@ -46,14 +47,13 @@ class Player(Entity):
     def __init__(
             self,
             engine: Engine,
-            movement_speed: float = MOVEMENT_SPEED
+            movement_speed: float = MOVEMENT_SPEED_CELLS_PER_SECOND
     ) -> None:
+        """Initialize the player with speed in map cells per second."""
         if movement_speed <= 0:
             raise ValueError("movement_speed must be positive")
         self.__engine = engine
         self._movement_speed = movement_speed
-        self._base_movement_speed = movement_speed
-        self.__reference_cell_width: int | None = None
         self._direction = Vector2(0.0, 0.0)
         self._requested_direction: Vector2 | None = None
         self.blink_visible = True
@@ -80,7 +80,6 @@ class Player(Entity):
             self,
             display: MlxDisplay,
             actual_map: Map,
-            reference_cell_width: int | None = None,
     ) -> None:
         """
         Init Methode for the Player
@@ -91,17 +90,6 @@ class Player(Entity):
         """
         map_center: Tuple[int, int] = actual_map.center()
         self._width, self._height = actual_map.cell_size
-        self.__reference_cell_width = (
-            self._width
-            if reference_cell_width is None
-            else reference_cell_width
-        )
-        if self.__reference_cell_width <= 0:
-            raise ValueError("reference_cell_width must be positive")
-        self._movement_speed = (
-            self._base_movement_speed
-            * self._width / self.__reference_cell_width
-        )
         map_pos_x, map_pos_y = actual_map.grid_origin
         pos_x: int = int(
                 map_pos_x + map_center[0] * self._width
@@ -174,14 +162,7 @@ class Player(Entity):
             self, actual_map: Map, grid_position: Vector2
     ) -> None:
         """Resize the player while retaining its continuous map position."""
-        old_width = self._width
         self._width, self._height = actual_map.cell_size
-        if self.__reference_cell_width is None:
-            self.__reference_cell_width = old_width
-        self._movement_speed = (
-            self._base_movement_speed
-            * self._width / self.__reference_cell_width
-        )
         self._collider.shape = AABB(Vector2(
             self._width * COLLIDER_SIZE_RATIO / 2,
             self._height * COLLIDER_SIZE_RATIO / 2,
@@ -218,9 +199,9 @@ class Player(Entity):
         """
         Buffer directional input and move when the physics query permits it.
 
-        Movement is measured in pixels per second. Each frame is split into
-        small collision-checked steps so a large frame delta cannot skip over
-        a wall collider.
+        Configured speed is measured in map cells per second and converted to
+        pixels using the current cell size. Each frame is split into small
+        collision-checked steps so it cannot skip over a wall collider.
         """
         self.__capture_requested_direction(inputs)
         if delta_time <= 0:
@@ -229,13 +210,21 @@ class Player(Entity):
 
         if speed_multiplier <= 0:
             raise ValueError("speed_multiplier must be positive")
+        pixels_per_cell = actual_map.cell_size[0]
         if not self._super:
             remaining_distance = (
-                self._movement_speed * speed_multiplier * delta_time
+                self._movement_speed
+                * pixels_per_cell
+                * speed_multiplier
+                * delta_time
             )
         else:
             remaining_distance = (
-                1.2 * self._movement_speed * speed_multiplier * delta_time
+                1.2
+                * self._movement_speed
+                * pixels_per_cell
+                * speed_multiplier
+                * delta_time
             )
 
         max_step = min(self._width, self._height) / 2

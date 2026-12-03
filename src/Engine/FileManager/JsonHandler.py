@@ -297,7 +297,7 @@ class Writer:
 
     @staticmethod
     def _write(data: Any, indent: int | None, level: int) -> str:
-        """ Any supported value as JSON text, `level` = nesting depth """
+        """ Any supported value as JSON text, level = nesting depth """
         if data is None:
             return "null"
         if data is True:

@@ -1,11 +1,13 @@
 {
-	"dimension": [1280, 720],
+	# Engine related keys
+	"dimension": [1920, 1080],
 	"available_dimension": {
 		"720": [1280, 720],
 		"1080": [1920, 1080],
 		"1440": [2560, 1440],
 		"2160": [3840, 2160]
 	},
+	#Game related keys
 	"UP": 122,
     "DOWN": 115,
     "LEFT": 113,
@@ -14,7 +16,6 @@
 	"pacgum_points": 10,
 	"super_points": 50,
 	"ghost_points": 200,
-	#test comment
 	"lives": 3,
 	"level_time": 120,
 	"extra_life": 10000,

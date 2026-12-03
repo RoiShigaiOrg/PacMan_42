@@ -16,9 +16,9 @@ class Animation:
     ) -> None:
         """Create an animation from timed frames or sprites at a fixed FPS.
 
-        Pass the duration-bearing frames returned by ``SpriteSheet.get_sprite``
+        Pass the duration-bearing frames returned by SpriteSheet.get_sprite
         to preserve Aseprite timing. For manually created sprites, provide a
-        positive ``framerate`` in frames per second.
+        positive framerate in frames per second.
         """
         frame_tuple = tuple(frames)
         if not frame_tuple:
