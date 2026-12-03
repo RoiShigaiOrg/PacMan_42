@@ -1,4 +1,5 @@
 {
+	# Engine related keys
 	"dimension": [1920, 1080],
 	"available_dimension": {
 		"720": [1280, 720],
@@ -6,6 +7,7 @@
 		"1440": [2560, 1440],
 		"2160": [3840, 2160]
 	},
+	#Game related keys
 	"UP": 122,
     "DOWN": 115,
     "LEFT": 113,

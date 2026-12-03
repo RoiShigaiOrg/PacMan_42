@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -19,6 +22,13 @@ class JsonHandlerError(ValueError):
         self.column = position - (text.rfind("\n", 0, position) + 1) + 1
         super().__init__(
             f"{message}: line {self.line} column {self.column}")
+
+
+@dataclass(frozen=True)
+class _Comment:
+    start: int
+    end: int
+    line: int
 
 
 class JsonHandler():
@@ -52,11 +62,95 @@ class JsonHandler():
         write = Writer
         return write._write(data, indent, 0)
 
+    @staticmethod
+    def update(path: Path | str, data: Any) -> None:
+        """Update existing JSON values without rewriting comments or layout."""
+        file_path = Path(path)
+        text = file_path.read_text(encoding="utf-8")
+        parser = _Parser(text)
+        current = parser.parse_value()
+        parser.skip_blank()
+        if not parser.at_end():
+            parser.error("Extra data after the JSON value")
+
+        edits = JsonHandler._value_edits(current, data, (), parser)
+        for start, end, replacement in sorted(
+                edits, key=lambda edit: edit[0], reverse=True):
+            text = text[:start] + replacement + text[end:]
+        if edits:
+            file_path.write_text(text, encoding="utf-8")
+
+    @staticmethod
+    def _value_edits(
+            current: Any,
+            updated: Any,
+            path: tuple[str | int, ...],
+            parser: _Parser,
+    ) -> list[tuple[int, int, str]]:
+        """Return leaf-value edits, leaving container comments in place."""
+        if isinstance(current, dict) and isinstance(updated, dict):
+            if current.keys() != updated.keys():
+                raise JsonHandlerError(
+                    "Cannot change JSON object keys while preserving comments"
+                )
+            edits: list[tuple[int, int, str]] = []
+            for key, value in current.items():
+                edits.extend(JsonHandler._value_edits(
+                    value, updated[key], (*path, key), parser
+                ))
+            return edits
+
+        if (
+                isinstance(current, (list, tuple))
+                and isinstance(updated, (list, tuple))
+        ):
+            if len(current) != len(updated):
+                raise JsonHandlerError(
+                    "Cannot change JSON array length while preserving comments"
+                )
+            edits = []
+            for index, value in enumerate(current):
+                edits.extend(JsonHandler._value_edits(
+                    value, updated[index], (*path, index), parser
+                ))
+            return edits
+
+        if (
+                isinstance(current, (dict, list, tuple))
+                or isinstance(updated, (dict, list, tuple))
+        ):
+            raise JsonHandlerError(
+                "Cannot change JSON container types while preserving comments"
+            )
+        if type(current) is type(updated) and current == updated:
+            return []
+
+        span = parser.value_spans.get(path)
+        if span is None:
+            raise JsonHandlerError("Cannot locate a JSON value to update")
+        start, end = span
+        overlapping_comment = next(
+            (
+                comment
+                for comment in parser.comments
+                if start < comment.end and end > comment.start
+            ),
+            None,
+        )
+        if overlapping_comment is not None:
+            raise JsonHandlerError(
+                "Cannot replace a value that contains a comment on line "
+                f"{overlapping_comment.line}"
+            )
+        return [(start, end, Writer._write(updated, None, 0))]
+
 
 class _Parser():
     def __init__(self, text: str) -> None:
         self.text = text
         self.pos = 0
+        self.value_spans: dict[tuple[str | int, ...], tuple[int, int]] = {}
+        self.comments: list[_Comment] = []
 
     def error(self, message: str) -> NoReturn:
         raise JsonHandlerError(message, self.text, self.pos)
@@ -73,25 +167,32 @@ class _Parser():
     def peek(self) -> str:
         return "" if self.at_end() else self.text[self.pos]
 
-    def parse_value(self) -> Any:
+    def parse_value(self, path: tuple[str | int, ...] = ()) -> Any:
         """ Read any JSON value, depending on its first character """
         self.skip_blank()
+        start = self.pos
         char = self.peek()
+        value: Any
         if char == "{":
-            return self.parse_obj()
-        if char == "[":
-            return self.parse_array()
-        if char == '"':
-            return self.parse_string()
-        if char != "" and char in "-0123456789":
-            return self.parse_number()
-        for word, value in LITERALS.items():
-            if self.text.startswith(word, self.pos):
-                self.pos += len(word)
-                return value
-        self.error("Expecting a value")
+            value = self.parse_obj(path)
+        elif char == "[":
+            value = self.parse_array(path)
+        elif char == '"':
+            value = self.parse_string()
+        elif char != "" and char in "-0123456789":
+            value = self.parse_number()
+        else:
+            for word, literal in LITERALS.items():
+                if self.text.startswith(word, self.pos):
+                    self.pos += len(word)
+                    value = literal
+                    break
+            else:
+                self.error("Expecting a value")
+        self.value_spans[path] = (start, self.pos)
+        return value
 
-    def parse_obj(self) -> dict[str, Any]:
+    def parse_obj(self, path: tuple[str | int, ...]) -> dict[str, Any]:
         """parse dict value to format dict"""
         result: dict[str, Any] = {}
         self.pos += 1
@@ -105,7 +206,7 @@ class _Parser():
                 self.error("Expecting a property name in double quotes")
             key = self.parse_string()
             self.expect(":")
-            result[key] = self.parse_value()
+            result[key] = self.parse_value((*path, key))
             self.skip_blank()
             if self.peek() == ",":
                 self.pos += 1
@@ -115,7 +216,7 @@ class _Parser():
                 return result
             self.error("Expecting ',' or '}'")
 
-    def parse_array(self) -> list[Any]:
+    def parse_array(self, path: tuple[str | int, ...]) -> list[Any]:
         """parse array value to format array"""
         result: list[Any] = []
         self.pos += 1
@@ -124,7 +225,7 @@ class _Parser():
             self.pos += 1
             return result
         while True:
-            result.append(self.parse_value())
+            result.append(self.parse_value((*path, len(result))))
             self.skip_blank()
             if self.peek() == ",":
                 self.pos += 1
@@ -172,8 +273,18 @@ class _Parser():
             if char in WHITESPACE:
                 self.pos += 1
             elif char == COMMENT:
+                line_start = self.text.rfind("\n", 0, self.pos) + 1
+                if self.text[line_start:self.pos].strip():
+                    return
                 end = self.text.find("\n", self.pos)
-                self.pos = len(self.text) if end == -1 else end
+                if end == -1:
+                    end = len(self.text)
+                self.comments.append(_Comment(
+                    self.pos,
+                    end,
+                    self.text.count("\n", 0, self.pos) + 1,
+                ))
+                self.pos = end
             else:
                 return
 
@@ -189,7 +300,7 @@ class Writer:
 
     @staticmethod
     def _write(data: Any, indent: int | None, level: int) -> str:
-        """ Any supported value as JSON text, `level` = nesting depth """
+        """ Any supported value as JSON text, level = nesting depth """
         if data is None:
             return "null"
         if data is True:

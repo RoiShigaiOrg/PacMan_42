@@ -160,6 +160,7 @@ def test_end_level_animates_time_then_lives_then_final_score() -> None:
     stats = game.state
     stats.scores = 500
     stats.level_time = 90.5
+    stats.level_play_time = 30.0
     scene, _, session = make_scene(game)
     scene.render_on_change()
 

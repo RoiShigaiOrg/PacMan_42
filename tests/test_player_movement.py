@@ -8,6 +8,7 @@ from Engine.InputHandler.KeyCode import KEY_D, KEY_RIGHT, KEY_Z
 from Engine.Sprite import Sprite, SpriteFrame
 from Game.MapGeneration.Cell import Cell
 from Game.MapGeneration.MapGeneration import Map
+from Game.Movement import CELL_SIZE_AT_1080P, PLAYER_SPEED_CELLS_PER_SECOND
 from Game.Player.Player import Player
 
 
@@ -140,7 +141,8 @@ class FakeEngine:
 
 
 def make_player(walls: tuple[Collider, ...] = ()) -> Player:
-    player = Player(FakeEngine(), movement_speed=120.0)
+    # 12 cells/s at 10 px/cell matches the old 120 px/s test speed.
+    player = Player(FakeEngine(), movement_speed=12.0)
     player.InitPlayer(FakeDisplay(), FakeMap(walls))  # type: ignore[arg-type]
     return player
 
@@ -181,7 +183,7 @@ def test_game_speed_multiplier_scales_player_movement_immediately() -> None:
 def test_player_uses_the_engine_movement_key_config() -> None:
     engine = FakeEngine()
     engine.config["RIGHT"] = KEY_RIGHT
-    player = Player(engine, movement_speed=120.0)
+    player = Player(engine, movement_speed=12.0)
     player.InitPlayer(FakeDisplay(), FakeMap())  # type: ignore[arg-type]
 
     player.update_direction(
@@ -203,7 +205,7 @@ def test_player_collider_is_smaller_than_a_map_cell() -> None:
     assert shape.half_size == Vector2(4.0, 4.0)
 
 
-def test_player_layout_scales_speed_and_preserves_cell_position() -> None:
+def test_player_layout_preserves_cell_speed_and_cell_position() -> None:
     player = make_player()
     old_map = FakeMap()
     grid_position = old_map.world_to_grid_position(
@@ -219,10 +221,19 @@ def test_player_layout_scales_speed_and_preserves_cell_position() -> None:
     assert player.collider.world_position == Vector2(50.0, 60.0)
     assert player.size == (20, 20)
     assert player.collider.shape == AABB(Vector2(8.0, 8.0))
-    assert player._movement_speed == 240.0
+    assert player._movement_speed == 12.0
+
+    player.update_direction(
+        FakeInput(pressed={KEY_D}, down={KEY_D}),
+        new_map,  # type: ignore[arg-type]
+        PhysicsEngine(),
+        0.05,
+    )
+    assert player.collider.world_position.x == 62.0
+    assert (player.collider.world_position.x - 50.0) / 20 == 0.6
 
 
-def test_player_layout_round_trip_restores_original_speed() -> None:
+def test_player_layout_round_trip_keeps_cell_speed() -> None:
     player = make_player()
     original_map = FakeMap()
     grid_position = original_map.world_to_grid_position(
@@ -232,23 +243,15 @@ def test_player_layout_round_trip_restores_original_speed() -> None:
     larger_map.cell_size = (20, 20)
 
     player.update_layout(larger_map, grid_position)  # type: ignore[arg-type]
-    assert player._movement_speed == 240.0
+    assert player._movement_speed == 12.0
 
     player.update_layout(original_map, grid_position)  # type: ignore[arg-type]
 
-    assert player._movement_speed == 120.0
+    assert player._movement_speed == 12.0
 
 
-def test_new_player_uses_the_original_cell_width_after_a_resize() -> None:
-    player = Player(FakeEngine(), movement_speed=120.0)
-
-    player.InitPlayer(
-        FakeDisplay(),
-        FakeMap(),  # type: ignore[arg-type]
-        reference_cell_width=20,
-    )
-
-    assert player._movement_speed == 60.0
+def test_default_player_speed_matches_1080p_pixel_speed() -> None:
+    assert PLAYER_SPEED_CELLS_PER_SECOND * CELL_SIZE_AT_1080P == 176.0
 
 
 def test_player_does_not_shift_sideways_when_a_turn_is_blocked() -> None:

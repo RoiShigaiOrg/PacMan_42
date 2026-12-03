@@ -100,7 +100,7 @@ def make_player(
 ) -> tuple[Player, Map]:
     player = Player(
         FakeEngine(),
-        movement_speed=120.0,
+        movement_speed=12.0,
     )
     actual_map = make_map(blocked)
     player.InitPlayer(FakeDisplay(), actual_map)
@@ -257,7 +257,7 @@ def test_reset_map_resets_ghost_state_and_blink_phase(
             pass
 
         def InitPlayer(
-                self, _display: Any, _map: Any, _cell_width: int
+                self, _display: Any, _map: Any
         ) -> None:
             pass
 
@@ -275,9 +275,6 @@ def test_reset_map_resets_ghost_state_and_blink_phase(
         def change_behaviour(self, behaviour: Behaviour) -> None:
             self.behaviour = behaviour
             self.waiting_to_respawn = False
-
-        def set_reference_cell_width(self, _cell_width: int) -> None:
-            pass
 
         def set_roam_territory(
                 self, _territory: tuple[tuple[int, int], ...]
@@ -312,7 +309,6 @@ def test_reset_map_resets_ghost_state_and_blink_phase(
         state=SimpleNamespace(level_seed=lambda: 1)
     )
     scene.display = ResetDisplay()
-    scene._MapScene__reference_cell_width = 10
     ghost = ResetGhost()
     scene._MapScene__ghosts = {"ghost": ghost}
     scene._MapScene__ghost_targets = {}

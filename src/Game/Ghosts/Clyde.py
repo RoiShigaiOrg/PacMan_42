@@ -9,8 +9,9 @@ from typing import Tuple
 from pathlib import Path
 from .Ghost import Ghost
 from .Behaviours import ClydeChaseBehaviour
+from ..Movement import GHOST_SPEED_CELLS_PER_SECOND
 
-MOVEMENT_SPEED: float = 100.0
+MOVEMENT_SPEED_CELLS_PER_SECOND: float = GHOST_SPEED_CELLS_PER_SECOND
 CLYDE_COLOR: int = 0xFFFFAA00
 COLLIDER_DEBUG_COLOR: int = 0xFFFFFFFF
 COLLIDER_SIZE_RATIO: float = 0.8
@@ -26,7 +27,7 @@ class Clyde(Ghost):
 
     def __init__(
             self,
-            movement_speed: float = MOVEMENT_SPEED,
+            movement_speed: float = MOVEMENT_SPEED_CELLS_PER_SECOND,
             *,
             engine: Engine | None = None,
     ) -> None:

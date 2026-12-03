@@ -17,7 +17,8 @@ def test_comments_are_ignored() -> None:
         "# config of the game\n"
         "{\n"
         "    # whole line comment\n"
-        '    "lives": 3,   # end of line comment\n'
+        '    "lives": 3,\n'
+        "    # comment lines stand alone\n"
         '    "dimension": [1920, 1080]\n'
         "}\n"
         "# last line"
@@ -27,6 +28,11 @@ def test_comments_are_ignored() -> None:
 
 def test_hash_inside_a_string_is_kept() -> None:
     assert JsonHandler.loads('{"color": "#FFC629"}') == {"color": "#FFC629"}
+
+
+def test_inline_hash_comment_is_not_valid() -> None:
+    with pytest.raises(JsonHandlerError):
+        JsonHandler.loads('{"lives": 3 # comments occupy their own line\n}')
 
 
 @pytest.mark.parametrize("text", [
@@ -68,3 +74,83 @@ def test_file_round_trip(tmp_path: Path) -> None:
     path = tmp_path / "scores.json"
     JsonHandler.dump(data, path)
     assert JsonHandler.load(path) == data
+
+
+def test_update_changes_values_and_preserves_comments_and_formatting(
+        tmp_path: Path,
+) -> None:
+    path = tmp_path / "config.json"
+    original = (
+        "# game settings\n"
+        "{\n"
+        '  "dimension": [\n'
+        "    1920,\n"
+        "    # keep the height explanation\n"
+        "    1080\n"
+        "  ],\n"
+        '  "movement": {\n'
+        "    # key used to move up\n"
+        '    "UP": 122\n'
+        "  }\n"
+        "}\n"
+        "# end of config\n"
+    )
+    path.write_text(original, encoding="utf-8")
+    updated = JsonHandler.load(path)
+    updated["dimension"][0] = 1280
+    updated["movement"]["UP"] = 105
+
+    JsonHandler.update(path, updated)
+
+    result = path.read_text(encoding="utf-8")
+    assert result == original.replace("1920", "1280").replace("122", "105")
+    assert JsonHandler.load(path) == {
+        "dimension": [1280, 1080],
+        "movement": {"UP": 105},
+    }
+
+
+def test_update_accepts_tuples_for_json_arrays_and_preserves_comments(
+        tmp_path: Path,
+) -> None:
+    path = tmp_path / "config.json"
+    original = (
+        "# game settings\n"
+        "{\n"
+        '  "dimension": [1920, 1080],\n'
+        '  "available_dimension": {"1080": [1920, 1080]},\n'
+        "  # current up key\n"
+        '  "UP": 122\n'
+        "}\n"
+    )
+    path.write_text(original, encoding="utf-8")
+
+    JsonHandler.update(path, {
+        "dimension": (1280, 720),
+        "available_dimension": {"1080": (1920, 1080)},
+        "UP": 105,
+    })
+
+    result = path.read_text(encoding="utf-8")
+    expected = original.replace(
+        '"dimension": [1920, 1080]', '"dimension": [1280, 720]'
+    ).replace("122", "105")
+    assert result == expected
+    assert "# game settings" in result
+    assert "# current up key" in result
+    assert JsonHandler.load(path) == {
+        "dimension": [1280, 720],
+        "available_dimension": {"1080": [1920, 1080]},
+        "UP": 105,
+    }
+
+
+def test_update_rejects_changes_to_container_structure(tmp_path: Path) -> None:
+    path = tmp_path / "config.json"
+    original = '{\n  "dimension": [1920, 1080]\n}\n'
+    path.write_text(original, encoding="utf-8")
+
+    with pytest.raises(JsonHandlerError, match="array length"):
+        JsonHandler.update(path, {"dimension": [1280]})
+
+    assert path.read_text(encoding="utf-8") == original
