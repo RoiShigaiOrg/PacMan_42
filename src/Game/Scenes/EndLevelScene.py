@@ -196,7 +196,7 @@ class EndLevel(Scene):
         remaining_seconds = min(
             self.__time_limit, max(0, int(remaining_time))
         )
-        self.__elapsed_time = self.__time_limit - remaining_seconds
+        self.__elapsed_time = int(self.game.state.level_play_time)
         self.__time_bonus = remaining_seconds * TIME_POINTS_PER_SECOND
         self.__life_bonus = self.__cached_lives * LIFE_POINTS
         bonus_points = self.__time_bonus + self.__life_bonus
