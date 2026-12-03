@@ -96,6 +96,7 @@ class XpmAlphabet():
     def length_texte(
             self, text: str, scale: int = 1,
             spacing: int = 0) -> int:
+        """Calculate the total rendered width of a text string"""
         total = 0
         for c in text.lower():
             image = self._image(c)
