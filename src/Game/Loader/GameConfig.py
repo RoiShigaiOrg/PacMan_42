@@ -74,6 +74,10 @@ class GameConfigLoader(Loader):
         """ Init Method for the GameConfigLoader """
         if file is None:
             raise ValueError("GameConfigLoader: File is None")
+        if file.suffix.lower() != ".json":
+            raise ValueError(
+                "GameConfigLoader: Wrong file format (expected .json)"
+            )
         self.__file = file
         self.__config: GameConfig | None = config
 

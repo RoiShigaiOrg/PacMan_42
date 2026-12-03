@@ -60,3 +60,10 @@ def test_loader_rejects_unknown_config_fields(tmp_path: Path) -> None:
 
     with pytest.raises(ValidationError, match="unexpected_key"):
         loader.load()
+
+
+def test_loader_rejects_non_json_file_extension(tmp_path: Path) -> None:
+    path = tmp_path / "config.txt"
+
+    with pytest.raises(ValueError, match="expected .json"):
+        GameConfigLoader(path)
