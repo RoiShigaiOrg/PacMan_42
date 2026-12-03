@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import List, Dict
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 from typing import cast
-from ..FileManager.JsonHandler import JsonHandler
+from ..JsonHandler import JsonHandler
 
 
 Size = tuple[PositiveInt, PositiveInt]

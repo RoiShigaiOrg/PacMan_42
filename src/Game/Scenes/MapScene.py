@@ -4,7 +4,7 @@ from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.InputHandler import InputHandler
 from ..GameState import PacManState, GameMode
 from Engine.InputHandler.KeyCode import (
-        KEY_ESC, KEY_C, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5
+        KEY_ESC, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5
     )
 from ..MapGeneration.MapGeneration import Map
 from ..MapGeneration import (
@@ -501,8 +501,15 @@ class MapScene(Scene):
             elif ghost.behaviour is Behaviour.CHASE:
                 if self.game.state.invulnerable:
                     continue
+                old_position = self.__player.position
                 self.game.state.lose_life()
                 self.__player.set_to_origin()
+                self.mark_dirty(
+                    self.movement_region(self.__player.size, old_position),
+                    self.movement_region(
+                        self.__player.size, self.__player.position
+                    ),
+                )
                 break
 
     def __handle_debug_key(self, input_handler: InputHandler) -> None:

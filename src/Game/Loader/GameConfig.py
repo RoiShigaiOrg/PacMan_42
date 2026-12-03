@@ -1,8 +1,6 @@
 from Engine.FileManager.Loader import EngineConfig, Loader
 from Engine.FileManager.JsonHandler import JsonHandler
 from pathlib import Path
-from typing import cast
-from Engine.FileManager.JsonHandler import JsonHandler
 from pydantic import Field
 
 
@@ -52,28 +50,16 @@ class GameConfigLoader(Loader):
         if file is None:
             raise ValueError("GameConfigLoader: File is None")
         self.__file = file
-<<<<<<< HEAD
-        self.__config: GameConfig | None = None
-=======
         self.__config: GameConfig | None = config
->>>>>>> 12bed1f870ed88380ca250e54231030c22264975
 
     def load(self) -> GameConfig:
         """ load Method for the GameConfigLoader """
         data = JsonHandler.load(self.__file)
-<<<<<<< HEAD
         self.__config = GameConfig.model_validate(data)
         return self.__config
-=======
-        return cast(GameConfig, GameConfig.model_validate(data))
->>>>>>> 12bed1f870ed88380ca250e54231030c22264975
 
     def store(self) -> None:
         """ Store method for the GameConfigLoader """
         if self.__config is None:
             raise ValueError("GameConfigLoader: config is None")
-<<<<<<< HEAD
         JsonHandler.update(self.__file, self.__config.model_dump())
-=======
-        JsonHandler.dump(self.__config.model_dump(mode="json"), self.__file)
->>>>>>> 12bed1f870ed88380ca250e54231030c22264975
