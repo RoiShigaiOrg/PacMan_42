@@ -8,9 +8,10 @@ from ..MapGeneration import HIGH_RIGHT, Map
 from typing import Tuple
 from .Ghost import Ghost
 from .Behaviours import BlinkyChaseBehaviour
+from ..Movement import GHOST_SPEED_CELLS_PER_SECOND
 from pathlib import Path
 
-MOVEMENT_SPEED: float = 100.0
+MOVEMENT_SPEED_CELLS_PER_SECOND: float = GHOST_SPEED_CELLS_PER_SECOND
 BLINKY_COLOR: int = 0xFFFF0000
 COLLIDER_DEBUG_COLOR: int = 0xFFFFFFFF
 COLLIDER_SIZE_RATIO: float = 0.8
@@ -27,7 +28,7 @@ class Blinky(Ghost):
     def __init__(
             self,
             engine: Engine | None = None,
-            movement_speed: float = MOVEMENT_SPEED,
+            movement_speed: float = MOVEMENT_SPEED_CELLS_PER_SECOND,
     ) -> None:
         """ Init Method of Blinky """
         super().__init__(

@@ -19,6 +19,7 @@ from ..GameState import GameState
 from ..MapGeneration.MapNode import MapNode
 from ..MapGeneration import Map
 from ..Player import Player
+from ..Movement import DEFAULT_GHOST_SPEED_CELLS_PER_SECOND
 from .Behaviours import (
     Behaviour,
     BehaviourContext,
@@ -33,7 +34,9 @@ from .Behaviours import (
 
 COLLIDER_DEBUG_COLOR: int = 0xFFFFFFFF
 COLLIDER_SIZE_RATIO: float = 0.8
-DEFAULT_MOVEMENT_SPEED: float = 160.0
+DEFAULT_MOVEMENT_SPEED_CELLS_PER_SECOND: float = (
+    DEFAULT_GHOST_SPEED_CELLS_PER_SECOND
+)
 GRID_CENTER_TOLERANCE: float = 1e-6
 FLEA_ROAM_RADIUS: int = 5
 
@@ -46,17 +49,16 @@ class Ghost(Entity):
 
     def __init__(
             self,
-            movement_speed: float = DEFAULT_MOVEMENT_SPEED,
+            movement_speed: float = DEFAULT_MOVEMENT_SPEED_CELLS_PER_SECOND,
             chase_behaviour: GhostBehaviour | None = None,
             *,
             engine: Engine | None = None,
             sprite_sheet_paths: tuple[Path, Path] | None = None,
     ) -> None:
+        """Initialize a ghost with speed measured in map cells per second."""
         if movement_speed <= 0:
             raise ValueError("movement_speed must be positive")
         self._movement_speed = movement_speed
-        self._base_movement_speed = movement_speed
-        self._reference_cell_width: int | None = None
         self._direction_key = "right"
         self.blink_visible = True
         self.__animation_handler: AnimationHandler | None = None
@@ -178,17 +180,8 @@ class Ghost(Entity):
 
     @property
     def movement_speed(self) -> float:
-        """Return movement speed in pixels per second."""
+        """Return movement speed in map cells per second."""
         return self._movement_speed
-
-    def set_reference_cell_width(self, cell_width: int) -> None:
-        """Scale speed against the game's stable map-cell reference."""
-        if cell_width <= 0:
-            raise ValueError("reference cell width must be positive")
-        self._reference_cell_width = cell_width
-        self._movement_speed = (
-            self._base_movement_speed * self._width / cell_width
-        )
 
     @property
     def collider(self) -> Collider:
@@ -204,14 +197,7 @@ class Ghost(Entity):
             self, actual_map: Map, grid_position: Vector2
     ) -> None:
         """Resize the ghost while retaining its continuous map position."""
-        old_width = self._width
         self._width, self._height = actual_map.cell_size
-        if self._reference_cell_width is None:
-            self._reference_cell_width = old_width
-        self._movement_speed = (
-            self._base_movement_speed
-            * self._width / self._reference_cell_width
-        )
         self._collider.shape = AABB(Vector2(
             self._width * COLLIDER_SIZE_RATIO / 2,
             self._height * COLLIDER_SIZE_RATIO / 2,
@@ -323,13 +309,17 @@ class Ghost(Entity):
         if self.path_complete:
             return
 
+        cell_width, cell_height = actual_map.cell_size
         speed_multiplier = (
             game_state.movement_speed if game_state is not None else 1.0
         )
+        pixels_per_cell = cell_width
         remaining_distance = (
-            self._movement_speed * speed_multiplier * delta_time
+            self._movement_speed
+            * pixels_per_cell
+            * speed_multiplier
+            * delta_time
         )
-        cell_width, cell_height = actual_map.cell_size
         max_step = min(cell_width, cell_height) / 2
         grid_origin_x, grid_origin_y = actual_map.grid_origin
         wall_colliders = actual_map.wall_colliders()

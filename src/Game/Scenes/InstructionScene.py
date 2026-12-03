@@ -50,6 +50,11 @@ class InstructionScene(Scene):
             f"LEFT: {self.__key_character('LEFT')}       "
             f"RIGHT: {self.__key_character('RIGHT')}",
         )
+        self.__text_rows = (
+            *zip(self.__control_rows, CONTROL_POSITIONS),
+            *zip(DEBUG_ROWS, DEBUG_POSITIONS),
+            *zip(GAME_RULES, RULE_POSITIONS),
+        )
         self.__display.clear_window()
         self.__display.clear(0xFF000000)
         self.__display.render()

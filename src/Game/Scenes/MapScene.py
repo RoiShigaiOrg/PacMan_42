@@ -4,7 +4,7 @@ from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.InputHandler import InputHandler
 from ..GameState import PacManState, GameMode
 from Engine.InputHandler.KeyCode import (
-        KEY_ESC, KEY_C, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5
+        KEY_ESC, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5
     )
 from ..MapGeneration.MapGeneration import Map
 from ..MapGeneration import (
@@ -57,21 +57,15 @@ class MapScene(Scene):
         self.map = Map(engine, self.game.state.level_seed())
         self.display.clear(0xFF000000)
         self.__configure_map_layout()
-        self.__reference_cell_width = self.map.cell_size[0]
         self.map.draw(display)
         self.__player: Player = Player(engine)
-        self.__player.InitPlayer(
-            display,
-            self.map,
-            self.__reference_cell_width
-        )
+        self.__player.InitPlayer(display, self.map)
         self.__ghosts: Dict[str, Ghost] = self.__create_ghosts()
         self.__ghost_targets: dict[
             Ghost, tuple[Behaviour, TargetPlan]
         ] = {}
         for ghost in self.__ghosts.values():
             ghost.init_ghost(display, self.map)
-            ghost.set_reference_cell_width(self.__reference_cell_width)
 
         territories = self.map.graph_territories(
             {
@@ -163,16 +157,11 @@ class MapScene(Scene):
                      self.display.relative_height(DEBUG_PANNEL_Y))
                 )
         self.__player = Player(self.__engine)
-        self.__player.InitPlayer(
-            self.display,
-            self.map,
-            self.__reference_cell_width
-        )
+        self.__player.InitPlayer(self.display, self.map)
         self.__ghost_targets.clear()
         for ghost in self.__ghosts.values():
             ghost.init_ghost(self.display, self.map)
             ghost.change_behaviour(Behaviour.CHASE)
-            ghost.set_reference_cell_width(self.__reference_cell_width)
             ghost.blink_visible = True
 
         territories = self.map.graph_territories(
@@ -340,9 +329,6 @@ class MapScene(Scene):
                 self.__engine.scene_manager.change_scene("endlevel_scene")
             if self.map.update_pellet_animation(delta_time):
                 self.mark_dirty(*self.map.animated_pellet_regions)
-            if input_handler.was_key_pressed(KEY_C):
-                self.__engine.scene_manager.change_scene("main_scene")
-
             if self.__engine.get_config_key("debug"):
                 self.game.state.mark_as_cheated()
                 if input_handler.was_key_pressed(KEY_F1):
@@ -515,8 +501,15 @@ class MapScene(Scene):
             elif ghost.behaviour is Behaviour.CHASE:
                 if self.game.state.invulnerable:
                     continue
+                old_position = self.__player.position
                 self.game.state.lose_life()
                 self.__player.set_to_origin()
+                self.mark_dirty(
+                    self.movement_region(self.__player.size, old_position),
+                    self.movement_region(
+                        self.__player.size, self.__player.position
+                    ),
+                )
                 break
 
     def __handle_debug_key(self, input_handler: InputHandler) -> None:

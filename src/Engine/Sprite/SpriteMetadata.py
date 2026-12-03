@@ -26,7 +26,7 @@ class AsepriteSize(_AsepriteModel):
     height: StrictInt = Field(alias="h", gt=0)
 
     def as_tuple(self) -> tuple[int, int]:
-        """Return the dimensions as ``(width, height)``."""
+        """Return the dimensions as (width, height)."""
         return self.width, self.height
 
 
@@ -112,7 +112,7 @@ class AsepriteMetadata(_AsepriteModel):
         return self
 
     def tag(self, name: str) -> AsepriteFrameTag:
-        """Return a frame tag by name or raise ``KeyError``."""
+        """Return a frame tag by name or raise KeyError."""
         for tag in self.meta.frame_tags:
             if tag.name == name:
                 return tag

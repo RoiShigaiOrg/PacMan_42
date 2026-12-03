@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from Engine.Physics.Vector2 import Vector2
 from ...GameState import PacManState
+from ...Movement import RETURNING_GHOST_SPEED_CELLS_PER_SECOND
 from .Behaviour import (
     Behaviour,
     BehaviourContext,
@@ -12,7 +13,6 @@ from .Behaviour import (
 from .TerritoryRoamer import TerritoryRoamer
 
 FLEE_DISTANCE_THRESHOLD: int = 5
-DEATH_MOVEMENT_SPEED: float = 140.0
 RESPAWN_WAIT_DURATION: float = 3.0
 GRID_CENTER_TOLERANCE: float = 1e-6
 
@@ -194,8 +194,13 @@ class EatenBehaviour(GhostBehaviour):
             context.game_state.movement_speed
             if context.game_state is not None else 1.0
         )
+        pixels_per_cell = actual_map.cell_size[0]
         step = min(
-            DEATH_MOVEMENT_SPEED * speed_multiplier * delta_time, distance
+            RETURNING_GHOST_SPEED_CELLS_PER_SECOND
+            * pixels_per_cell
+            * speed_multiplier
+            * delta_time,
+            distance,
         )
         ghost._move(displacement.normalized() * step)
         if step >= distance:

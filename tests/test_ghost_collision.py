@@ -1,5 +1,6 @@
 from Engine.Graphics import MlxDisplay
 from Engine.Physics import AABB, Collider, PhysicsEngine, Vector2
+from Engine.SceneManager.Scene.Scene import Scene
 from Game.GameState import PacManState
 from Game.Ghosts.Ghost import Behaviour, Ghost
 from Game.MapGeneration.MapGeneration import Map
@@ -30,11 +31,18 @@ def make_scene(
         player_position: Vector2 = Vector2(10.0, 10.0),
 ) -> MapScene:
     scene = MapScene.__new__(MapScene)
+    Scene.__init__(scene)
     scene._MapScene__ghosts = ghosts
     scene._MapScene__player = type(
         "PlayerStub", (), {
             "collider": Collider(AABB(Vector2(5.0, 5.0)), player_position),
-            "set_to_origin": lambda _self: None,
+            "size": (10, 10),
+            "position": (
+                round(player_position.x - 5), round(player_position.y - 5)
+            ),
+            "set_to_origin": lambda self: setattr(
+                self, "position", (0, 0)
+            ),
         }
     )()
     scene._MapScene__physics = PhysicsEngine()
@@ -66,6 +74,19 @@ def test_chasing_ghost_collision_costs_one_life() -> None:
     assert scene.game.state.lives == 2
     assert scene.game.state.state is PacManState.DEAD
     assert ghost.behaviour is Behaviour.CHASE
+
+
+def test_stationary_player_collision_dirties_old_and_origin_footprints(
+) -> None:
+    ghost = CollisionGhost(Vector2(38.0, 30.0))
+    scene = make_scene({"blinky": ghost}, Vector2(30.0, 30.0))
+
+    check_collisions(scene)
+
+    assert scene.dirty_regions == (
+        (25, 25, 10, 10),
+        (0, 0, 10, 10),
+    )
 
 
 def test_invulnerable_pacman_is_not_hurt_by_chasing_ghost() -> None:
