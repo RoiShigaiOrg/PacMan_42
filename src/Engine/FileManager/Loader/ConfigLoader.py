@@ -40,7 +40,9 @@ class ConfigLoader(Loader):
         if config_file is None:
             raise ValueError("ConfigLoader: File is None")
         if not config_file.suffix == '.json':
-            raise ValueError("ConfigLoader: Wrong file format (expecting .json)")
+            raise ValueError(
+                    "ConfigLoader: Wrong file format (expecting .json)"
+                )
         self.__file: Path = config_file
         self.__data: EngineConfig | None = data
 
