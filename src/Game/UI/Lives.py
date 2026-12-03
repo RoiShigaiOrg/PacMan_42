@@ -1,7 +1,7 @@
 from Engine.Graphics.MlxDisplay import MlxDisplay
 from .XpmAlphabet import XpmImage
 
-HEART_FILE = "heart.xpm"
+HEART_FILE = "assets/heart/heart.xpm"
 HEART_EMPTY_FILE: str | None = None
 
 
