@@ -703,3 +703,5 @@ the readme at the main page of the repository.
 The Contribution Markdown file contains a tutorial and the git command to execute to setup the right branch on the devs local
 machine and which requirements.txt file to use for development works and how to setup the virtual environment needed to 
 contribute to the project.
+
+# Resources
