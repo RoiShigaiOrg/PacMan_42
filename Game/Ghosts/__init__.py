@@ -2,8 +2,9 @@ from .Blinky import Blinky
 from .Inky import Inky
 from .Clyde import Clyde
 from .Pinky import Pinky
-from .Ghost import Ghost, Behaviour
+from .Ghost import Ghost
 from .Behaviours import (
+    Behaviour,
     BlinkyChaseBehaviour,
     ClydeChaseBehaviour,
     InkyChaseBehaviour,

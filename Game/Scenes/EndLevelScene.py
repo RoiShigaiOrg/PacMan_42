@@ -1,11 +1,14 @@
 from enum import Enum, auto
 
-from Engine import InputHandler, Scene
+from Engine import Scene
 from Engine.Engine import Engine
 from Engine.Graphics.MlxDisplay import MlxDisplay
+from Engine.InputHandler import InputHandler
 from Engine.InputHandler.KeyCode import KEY_ENTER, KEY_ESC
 from Game.GameState.GameStateFactory import GameStateFactory
 from Game.UI.XpmAlphabet import XpmAlphabet
+from typing import cast
+from .MapScene import MapScene
 
 FILE_ALPHABET = "assets/alphabet"
 BLACK: int = 0xFF000000
@@ -89,9 +92,10 @@ class EndLevel(Scene):
             else:
                 self.__reset_animation()
                 self.game.state.next_level()
-                self.__engine.scene_manager.screens[
-                        "game_scene"
-                    ].reset_map()
+                cast(
+                    MapScene,
+                    self.__engine.scene_manager.screens["game_scene"],
+                ).reset_map()
                 self.__engine.scene_manager.change_scene("game_scene")
             return
         if input_handler.was_key_pressed(KEY_ESC):

@@ -147,7 +147,8 @@ class MlxWindow:
 
         Args:
             size (tuple[int, int]): Dimensions to use.
-            on_window_ready (Callable[[Any], None] | None): Callback to run when the window is ready.
+            on_window_ready (Callable[[Any], None] | None): Callback to run
+                when the window is ready.
 
         Returns:
             None: This method does not return a value.
@@ -213,7 +214,8 @@ class MlxWindow:
             size (Tuple[int, int]): Dimensions to use.
 
         Returns:
-            MlxDisplay: Created a subwindow where drawing can happen before presentation.
+            MlxDisplay: Created a subwindow where drawing can happen before
+                presentation.
         """
 
         if (

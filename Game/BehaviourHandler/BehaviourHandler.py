@@ -28,7 +28,8 @@ class BehaviourHandler:
         """Initialize the BehaviourHandler.
 
         Args:
-            behaviours (Mapping[Behaviour, GhostBehaviour]): Behaviors available to the handler.
+            behaviours (Mapping[Behaviour, GhostBehaviour]):
+                Behaviors available to the handler.
             initial_behaviour (Behaviour): Behavior to activate initially.
 
         Returns:
@@ -82,7 +83,8 @@ class BehaviourHandler:
         """Select the living ghost mode implied by Pac-Man's current state.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             bool: Whether the operation succeeded.
@@ -103,7 +105,8 @@ class BehaviourHandler:
         """Delegate target selection to the active behavior strategy.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Target and path policy selected by the active behavior.
@@ -116,7 +119,8 @@ class BehaviourHandler:
         """Let special strategies handle movement when required.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
             delta_time (float): Elapsed time for this update.
 
         Returns:

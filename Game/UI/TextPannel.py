@@ -1,4 +1,4 @@
-from Engine import InputHandler
+from Engine.InputHandler import InputHandler
 from Engine.InputHandler.KeyCode import KEY_ENTER
 from .Component import Component
 from Engine.Graphics import MlxDisplay, Rect, TEXT_CENTER, TextBox

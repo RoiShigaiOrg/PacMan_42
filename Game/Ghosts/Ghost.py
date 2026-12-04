@@ -58,15 +58,19 @@ class Ghost(Entity):
 
         Args:
             movement_speed (float): Movement speed to apply.
-            chase_behaviour (GhostBehaviour | None): Behavior used while chasing Pac-Man.
+            chase_behaviour (GhostBehaviour | None): Behavior used while
+                chasing Pac-Man.
             engine (Engine | None): Engine providing the required services.
-            sprite_sheet_paths (tuple[Path, Path] | None): Paths to the ghost sprite sheets.
+            sprite_sheet_paths (tuple[Path, Path] | None): Paths to the ghost
+                sprite sheets.
 
         Returns:
             None: This method does not return a value.
         """
         if movement_speed <= 0:
             raise ValueError("movement_speed must be positive")
+        if chase_behaviour is None:
+            raise ValueError("chase_behaviour is required")
         self._movement_speed = movement_speed
         self._direction_key = "right"
         self.blink_visible = True
@@ -89,7 +93,7 @@ class Ghost(Entity):
         self._path_index = 0
         self._target: Tuple[int, int] | None = None
         self._roam_territory: tuple[Tuple[int, int], ...] = ()
-        strategies = {
+        strategies: dict[Behaviour, GhostBehaviour] = {
             Behaviour.CHASE: chase_behaviour,
             Behaviour.FLEAT: FleatBehaviour(),
             Behaviour.DEAD: EatenBehaviour(),
@@ -146,7 +150,8 @@ class Ghost(Entity):
         """Align a living ghost's mode with Pac-Man's game state.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             None: This method does not return a value.
@@ -159,7 +164,8 @@ class Ghost(Entity):
         """Ask the active behavior strategy for a target and path policy.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Target and path policy selected by the active behavior.
@@ -235,7 +241,8 @@ class Ghost(Entity):
         """Return the walkable cells assigned to this ghost for roaming.
 
         Returns:
-            tuple[Tuple[int, int], ...]: the walkable cells assigned to this ghost for roaming.
+            tuple[Tuple[int, int], ...]: the walkable cells assigned to this
+                ghost for roaming.
         """
         return self._roam_territory
 
@@ -245,7 +252,8 @@ class Ghost(Entity):
         """Set the cells this ghost may roam while fleeing or recovering.
 
         Args:
-            territory (Iterable[Tuple[int, int]]): Territory where the ghost can roam.
+            territory (Iterable[Tuple[int, int]]): Territory where the ghost
+                can roam.
 
         Returns:
             None: This method does not return a value.
@@ -282,7 +290,8 @@ class Ghost(Entity):
         """Return graphical dimensions used for dirty-region redraws.
 
         Returns:
-            Tuple[int, int]: graphical dimensions used for dirty-region redraws.
+            Tuple[int, int]: graphical dimensions used for dirty-region
+                redraws.
         """
         return self._width, self._height
 
@@ -324,7 +333,8 @@ class Ghost(Entity):
         """Return the active animation and frame for render invalidation.
 
         Returns:
-            tuple[str, int] | None: the active animation and frame for render invalidation.
+            tuple[str, int] | None: the active animation and frame for render
+                invalidation.
         """
         if self.__animation_handler is None:
             return None
@@ -534,7 +544,8 @@ class Ghost(Entity):
             position (Tuple[int, int]): Position to use.
             target (Tuple[int, int]): Target position to reach.
             graph (Dict[Tuple[int, int], MapNode]): Graph to search.
-            allowed_cells (frozenset[Tuple[int, int]] | None): Cells permitted during pathfinding.
+            allowed_cells (frozenset[Tuple[int, int]] | None): Cells permitted
+                during pathfinding.
             pathfinding (bool): Whether to use pathfinding.
 
         Returns:

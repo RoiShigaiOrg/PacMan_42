@@ -10,6 +10,7 @@ import pytest
 from Engine.Physics import AABB, Collider, PhysicsEngine, Vector2
 from Engine.SceneManager.Scene.Scene import Scene
 from Engine.Sprite import Sprite, SpriteFrame
+from Game.Ghosts.Behaviours import BlinkyChaseBehaviour
 from Game.Ghosts.Blinky import Blinky
 from Game.Ghosts.Clyde import Clyde
 from Game.Ghosts.Ghost import Behaviour, Ghost
@@ -56,9 +57,11 @@ class FakeEngine:
 
 class MovementGhost(Ghost):
     def __init__(self, engine: Any) -> None:
-        super().__init__(engine=engine, sprite_sheet_paths=(
-            Path("sheet.png"), Path("sheet.json")
-        ))
+        super().__init__(
+            chase_behaviour=BlinkyChaseBehaviour(),
+            engine=engine,
+            sprite_sheet_paths=(Path("sheet.png"), Path("sheet.json")),
+        )
         self._width = 10
         self._height = 10
         self._graphical_shape = FakeShape()

@@ -1,6 +1,7 @@
 from Engine.FileManager.Loader import EngineConfig, Loader
 from Engine.FileManager.JsonHandler import JsonHandler
 from pathlib import Path
+from typing import Self
 from pydantic import Field, model_validator
 MAX_KEY_CODE: int = 0xFFFF
 
@@ -49,11 +50,11 @@ class GameConfig(EngineConfig):
         default=False, description="Show the debug information in game")
 
     @model_validator(mode="after")
-    def check_config(self) -> "EngineConfig":
+    def check_config(self) -> Self:
         """Settings that depend on each other.
 
         Returns:
-            'EngineConfig': The validated game configuration.
+            Self: The validated game configuration.
         """
         if self.dimension not in self.available_dimension.values():
             raise ValueError(

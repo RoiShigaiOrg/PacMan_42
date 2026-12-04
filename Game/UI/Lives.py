@@ -18,7 +18,8 @@ class Heart():
             x (int): Horizontal coordinate.
             y (int): Vertical coordinate.
             sprite (XpmImage): Sprite to display.
-            empty_sprite (XpmImage | None): Sprite shown for an unavailable life.
+            empty_sprite (XpmImage | None): Sprite shown for an unavailable
+                life.
             scale (int): Scale factor to apply.
 
         Returns:

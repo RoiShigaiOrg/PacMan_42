@@ -19,7 +19,8 @@ class SceneManager:
         """Init Method of the ScreenManager Object.
 
         Args:
-            screen_dict (Dict[str, Scene] | None): Mapping of scene identifiers to scenes.
+            screen_dict (Dict[str, Scene] | None): Mapping of scene identifiers
+                to scenes.
 
         Returns:
             None: This method does not return a value.
@@ -117,7 +118,8 @@ class SceneManager:
 
         Args:
             delta_time (float): Elapsed time for this update.
-            input_handler (InputHandler | None): Input handler to read input from.
+            input_handler (InputHandler | None): Input handler to read input
+                from.
 
         Returns:
             None: This method does not return a value.

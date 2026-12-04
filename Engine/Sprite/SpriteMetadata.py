@@ -73,7 +73,8 @@ class AsepriteFrameTag(_AsepriteModel):
         """Return inclusive frame indices in the tag's playback order.
 
         Returns:
-            tuple[int, ...]: inclusive frame indices in the tag's playback order.
+            tuple[int, ...]: inclusive frame indices in the tag's playback
+                order.
         """
         forward = tuple(range(self.from_frame, self.to_frame + 1))
         if self.direction == "reverse":

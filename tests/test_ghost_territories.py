@@ -8,6 +8,7 @@ import pytest
 from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.Physics import AABB, Collider, Vector2
 from Game.GameState import PacManState
+from Game.Ghosts.Behaviours import BlinkyChaseBehaviour
 from Game.Ghosts.Ghost import Behaviour, Ghost
 from Game.MapGeneration.Cell import Cell
 from Game.MapGeneration.MapGeneration import Map
@@ -17,6 +18,9 @@ from game_engine_stub import FakeGameEngine
 
 
 class RoamingGhost(Ghost):
+    def __init__(self) -> None:
+        super().__init__(chase_behaviour=BlinkyChaseBehaviour())
+
     def init_ghost(self, _display: MlxDisplay, _actual_map: Map) -> None:
         pass
 

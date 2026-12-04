@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Any, Literal
 from ...Sprite.SpriteMetadata import AsepriteMetadata
 from ...Sprite.SpriteSheet import SpriteSheet
 from .Loader import Loader
@@ -28,7 +28,8 @@ class SpriteLoader(Loader):
             sprite_file (Path): Path to the sprite image file.
             mlx_session (Any): MLX session used to load the sprite.
             mlx_ptr (Any): Pointer to the active MLX instance.
-            sprite_json (Path | None): Optional path to the sprite metadata file.
+            sprite_json (Path | None): Optional path to the sprite metadata
+                file.
 
         Returns:
             None: This method does not return a value.
@@ -47,7 +48,8 @@ class SpriteLoader(Loader):
         """Load the PNG and copy its pixels into a SpriteSheet Class.
 
         Returns:
-            SpriteSheet: Loaded the PNG and copy its pixels into a SpriteSheet Class.
+            SpriteSheet: Loaded the PNG and copy its pixels into a SpriteSheet
+                Class.
         """
         pixels = self.__extract_pixel()
         metadata: AsepriteMetadata | None = None
@@ -63,15 +65,17 @@ class SpriteLoader(Loader):
         return SpriteSheet(pixels, metadata)
 
     def __extract_metadata(self) -> AsepriteMetadata:
-        """Extract the metadata from the json file associated with this spritesheet."""
+        """Extract the metadata from the json file associated with this
+        spritesheet."""
         if self.__json is None:
             raise RuntimeError("No metadata JSON file was provided")
         with self.__json.open("r", encoding="utf-8") as metadata_file:
             data = json.load(metadata_file)
-        return cast(AsepriteMetadata, AsepriteMetadata.model_validate(data))
+        return AsepriteMetadata.model_validate(data)
 
     def __extract_pixel(self) -> list[list[int]]:
-        """Extract the pixel from an Image and return a Matrix of the corresponding pixels value."""
+        """Extract the pixel from an Image and return a Matrix of the
+        corresponding pixels value."""
         image, sheet_width, sheet_height = (
             self.__session.mlx_png_file_to_image(
                 self.__mlx_ptr,

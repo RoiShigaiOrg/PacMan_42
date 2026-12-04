@@ -71,7 +71,8 @@ class Sprite:
         """Return the immutable rows of packed ``0xAARRGGBB`` pixels.
 
         Returns:
-            tuple[tuple[int, ...], ...]: the immutable rows of packed ``0xAARRGGBB`` pixels.
+            tuple[tuple[int, ...], ...]: the immutable rows of packed
+                ``0xAARRGGBB`` pixels.
         """
         return self.__pixels
 

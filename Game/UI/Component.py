@@ -1,4 +1,4 @@
-from Engine import InputHandler
+from Engine.InputHandler import InputHandler
 from Engine.Graphics import MlxDisplay
 from abc import ABC, abstractmethod
 from typing import Tuple

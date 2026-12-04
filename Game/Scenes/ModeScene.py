@@ -1,4 +1,5 @@
 from functools import partial
+from typing import cast
 from Engine.SceneManager import Scene
 from Engine.Engine import Engine
 from Engine.Graphics import MlxDisplay
@@ -8,6 +9,7 @@ from ..GameState.GameState import GameMode
 from ..GameState.GameStateFactory import GAME_STATES, GameStateFactory
 from ..UI.TextPannel import TextPannel
 from ..UI.XpmAlphabet import XpmAlphabet
+from .MapScene import MapScene
 
 BLACK: int = 0xFF000000
 WHITE: int = 0xFFFFFFFF
@@ -170,7 +172,10 @@ class ModeScene(Scene):
     def __start(self, mode: GameMode) -> None:
         """Create the game of this mode and open its map."""
         self.__game.start(mode)
-        self.__engine.scene_manager.screens["game_scene"].reset_map()
+        cast(
+            MapScene,
+            self.__engine.scene_manager.screens["game_scene"],
+        ).reset_map()
         self.__engine.scene_manager.change_scene("game_scene")
 
     def __description(self) -> str:

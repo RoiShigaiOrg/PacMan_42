@@ -1,4 +1,4 @@
-from Engine import InputHandler
+from Engine.InputHandler import InputHandler
 from Engine.Engine import Engine
 from Engine.InputHandler.KeyCode import KEY_ESC
 from Engine.Graphics import MlxDisplay, Rect

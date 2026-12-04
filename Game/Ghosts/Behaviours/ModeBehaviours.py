@@ -40,7 +40,8 @@ class FleatBehaviour(GhostBehaviour):
         """Choose a target to flee Pac-Man or roam the territory.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Target cell and path policy for the current mode.
@@ -110,7 +111,8 @@ class FleatBehaviour(GhostBehaviour):
         def away_score(
                 cell: tuple[int, int],
         ) -> tuple[int, int, int, int, int, int]:
-            """Rank candidate cells by how far they move the ghost from Pac-Man."""
+            """Rank candidate cells by how far they move the ghost from
+            Pac-Man."""
             offset_x = cell[0] - player_cell[0]
             offset_y = cell[1] - player_cell[1]
             projection = offset_x * direction_x + offset_y * direction_y
@@ -156,7 +158,8 @@ class RecoveryBehaviour(GhostBehaviour):
         """Choose a target within the ghost’s home territory.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Target cell and path policy for the current mode.
@@ -204,7 +207,8 @@ class EatenBehaviour(GhostBehaviour):
         """Target the ghost’s home position while it returns.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Home cell and direct-path policy.
@@ -217,7 +221,8 @@ class EatenBehaviour(GhostBehaviour):
         """Move the eaten ghost toward its home position.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
             delta_time (float): Elapsed time for this update.
 
         Returns:

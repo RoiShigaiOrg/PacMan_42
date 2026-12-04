@@ -173,7 +173,8 @@ class Player(Entity):
         """Return the active animation and frame for render invalidation.
 
         Returns:
-            tuple[str, int] | None: the active animation and frame for render invalidation.
+            tuple[str, int] | None: the active animation and frame for render
+                invalidation.
         """
         if self.__animation_handler is None:
             return None
@@ -187,7 +188,8 @@ class Player(Entity):
         """Return the graphical and collider dimensions of the Player.
 
         Returns:
-            Tuple[int, int]: the graphical and collider dimensions of the Player.
+            Tuple[int, int]: the graphical and collider dimensions of the
+                Player.
         """
         return self._width, self._height
 

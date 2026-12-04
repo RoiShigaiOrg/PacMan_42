@@ -72,7 +72,8 @@ class GhostBehaviour(ABC):
         """Choose a target and any path constraints for this behavior.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Target and path policy for the current ghost state.
@@ -84,10 +85,12 @@ class GhostBehaviour(ABC):
         """Return unhandled unless this behavior owns movement directly.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
             delta_time (float): Elapsed time for this update.
 
         Returns:
-            MovementResult: unhandled unless this behavior owns movement directly.
+            MovementResult: unhandled unless this behavior owns movement
+                directly.
         """
         return MovementResult()

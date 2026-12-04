@@ -29,11 +29,14 @@ class PathFinding:
         """Create a heuristic callable for the requested distance metric.
 
         Args:
-            heuristic_type (HeuristicType): Distance metric used by the heuristic.
-            coordinate_getter (CoordinateGetter | None): Function that returns a node’s coordinates.
+            heuristic_type (HeuristicType): Distance metric used by the
+                heuristic.
+            coordinate_getter (CoordinateGetter | None): Function that
+                returns a node’s coordinates.
 
         Returns:
-            Callable[[Node, Node], float]: Created a heuristic callable for the requested distance metric.
+            Callable[[Node, Node], float]: Created a heuristic callable for
+                the requested distance metric.
         """
         if heuristic_type is HeuristicType.DIJKSTRA:
             return lambda _node, _goal: 0.0
@@ -85,8 +88,10 @@ class PathFinding:
         Args:
             start (Node): Starting node for the search.
             goal (Node): Target node for the search.
-            heuristic (Callable[[Node, Node], float] | HeuristicType | None): Function or metric used to estimate path cost.
-            allowed_nodes (Collection[Node] | None): Nodes permitted during pathfinding.
+            heuristic (Callable[[Node, Node], float] | HeuristicType | None):
+                Function or metric used to estimate path cost.
+            allowed_nodes (Collection[Node] | None): Nodes permitted during
+                pathfinding.
 
         Returns:
             List[Node]: Matching the lowest-cost path between two nodes.

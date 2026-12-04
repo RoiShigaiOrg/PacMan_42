@@ -9,6 +9,10 @@ from ..Graphics.MlxDisplay import MlxDisplay
 class _PositionableShape(Protocol):
     """Graphical shape interface needed to keep an entity in sync."""
 
+    def fill(self, display: MlxDisplay) -> None:
+        """Draw the shape on a display."""
+        ...
+
     def update_pos(self, pos_x: int, pos_y: int) -> None:
         """Set the entity’s position.
 
@@ -93,7 +97,8 @@ class Entity(ABC):
         """Return the graphical top-left position derived from the collider.
 
         Returns:
-            Tuple[int, int]: the graphical top-left position derived from the collider.
+            Tuple[int, int]: the graphical top-left position derived from the
+                collider.
         """
         center = self._collider.world_position
         return (

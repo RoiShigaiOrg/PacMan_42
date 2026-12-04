@@ -28,11 +28,11 @@ class ScoreLoader(Loader):
         self.__file: Path = score_file
         self.__score: dict[str, Any] | None = score
 
-    def load(self) -> dict:
+    def load(self) -> dict[str, Any]:
         """Load method for the ScoreLoader.
 
         Returns:
-            dict: Loaded method for the ScoreLoader.
+            dict[str, Any]: Loaded method for the ScoreLoader.
         """
         try:
             data = JsonHandler.load(self.__file)

@@ -105,7 +105,8 @@ class MlxDisplay:
                 )
 
     def relative_width(self, x: float) -> int:
-        """Utils method for converting relative position into raw pixel x coord.
+        """Utils method for converting relative position into raw pixel x
+        coord.
 
         Args:
             x (float): Horizontal coordinate.
@@ -116,7 +117,8 @@ class MlxDisplay:
         return int(self.__width * x)
 
     def relative_height(self, y: float) -> int:
-        """Utils method for converting relative position into raw pixel y coord.
+        """Utils method for converting relative position into raw pixel y
+        coord.
 
         Args:
             y (float): Vertical coordinate.

@@ -26,7 +26,8 @@ class Selector(Component):
             width (float): Width in pixels.
             height (float): Height in pixels.
             key (Any): Key code to check or process.
-            first_key (Any | None): Option selected when the selector is created.
+            first_key (Any | None): Option selected when the selector is
+                created.
             callback (Callable[[Any], None] | None): Callback to invoke.
 
         Returns:

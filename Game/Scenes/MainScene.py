@@ -45,7 +45,8 @@ class MainScene(Scene):
         Args:
             engine (Engine): Engine providing the required services.
             display (MlxDisplay): Display to draw on.
-            start_game (Callable[[], None] | None): Callback that starts the game.
+            start_game (Callable[[], None] | None): Callback that starts the
+                game.
 
         Returns:
             None: This method does not return a value.
@@ -98,7 +99,8 @@ class MainScene(Scene):
     def update(
             self, delta_time: float, input_handler: InputHandler
     ) -> None:
-        """MainScene Update Method used to update the position of each object in the scene depending on the user input and Engine Calculation.
+        """MainScene Update Method used to update the position of each object
+        in the scene depending on the user input and Engine Calculation.
 
         Args:
             delta_time (float): Elapsed time for this update.

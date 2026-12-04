@@ -40,7 +40,8 @@ class BlinkyChaseBehaviour(ChaseBehaviour):
         """Choose the target cell for this ghost’s chase behavior.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Pac-Man's current cell as the target.
@@ -55,7 +56,8 @@ class PinkyChaseBehaviour(ChaseBehaviour):
         """Choose the target cell for this ghost’s chase behavior.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Cell ahead of Pac-Man as the target.
@@ -70,7 +72,8 @@ class InkyChaseBehaviour(ChaseBehaviour):
         """Choose the target cell for this ghost’s chase behavior.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Reflected cell as the target when Blinky is available.
@@ -127,7 +130,8 @@ class ClydeChaseBehaviour(ChaseBehaviour):
         """Initialize the ClydeChaseBehaviour.
 
         Args:
-            chase_threshold (int): Maximum distance at which Clyde chases Pac-Man.
+            chase_threshold (int): Maximum distance at which Clyde chases
+                Pac-Man.
 
         Returns:
             None: This method does not return a value.
@@ -147,7 +151,8 @@ class ClydeChaseBehaviour(ChaseBehaviour):
         """Choose the target cell for this ghost’s chase behavior.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
 
         Returns:
             TargetPlan: Chase target or territory-roaming plan.

@@ -29,18 +29,21 @@ class FileManager:
         pass
 
     def load(self, loader: Loader) -> Any:
-        """Load method of the FileManager Take a Loader type of loader and call it's load method.
+        """Load method of the FileManager Take a Loader type of loader and
+        call it's load method.
 
         Args:
             loader (Loader): Loader to run.
 
         Returns:
-            Any: Loaded method of the FileManager Take a Loader type of loader and call it's load method.
+            Any: Loaded method of the FileManager Take a Loader type of loader
+                and call it's load method.
         """
         return loader.load()
 
     def store(self, loader: Loader) -> None:
-        """Store method of the FileManager Take a Loader type of loader and call it's store method.
+        """Store method of the FileManager Take a Loader type of loader and
+        call it's store method.
 
         Args:
             loader (Loader): Loader to run.

@@ -78,7 +78,9 @@ class Scene(ABC):
 
     @abstractmethod
     def render_on_change(self) -> None:
-        """Render method called when scene Manager change the scene This method is used to optimize performance, avoiding to render background element/unchanged elements infinitely in the render loop method.
+        """Render method called when scene Manager change the scene This
+        method is used to optimize performance, avoiding to render background
+        element/unchanged elements infinitely in the render loop method.
 
         Returns:
             None: This method does not return a value.
@@ -134,7 +136,8 @@ class Scene(ABC):
         """Return the independent regions pending restoration and redraw.
 
         Returns:
-            tuple[Region, ...]: the independent regions pending restoration and redraw.
+            tuple[Region, ...]: the independent regions pending restoration
+                and redraw.
         """
         return tuple(self.__dirty_regions)
 
@@ -239,7 +242,8 @@ class Scene(ABC):
 
         Args:
             target (tuple[int, int, int, int]): Target position to reach.
-            regions (tuple[tuple[int, int, int, int], ...]): Regions to process.
+            regions (tuple[tuple[int, int, int, int], ...]): Regions to
+                process.
 
         Returns:
             bool: Whether the operation succeeded.

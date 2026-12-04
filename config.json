@@ -1,6 +1,6 @@
 {
 	# Engine related keys
-	"dimension": [1920, 1080],
+	"dimension": [1280, 720],
 	"available_dimension": {
 		"720": [1280, 720],
 		"1080": [1920, 1080],

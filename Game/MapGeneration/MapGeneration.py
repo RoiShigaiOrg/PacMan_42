@@ -220,11 +220,11 @@ class Map():
 
         return coordinates
 
-    def is_corner(self, pos: Tuple[int, int]) -> bool:
+    def is_corner(self, pos: Vector2) -> bool:
         """Return a boolean if the given position is a map corner.
 
         Args:
-            pos (Tuple[int, int]): Position to use.
+            pos (Vector2): World-space position to check.
 
         Returns:
             bool: Whether corner.
@@ -261,7 +261,8 @@ class Map():
             position (Vector2): Position to use.
 
         Returns:
-            Tuple[int, int]: the column and row containing a world-space position.
+            Tuple[int, int]: the column and row containing a world-space
+                position.
         """
         pos_x, pos_y = self.grid_origin
         cell_width, cell_height = self.cell_size
@@ -323,7 +324,8 @@ class Map():
         """Return coordinates for cells that still contain a pellet.
 
         Returns:
-            tuple[Tuple[int, int], ...]: coordinates for cells that still contain a pellet.
+            tuple[Tuple[int, int], ...]: coordinates for cells that still
+                contain a pellet.
         """
         return tuple(cell.coordinate for cell in self.__pellet)
 
@@ -332,7 +334,8 @@ class Map():
         """Return the pixel bounds of the map's pellet grid.
 
         Returns:
-            Tuple[int, int, int, int]: the pixel bounds of the map's pellet grid.
+            Tuple[int, int, int, int]: the pixel bounds of the map's pellet
+                grid.
         """
         origin_x, origin_y = self.grid_origin
         cell_width, cell_height = self.cell_size
@@ -348,7 +351,8 @@ class Map():
         """Return dirty regions for corner pellets that remain on the map.
 
         Returns:
-            tuple[Region, ...]: dirty regions for corner pellets that remain on the map.
+            tuple[Region, ...]: dirty regions for corner pellets that remain
+                on the map.
         """
         return tuple(
             self.cell_region(coordinate)
@@ -365,7 +369,8 @@ class Map():
             coordinate (Tuple[int, int]): Coordinate to use.
 
         Returns:
-            Tuple[int, int, int, int]: the pixel rectangle for a cell coordinate.
+            Tuple[int, int, int, int]: the pixel rectangle for a cell
+                coordinate.
         """
         column, row = coordinate
         origin_x, origin_y = self.grid_origin
@@ -565,7 +570,8 @@ class Map():
     def _symmetrize_horizontal(
             self, grid: list[list[Cell]],
             gap: int = 4) -> list[list[Cell]]:
-        """Flip the map and place it next to the original to create symmetry."""
+        """Flip the map and place it next to the original to create
+        symmetry."""
         center = len(grid[0]) - 1
         new: list[list[Cell]] = []
 

@@ -100,7 +100,8 @@ class AnimationHandler:
             pos: tuple[int, int],
             size: tuple[int, int] | None = None,
     ) -> None:
-        """Draw the actual animation on the given display at the given position.
+        """Draw the actual animation on the given display at the given
+        position.
 
         Args:
             display (MlxDisplay): Display to draw on.

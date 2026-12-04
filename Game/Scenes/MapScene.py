@@ -14,8 +14,8 @@ from ..MapGeneration import (
         RELATIVE_MAP_HEIGHT
         )
 from ..Player.Player import Player
-from ..Ghosts.Ghost import Behaviour, FLEA_ROAM_RADIUS, Ghost
-from ..Ghosts.Behaviours import TargetPlan
+from ..Ghosts.Ghost import FLEA_ROAM_RADIUS, Ghost
+from ..Ghosts.Behaviours import Behaviour, TargetPlan
 from ..Ghosts.Blinky import Blinky
 from ..Ghosts.Clyde import Clyde
 from ..Ghosts.Inky import Inky
@@ -152,8 +152,8 @@ class MapScene(Scene):
         self.play_timer = PlayTimer(self.display.relative_width(0.2), 10)
         self.level_display = LevelDisplay(
                 self.display.relative_width(0.90),
-                                          10
-                        )
+                10
+            )
 
     def reset_map(self) -> None:
         """Generate a New map and Reset the entity position.
@@ -397,7 +397,8 @@ class MapScene(Scene):
             self.__pause_menu.update(input_handler)
 
     def __update_blinking(self, delta_time: float) -> None:
-        """Blink the player during recovery and ghosts while they wait at home."""
+        """Blink the player during recovery and ghosts while they wait at
+        home."""
         self.__blink_elapsed += max(0.0, delta_time)
         phase_visible = (
             int(self.__blink_elapsed / BLINK_INTERVAL) % 2 == 0
@@ -432,7 +433,8 @@ class MapScene(Scene):
             self,
             input_handler: InputHandler,
             delta_time: float) -> None:
-        """Updates the player position and direction depending on the InputHandler and the delta time."""
+        """Updates the player position and direction depending on the
+        InputHandler and the delta time."""
         old_position = self.__player.position
         old_center = self.__player.collider.world_position
         old_visual_state = self.__player.visual_state
@@ -459,7 +461,8 @@ class MapScene(Scene):
     def __update_ghosts(
             self, delta_time: float,
     ) -> None:
-        """Updates the ghost within the scene depending on the player position and the GameState."""
+        """Updates the ghost within the scene depending on the player
+        position and the GameState."""
         for ghost in self.__ghosts.values():
             ghost_cell = self.map.cell_coordinates_at(
                 ghost.collider.world_position
@@ -513,7 +516,9 @@ class MapScene(Scene):
         self.mark_dirty(self.map.cell_region(pellet.coordinate))
 
     def __check_player_ghost_collision(self) -> None:
-        """Check if the ghost and the player are overlapping and change the PacManState or Ghost State in the GameState accordingly of the rules."""
+        """Check if the ghost and the player are overlapping and change the
+        PacManState or Ghost State in the GameState accordingly of the
+        rules."""
         for ghost in self.__ghosts.values():
             if ghost.behaviour is Behaviour.DEAD:
                 continue

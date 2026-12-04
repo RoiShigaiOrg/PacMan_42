@@ -119,7 +119,8 @@ class Engine:
             value (Any): Value to apply or return.
 
         Returns:
-            Any: No value is returned; the configuration key is updated in place.
+            Any: No value is returned; the configuration key is updated in
+                place.
         """
         self.__config[key] = value
 
@@ -183,7 +184,8 @@ class Engine:
             metadata_path (Path | None): Path to the metadata file.
 
         Returns:
-            SpriteSheet: Loaded a sprite sheet using this engine's active MLX session.
+            SpriteSheet: Loaded a sprite sheet using this engine's active MLX
+                session.
         """
         loader = SpriteLoader(
             image_path,

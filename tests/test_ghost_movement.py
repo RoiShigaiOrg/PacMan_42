@@ -5,6 +5,7 @@ import pytest
 from Engine.Physics import AABB, Collider, PhysicsEngine, Vector2
 from Engine.Graphics import MlxDisplay
 from Game.GameState import PacManState
+from Game.Ghosts.Behaviours import BlinkyChaseBehaviour
 from Game.Ghosts.Ghost import Behaviour, Ghost
 from Game.MapGeneration.Cell import Cell
 from Game.MapGeneration.MapGeneration import Map
@@ -37,7 +38,7 @@ class FakeShape:
 
 class MovementGhost(Ghost):
     def __init__(self, movement_speed: float = 1.0) -> None:
-        super().__init__(movement_speed)
+        super().__init__(movement_speed, BlinkyChaseBehaviour())
         self._width = 10
         self._height = 10
         self._graphical_shape = FakeShape()
@@ -56,6 +57,16 @@ class MovementGhost(Ghost):
 
     def _dead(self, target: tuple[int, int]) -> tuple[int, int]:
         return target
+
+
+class MissingChaseGhost(Ghost):
+    def init_ghost(self, _display: MlxDisplay, _actual_map: Map) -> None:
+        pass
+
+
+def test_ghost_requires_a_chase_behavior() -> None:
+    with pytest.raises(ValueError, match="chase_behaviour is required"):
+        MissingChaseGhost()
 
 
 def make_map(walkability: list[list[bool]]) -> Map:

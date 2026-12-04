@@ -1,3 +1,5 @@
+from typing import Any
+
 from .Sprite import Sprite
 from .SpriteFrame import SpriteFrame
 from .SpriteMetadata import AsepriteMetadata
@@ -13,12 +15,13 @@ class SpriteSheet:
     def __init__(
             self,
             pixels: list[list[int]],
-            metadata: AsepriteMetadata | dict | None = None) -> None:
+            metadata: AsepriteMetadata | dict[str, Any] | None = None) -> None:
         """Create a spritesheet from rows of packed ARGB pixel values.
 
         Args:
             pixels (list[list[int]]): Rows of packed ARGB pixel values.
-            metadata (AsepriteMetadata | dict | None): Optional Aseprite metadata.
+            metadata (AsepriteMetadata | dict[str, Any] | None): Optional
+                Aseprite metadata.
 
         Returns:
             None: This method does not return a value.
@@ -88,7 +91,8 @@ class SpriteSheet:
         """Return validated Aseprite metadata, if the sheet has any.
 
         Returns:
-            AsepriteMetadata | None: validated Aseprite metadata, if the sheet has any.
+            AsepriteMetadata | None: validated Aseprite metadata, if the sheet
+                has any.
         """
         return self.__metadata
 

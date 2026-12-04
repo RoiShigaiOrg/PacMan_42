@@ -17,7 +17,8 @@ class Animation:
         """Create an animation from timed frames or sprites at a fixed FPS.
 
         Args:
-            frames (Sequence[SpriteFrame] | Sequence[Sprite]): Frames to process.
+            frames (Sequence[SpriteFrame] | Sequence[Sprite]):
+                Frames to process.
             framerate (float | None): Animation frame rate.
             loop (bool): Whether the animation should repeat.
 
@@ -90,7 +91,8 @@ class Animation:
         """Return FPS for uniform-duration animations, otherwise ``None``.
 
         Returns:
-            float | None: FPS for uniform-duration animations, otherwise ``None``.
+            float | None: FPS for uniform-duration animations, otherwise
+                ``None``.
         """
         first_duration = self.__frames[0].duration_seconds
         if any(

@@ -32,11 +32,13 @@ class TerritoryRoamer:
         """Choose a target within the ghost’s roaming territory.
 
         Args:
-            context (BehaviourContext): State used to choose the behavior result.
+            context (BehaviourContext): State used to choose the behavior
+                result.
             ghost_cell (tuple[int, int]): Ghost’s current map cell.
 
         Returns:
-            tuple[tuple[int, int], frozenset[tuple[int, int]] | None]: Target cell and allowed territory.
+            tuple[tuple[int, int], frozenset[tuple[int, int]] | None]:
+                Target cell and allowed territory.
         """
         territory = context.ghost.roam_territory
         if not territory:

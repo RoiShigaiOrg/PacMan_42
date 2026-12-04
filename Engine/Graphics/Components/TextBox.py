@@ -32,7 +32,8 @@ class TextBox(Components):
         """Return the fixed-size dimensions used by the MLX text font.
 
         Returns:
-            tuple[int, int]: the fixed-size dimensions used by the MLX text font.
+            tuple[int, int]: the fixed-size dimensions used by the MLX text
+                font.
         """
         return len(self.__text) * self.CHARACTER_WIDTH, self.CHARACTER_HEIGHT
 
