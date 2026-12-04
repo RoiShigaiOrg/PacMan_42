@@ -168,7 +168,7 @@ class Engine:
             return
 
         self._window.recreate(size, self._input_handler.attach_window)
-        self.set_config_key("dimension", list(size))
+        self.set_config_key("dimension", size)
         self.scene_manager.resolution_changed()
 
     def load_sprite_sheet(

@@ -150,8 +150,10 @@ class MapScene(Scene):
         self.score = Score(self.display.relative_width(0.6), 10, 0xFFFFFFFF)
         self.power_timer = PowerTimer(self.display.relative_width(0.35), 10)
         self.play_timer = PlayTimer(self.display.relative_width(0.2), 10)
-        self.level_display = LevelDisplay(self.display.relative_width(0.90),
-                                          10)
+        self.level_display = LevelDisplay(
+                self.display.relative_width(0.90),
+                                          10
+                        )
 
     def reset_map(self) -> None:
         """Generate a New map and Reset the entity position.
@@ -267,6 +269,7 @@ class MapScene(Scene):
         self.__ghost_targets.clear()
         self.score.x = self.display.relative_width(0.6)
         self.power_timer.x = self.display.relative_width(0.35)
+        self.level_display.x = self.display.relative_width(0.90)
         self.display.clear(0xFF000000)
         self.map.draw(self.display)
         if self.__engine.get_config_key("debug"):
