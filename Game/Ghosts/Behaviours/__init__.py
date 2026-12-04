@@ -11,7 +11,6 @@ from .ChaseBehaviours import (
     ClydeChaseBehaviour,
     InkyChaseBehaviour,
     PinkyChaseBehaviour,
-    PlayerChaseBehaviour,
 )
 from .ModeBehaviours import EatenBehaviour, FleatBehaviour, RecoveryBehaviour
 
@@ -26,7 +25,6 @@ __all__ = [
     "PinkyChaseBehaviour",
     "InkyChaseBehaviour",
     "ClydeChaseBehaviour",
-    "PlayerChaseBehaviour",
     "FleatBehaviour",
     "RecoveryBehaviour",
     "EatenBehaviour",

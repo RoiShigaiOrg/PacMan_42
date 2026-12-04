@@ -9,13 +9,6 @@ class ChaseBehaviour(GhostBehaviour):
     """Base class for the distinct chase policy of each ghost."""
 
 
-class PlayerChaseBehaviour(ChaseBehaviour):
-    """Simple default chase behavior for test or custom ghost subclasses."""
-
-    def compute_target(self, context: BehaviourContext) -> TargetPlan:
-        return TargetPlan(_player_cell(context))
-
-
 def _player_cell(context: BehaviourContext) -> tuple[int, int]:
     if context.player is None:
         raise ValueError("Chase behavior requires a player")

@@ -27,7 +27,6 @@ from .Behaviours import (
     FleatBehaviour,
     GhostBehaviour,
     MovementResult,
-    PlayerChaseBehaviour,
     RecoveryBehaviour,
     TargetPlan,
 )
@@ -81,7 +80,7 @@ class Ghost(Entity):
         self._target: Tuple[int, int] | None = None
         self._roam_territory: tuple[Tuple[int, int], ...] = ()
         strategies = {
-            Behaviour.CHASE: chase_behaviour or PlayerChaseBehaviour(),
+            Behaviour.CHASE: chase_behaviour,
             Behaviour.FLEAT: FleatBehaviour(),
             Behaviour.DEAD: EatenBehaviour(),
             Behaviour.RECOVERY: RecoveryBehaviour(),
@@ -250,7 +249,7 @@ class Ghost(Entity):
         ...
 
     def set_path(self, path: Sequence[MapNode]) -> None:
-        """Set the cell-by-cell route consumed by :meth:`update_movement`."""
+        """Set the cell-by-cell route consumed by `update_movement`."""
         nodes = list(path)
         for first, second in zip(nodes, nodes[1:]):
             column_distance = abs(

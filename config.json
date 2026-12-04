@@ -1,6 +1,6 @@
 {
 	# Engine related keys
-	"dimension": [2560, 1440],
+	"dimension": [1920, 1080],
 	"available_dimension": {
 		"720": [1280, 720],
 		"1080": [1920, 1080],
@@ -8,11 +8,11 @@
 		"2160": [3840, 2160]
 	},
 	#Game related keys
-	"UP": 119,
+	"UP": 122,
     "DOWN": 115,
-    "LEFT": 97,
+    "LEFT": 113,
     "RIGHT": 100,  
-	"debug": true,
+	"debug": false,
 	"pacgum_points": 10,
 	"super_points": 50,
 	"ghost_points": 200,

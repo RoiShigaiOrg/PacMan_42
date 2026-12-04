@@ -631,6 +631,10 @@ The way we implements is, is that the player score is constently hold by the gam
 
 We implemented multiple ways for the player to implement points during the game. 
 
+Those multiple implementation are meant to guide the player to play in a certain way, forcing the player to takes some risk
+by eating ghosts to increase their combo count, tell the player to finish the level the fastest possible to get bonus time points,
+and granting the player with bonuses for not being eaten and recolting points with the milestone system.
+
 point source table:
 
 | action | points earned | description |
@@ -646,4 +650,56 @@ point source table:
 
 when the player accumulate 10000 points he gains one bonus life, to achieve this correctly within the whole game we implemented a milestone system for easier tracking convenience.
 
-A Milestone will always be a multiple of 10000 so even when the player earns 20000 or more, the player will gain 
+A Milestone will always be a multiple of 10000 so even when the player earns 20000 or more, the player will gain their respective milestone bonus.
+
+### Combo
+
+Combo are multiplier of earned points each time PacMan eat a Ghost. For each combo chain (max: 4) the points will be multiply by 2.
+
+### Bonus Time
+
+The standard time to finish a level is 2min, if the player finish the level before this threshold it will convert the remaining time (in seconds) into 
+point, 10 points per seconds. 
+
+# Project Management
+
+This project was a group project and by the size of the project we had to organize the task needed for this project.
+The goal was to implement some more professional/industry oriented preoject management system. 
+
+## CI/CD Pipeline
+
+A CI/CD automated pipeline has been integrated to the git repository to avoid the devs to push 
+some broken code on the repository. Using GitHub actions and Pull Request validation to be sure,
+everyone has an idea of what new feature has been added to the project. 
+
+The Github actions were configure to evaluate if the Pull Request will break remote code or not,
+with a lot of automated test for each feature (around 400 tests at the end of the project) and 
+checking if the code pushed on the repo follow the norm of the project.
+
+- 400 tests for the entire projects for PR Validation
+- checks are made for python3 and python3.11
+- Automative Norm Check (mypy and flake8)
+- Human Validation on Pull Request
+
+## Git Branching
+
+For better development organization we tried to maximize the utilization of git. In the previous section we talk about
+the CI/CD Pipeline, the git branching comes as a complement to this by forcing the devs to create one branch per feature,
+minimizing merge issues. Separation of Main branch and Dev branch has been set configure to reject any push without,
+authorization and validation, keeping the remote repository always clean functional.
+
+In addition to this, strict naming rules where setup for naming branch for better clarity in the project advancement.
+
+Finally, to complete everything above a system of issue has been set at the end of the project, so every devs could have 
+a view of what remaining feature have to be implemented and what bug must be fix. To resolve an issue, the branch naming
+convention must be follow, naming the branch with the name of the corresponding issue.
+
+## Contribution Markdown
+
+Inspired by many open source project, a Contribution Markdown file as been created, specifying every rules, configuration,
+setup and how to contribute to the project. Using the github feature to display the contributing markdown file the same way as 
+the readme at the main page of the repository.
+
+The Contribution Markdown file contains a tutorial and the git command to execute to setup the right branch on the devs local
+machine and which requirements.txt file to use for development works and how to setup the virtual environment needed to 
+contribute to the project.
