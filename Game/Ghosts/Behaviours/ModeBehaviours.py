@@ -21,12 +21,30 @@ class FleatBehaviour(GhostBehaviour):
     """Flee nearby Pac-Man; otherwise roam inside the ghost's territory."""
 
     def __init__(self) -> None:
+        """Initialize the FleatBehaviour.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._roamer = TerritoryRoamer()
 
     def on_enter(self) -> None:
+        """Handle enter.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._roamer.reset()
 
     def compute_target(self, context: BehaviourContext) -> TargetPlan:
+        """Choose a target to flee Pac-Man or roam the territory.
+
+        Args:
+            context (BehaviourContext): State used to choose the behavior result.
+
+        Returns:
+            TargetPlan: Target cell and path policy for the current mode.
+        """
         if context.player is None:
             raise ValueError("Fleat behavior requires a player")
         actual_map = context.actual_map
@@ -92,6 +110,7 @@ class FleatBehaviour(GhostBehaviour):
         def away_score(
                 cell: tuple[int, int],
         ) -> tuple[int, int, int, int, int, int]:
+            """Rank candidate cells by how far they move the ghost from Pac-Man."""
             offset_x = cell[0] - player_cell[0]
             offset_y = cell[1] - player_cell[1]
             projection = offset_x * direction_x + offset_y * direction_y
@@ -118,12 +137,30 @@ class RecoveryBehaviour(GhostBehaviour):
     """Return to the home territory, then roam there during Pac-Man's death."""
 
     def __init__(self) -> None:
+        """Initialize the RecoveryBehaviour.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._roamer = TerritoryRoamer()
 
     def on_enter(self) -> None:
+        """Handle enter.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._roamer.reset()
 
     def compute_target(self, context: BehaviourContext) -> TargetPlan:
+        """Choose a target within the ghost’s home territory.
+
+        Args:
+            context (BehaviourContext): State used to choose the behavior result.
+
+        Returns:
+            TargetPlan: Target cell and path policy for the current mode.
+        """
         ghost_cell = context.actual_map.cell_coordinates_at(
             context.ghost.collider.world_position
         )
@@ -135,23 +172,57 @@ class EatenBehaviour(GhostBehaviour):
     """Return directly through walls, wait at home, then respawn."""
 
     def __init__(self, wait_duration: float = RESPAWN_WAIT_DURATION) -> None:
+        """Initialize the EatenBehaviour.
+
+        Args:
+            wait_duration (float): Time to wait before respawning, in seconds.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._wait_duration = wait_duration
         self._wait_remaining: float | None = None
 
     def on_enter(self) -> None:
+        """Handle enter.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._wait_remaining = None
 
     @property
     def is_waiting_to_respawn(self) -> bool:
-        """Whether the ghost has reached home and is waiting there."""
+        """Whether the ghost has reached home and is waiting there.
+
+        Returns:
+            bool: Whether waiting to respawn.
+        """
         return self._wait_remaining is not None and self._wait_remaining > 0
 
     def compute_target(self, context: BehaviourContext) -> TargetPlan:
+        """Target the ghost’s home position while it returns.
+
+        Args:
+            context (BehaviourContext): State used to choose the behavior result.
+
+        Returns:
+            TargetPlan: Home cell and direct-path policy.
+        """
         return TargetPlan(context.ghost.origin, pathfinding=False)
 
     def update_movement(
             self, context: BehaviourContext, delta_time: float
     ) -> MovementResult:
+        """Move the eaten ghost toward its home position.
+
+        Args:
+            context (BehaviourContext): State used to choose the behavior result.
+            delta_time (float): Elapsed time for this update.
+
+        Returns:
+            MovementResult: Result indicating movement or a behavior change.
+        """
         ghost = context.ghost
         actual_map = context.actual_map
         if delta_time <= 0:

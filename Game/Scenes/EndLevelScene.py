@@ -32,6 +32,16 @@ class EndLevel(Scene):
             engine: Engine,
             display: MlxDisplay,
             game: GameStateFactory) -> None:
+        """Initialize the EndLevel.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            display (MlxDisplay): Display to draw on.
+            game (GameStateFactory): Game state factory for this scene.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__()
         self.__engine = engine
         self.__display = display
@@ -64,7 +74,15 @@ class EndLevel(Scene):
             self,
             delta_time: float,
             input_handler: InputHandler) -> None:
-        """Advance the animation or leave the results scene immediately."""
+        """Advance the animation or leave the results scene immediately.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if input_handler.was_key_pressed(KEY_ENTER):
             if self.game.state.has_won():
                 self.__engine.scene_manager.change_scene("victory_scene")
@@ -90,7 +108,11 @@ class EndLevel(Scene):
             self.__update_final_score(delta_time)
 
     def render(self) -> None:
-        """Redraw the static background and the currently animated values."""
+        """Redraw the static background and the currently animated values.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__base_layer is None:
             return
 
@@ -151,7 +173,11 @@ class EndLevel(Scene):
             )
 
     def render_on_change(self) -> None:
-        """Prepare the background and award the complete bonus exactly once."""
+        """Prepare the background and award the complete bonus exactly once.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__apply_bonus_once()
         self.__reset_animation()
 
@@ -223,6 +249,7 @@ class EndLevel(Scene):
         self.__score_progress = 0.0
 
     def __update_time_bonus(self, delta_time: float) -> None:
+        """Add the time bonus to the final score."""
         if self.__time_bonus == 0:
             self.__phase = _AnimationPhase.LIVES
             return
@@ -239,6 +266,7 @@ class EndLevel(Scene):
             self.__phase = _AnimationPhase.LIVES
 
     def __update_life_bonus(self, delta_time: float) -> None:
+        """Add the remaining-life bonus to the final score."""
         if self.__lives_counted >= self.__cached_lives:
             self.__phase = _AnimationPhase.SCORE
             return
@@ -256,6 +284,7 @@ class EndLevel(Scene):
             self.__phase = _AnimationPhase.SCORE
 
     def __update_final_score(self, delta_time: float) -> None:
+        """Update the displayed final score."""
         if self.__display_score >= self.__final_score:
             self.__display_score = self.__final_score
             self.__phase = _AnimationPhase.COMPLETE

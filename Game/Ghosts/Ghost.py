@@ -54,7 +54,17 @@ class Ghost(Entity):
             engine: Engine | None = None,
             sprite_sheet_paths: tuple[Path, Path] | None = None,
     ) -> None:
-        """Initialize a ghost with speed measured in map cells per second."""
+        """Initialize a ghost with speed measured in map cells per second.
+
+        Args:
+            movement_speed (float): Movement speed to apply.
+            chase_behaviour (GhostBehaviour | None): Behavior used while chasing Pac-Man.
+            engine (Engine | None): Engine providing the required services.
+            sprite_sheet_paths (tuple[Path, Path] | None): Paths to the ghost sprite sheets.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if movement_speed <= 0:
             raise ValueError("movement_speed must be positive")
         self._movement_speed = movement_speed
@@ -89,17 +99,29 @@ class Ghost(Entity):
 
     @property
     def behaviour(self) -> Behaviour:
-        """Return the current ghost behavior state."""
+        """Return the current ghost behavior state.
+
+        Returns:
+            Behaviour: the current ghost behavior state.
+        """
         return self._behaviour_handler.behaviour
 
     @property
     def behaviour_handler(self) -> BehaviourHandler:
-        """Return this ghost's strategy dispatcher."""
+        """Return this ghost's strategy dispatcher.
+
+        Returns:
+            BehaviourHandler: this ghost's strategy dispatcher.
+        """
         return self._behaviour_handler
 
     @property
     def is_waiting_to_respawn(self) -> bool:
-        """Whether an eaten ghost is waiting at home before returning."""
+        """Whether an eaten ghost is waiting at home before returning.
+
+        Returns:
+            bool: Whether waiting to respawn.
+        """
         active_behaviour = self._behaviour_handler.active_behaviour
         return (
             self.behaviour is Behaviour.DEAD
@@ -108,19 +130,40 @@ class Ghost(Entity):
         )
 
     def change_behaviour(self, behaviour: Behaviour) -> None:
-        """Change behavior and discard a path planned for the previous mode."""
+        """Change behavior and discard a path planned for the previous mode.
+
+        Args:
+            behaviour (Behaviour): Behavior to activate.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self._behaviour_handler.change_behaviour(behaviour):
             self._clear_path()
             self._sync_animation()
 
     def synchronize_behaviour(self, context: BehaviourContext) -> None:
-        """Align a living ghost's mode with Pac-Man's game state."""
+        """Align a living ghost's mode with Pac-Man's game state.
+
+        Args:
+            context (BehaviourContext): State used to choose the behavior result.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self._behaviour_handler.synchronize(context):
             self._clear_path()
             self._sync_animation()
 
     def compute_target(self, context: BehaviourContext) -> TargetPlan:
-        """Ask the active behavior strategy for a target and path policy."""
+        """Ask the active behavior strategy for a target and path policy.
+
+        Args:
+            context (BehaviourContext): State used to choose the behavior result.
+
+        Returns:
+            TargetPlan: Target and path policy selected by the active behavior.
+        """
         self.synchronize_behaviour(context)
         return self._behaviour_handler.compute_target(context)
 
@@ -131,7 +174,17 @@ class Ghost(Entity):
             game_state: GameState | None = None,
             ghosts: Mapping[str, Ghost] | None = None,
     ) -> BehaviourContext:
-        """Build the typed world context consumed by behavior strategies."""
+        """Build the typed world context consumed by behavior strategies.
+
+        Args:
+            player (Player | None): Player to update or inspect.
+            actual_map (Map): Map containing the current level layout.
+            game_state (GameState | None): Current game state.
+            ghosts (Mapping[str, Ghost] | None): Ghosts to update.
+
+        Returns:
+            BehaviourContext: World state consumed by behavior strategies.
+        """
         return BehaviourContext(
             self, actual_map, player, game_state, ghosts
         )
@@ -143,7 +196,17 @@ class Ghost(Entity):
             game_state: GameState,
             ghosts: Mapping[str, Ghost] | None = None,
     ) -> Tuple[int, int]:
-        """Convenience wrapper around strategy target selection."""
+        """Convenience wrapper around strategy target selection.
+
+        Args:
+            player (Player): Player to update or inspect.
+            actual_map (Map): Map containing the current level layout.
+            game_state (GameState): Current game state.
+            ghosts (Mapping[str, Ghost] | None): Ghosts to update.
+
+        Returns:
+            Tuple[int, int]: Target cell selected by the active behavior.
+        """
         context = self.behaviour_context(
             player, actual_map, game_state, ghosts
         )
@@ -151,23 +214,42 @@ class Ghost(Entity):
 
     @property
     def origin(self) -> Tuple[int, int]:
-        """Return this ghost's home cell in map coordinates."""
+        """Return this ghost's home cell in map coordinates.
+
+        Returns:
+            Tuple[int, int]: this ghost's home cell in map coordinates.
+        """
         return self._origin
 
     @property
     def path_complete(self) -> bool:
-        """Whether the current route has no remaining waypoints."""
+        """Whether the current route has no remaining waypoints.
+
+        Returns:
+            bool: Whether the operation succeeded.
+        """
         return self._path_index >= len(self._path)
 
     @property
     def roam_territory(self) -> tuple[Tuple[int, int], ...]:
-        """Return the walkable cells assigned to this ghost for roaming."""
+        """Return the walkable cells assigned to this ghost for roaming.
+
+        Returns:
+            tuple[Tuple[int, int], ...]: the walkable cells assigned to this ghost for roaming.
+        """
         return self._roam_territory
 
     def set_roam_territory(
             self, territory: Iterable[Tuple[int, int]]
     ) -> None:
-        """Set the cells this ghost may roam while fleeing or recovering."""
+        """Set the cells this ghost may roam while fleeing or recovering.
+
+        Args:
+            territory (Iterable[Tuple[int, int]]): Territory where the ghost can roam.
+
+        Returns:
+            None: This method does not return a value.
+        """
         cells = tuple(sorted(set(territory)))
         if not cells:
             raise ValueError("A ghost's roam territory cannot be empty")
@@ -179,23 +261,43 @@ class Ghost(Entity):
 
     @property
     def movement_speed(self) -> float:
-        """Return movement speed in map cells per second."""
+        """Return movement speed in map cells per second.
+
+        Returns:
+            float: movement speed in map cells per second.
+        """
         return self._movement_speed
 
     @property
     def collider(self) -> Collider:
-        """Return the collider that owns this ghost's world position."""
+        """Return the collider that owns this ghost's world position.
+
+        Returns:
+            Collider: the collider that owns this ghost's world position.
+        """
         return self._collider
 
     @property
     def size(self) -> Tuple[int, int]:
-        """Return graphical dimensions used for dirty-region redraws."""
+        """Return graphical dimensions used for dirty-region redraws.
+
+        Returns:
+            Tuple[int, int]: graphical dimensions used for dirty-region redraws.
+        """
         return self._width, self._height
 
     def update_layout(
             self, actual_map: Map, grid_position: Vector2
     ) -> None:
-        """Resize the ghost while retaining its continuous map position."""
+        """Resize the ghost while retaining its continuous map position.
+
+        Args:
+            actual_map (Map): Map containing the current level layout.
+            grid_position (Vector2): Position within the grid.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._width, self._height = actual_map.cell_size
         self._collider.shape = AABB(Vector2(
             self._width * COLLIDER_SIZE_RATIO / 2,
@@ -210,12 +312,20 @@ class Ghost(Entity):
 
     @property
     def direction(self) -> str:
-        """Return the last cardinal direction in which this ghost moved."""
+        """Return the last cardinal direction in which this ghost moved.
+
+        Returns:
+            str: the last cardinal direction in which this ghost moved.
+        """
         return self._direction_key
 
     @property
     def visual_state(self) -> tuple[str, int] | None:
-        """Return the active animation and frame for render invalidation."""
+        """Return the active animation and frame for render invalidation.
+
+        Returns:
+            tuple[str, int] | None: the active animation and frame for render invalidation.
+        """
         if self.__animation_handler is None:
             return None
         return (
@@ -224,7 +334,15 @@ class Ghost(Entity):
         )
 
     def draw(self, display: MlxDisplay, debug: bool = False) -> None:
-        """Draw the ghost and its debug collider."""
+        """Draw the ghost and its debug collider.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            debug (bool): Whether to enable debug output.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.blink_visible:
             if self.__animation_handler is None:
                 self._graphical_shape.fill(display)
@@ -245,11 +363,26 @@ class Ghost(Entity):
 
     @abstractmethod
     def init_ghost(self, display: MlxDisplay, actual_map: Map) -> None:
-        """Initialize this ghost's map position, shape, and collider."""
+        """Initialize this ghost's map position, shape, and collider.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            actual_map (Map): Map containing the current level layout.
+
+        Returns:
+            None: This method does not return a value.
+        """
         ...
 
     def set_path(self, path: Sequence[MapNode]) -> None:
-        """Set the cell-by-cell route consumed by `update_movement`."""
+        """Set the cell-by-cell route consumed by `update_movement`.
+
+        Args:
+            path (Sequence[MapNode]): Path to the resource.
+
+        Returns:
+            None: This method does not return a value.
+        """
         nodes = list(path)
         for first, second in zip(nodes, nodes[1:]):
             column_distance = abs(
@@ -264,6 +397,7 @@ class Ghost(Entity):
         self._path_index = 0
 
     def _clear_path(self) -> None:
+        """Clear the ghost’s current path."""
         self._path = []
         self._path_index = 0
         self._target = None
@@ -275,7 +409,17 @@ class Ghost(Entity):
             delta_time: float,
             game_state: GameState | None = None,
     ) -> None:
-        """Update special behavior movement or follow the planned path."""
+        """Update special behavior movement or follow the planned path.
+
+        Args:
+            actual_map (Map): Map containing the current level layout.
+            physics (PhysicsEngine): Physics service to use.
+            delta_time (float): Elapsed time for this update.
+            game_state (GameState | None): Current game state.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if delta_time <= 0:
             return
 
@@ -384,7 +528,18 @@ class Ghost(Entity):
             allowed_cells: frozenset[Tuple[int, int]] | None = None,
             pathfinding: bool = True,
     ) -> None:
-        """Plan a route, optionally restricted by the active strategy."""
+        """Plan a route, optionally restricted by the active strategy.
+
+        Args:
+            position (Tuple[int, int]): Position to use.
+            target (Tuple[int, int]): Target position to reach.
+            graph (Dict[Tuple[int, int], MapNode]): Graph to search.
+            allowed_cells (frozenset[Tuple[int, int]] | None): Cells permitted during pathfinding.
+            pathfinding (bool): Whether to use pathfinding.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if not pathfinding:
             self.set_path(())
             self._target = target

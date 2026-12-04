@@ -11,6 +11,12 @@ class Cell():
     """Class composing the map: coordinates and state"""
 
     def __init__(self, coordinate: Tuple[int, int], walkable: bool):
+        """Initialize the Cell.
+
+        Args:
+            coordinate (Tuple[int, int]): Coordinate to use.
+            walkable (bool): Whether the cell can be traversed.
+        """
         self.coordinate: Tuple[int, int] = coordinate
         self.walkable: bool = walkable
         self.__rect: Rect | None = None
@@ -23,7 +29,19 @@ class Cell():
             width: int, height: int,
             wall_sprite: Sprite | None = None,
     ) -> None:
-        """ Draw method of the Cell Object """
+        """Draw method of the Cell Object.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            pos_x (int): Horizontal position.
+            pos_y (int): Vertical position.
+            width (int): Width in pixels.
+            height (int): Height in pixels.
+            wall_sprite (Sprite | None): Sprite used to draw walls.
+
+        Returns:
+            None: This method does not return a value.
+        """
         color = (
             0xFF000000
             if self.walkable or wall_sprite is not None
@@ -45,7 +63,17 @@ class Cell():
             self,
             pos_x: int, pos_y: int,
             width: int, height: int) -> None:
-        """ Create a Collider for the cell if needed """
+        """Create a Collider for the cell if needed.
+
+        Args:
+            pos_x (int): Horizontal position.
+            pos_y (int): Vertical position.
+            width (int): Width in pixels.
+            height (int): Height in pixels.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.walkable:
             self.__collider = None
             return
@@ -58,5 +86,9 @@ class Cell():
 
     @property
     def collider(self) -> Collider | None:
-        """Return the blocking collider, if this cell has one."""
+        """Return the blocking collider, if this cell has one.
+
+        Returns:
+            Collider | None: the blocking collider, if this cell has one.
+        """
         return self.__collider

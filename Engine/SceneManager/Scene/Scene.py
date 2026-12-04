@@ -10,10 +10,20 @@ Region = tuple[int, int, int, int]
 class _DirtyRegionDisplay(Protocol):
     @property
     def width(self) -> int:
+        """Return the current scene width in pixels.
+
+        Returns:
+            int: the current scene width in pixels.
+        """
         ...
 
     @property
     def height(self) -> int:
+        """Return the current scene height in pixels.
+
+        Returns:
+            int: the current scene height in pixels.
+        """
         ...
 
     def restore_region(
@@ -24,6 +34,18 @@ class _DirtyRegionDisplay(Protocol):
             width: int,
             height: int,
     ) -> None:
+        """Restore a screen region from the backing buffer.
+
+        Args:
+            snapshot (bytes): State snapshot to restore or compare.
+            x (int): Horizontal coordinate.
+            y (int): Vertical coordinate.
+            width (int): Width in pixels.
+            height (int): Height in pixels.
+
+        Returns:
+            None: This method does not return a value.
+        """
         ...
 
 
@@ -38,21 +60,28 @@ class Scene(ABC):
     """
 
     def __init__(self) -> None:
-        """Initialize shared state for scenes that render dirty regions."""
+        """Initialize shared state for scenes that render dirty regions.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__dirty_regions: list[Region] = []
 
     @abstractmethod
     def render(self) -> None:
-        """Render this screen into the shared MLX screen buffer."""
+        """Render this screen into the shared MLX screen buffer.
+
+        Returns:
+            None: This method does not return a value.
+        """
         ...
 
     @abstractmethod
     def render_on_change(self) -> None:
-        """
-            Render method called when scene Manager change the scene
-            This method is used to optimize performance,
-                avoiding to render background element/unchanged elements
-                infinitely in the render loop method.
+        """Render method called when scene Manager change the scene This method is used to optimize performance, avoiding to render background element/unchanged elements infinitely in the render loop method.
+
+        Returns:
+            None: This method does not return a value.
         """
         ...
 
@@ -60,29 +89,64 @@ class Scene(ABC):
     def update(
             self, delta_time: float, input_handler: InputHandler
     ) -> None:
-        """Update this screen using the current frame's input state."""
+        """Update this screen using the current frame's input state.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         ...
 
     def on_exit(self) -> None:
-        """Run scene-specific work before this scene is left."""
+        """Run scene-specific work before this scene is left.
+
+        Returns:
+            None: This method does not return a value.
+        """
 
     def on_resolution_changed(self) -> None:
-        """Refresh cached layout after its display changes dimensions."""
+        """Refresh cached layout after its display changes dimensions.
+
+        Returns:
+            None: This method does not return a value.
+        """
 
     def movement_region(
             self,
             size: Tuple[int, int],
             pos: Tuple[int, int]) -> Region:
-        """Return the rectangle occupied by the moving object."""
+        """Return the rectangle occupied by the moving object.
+
+        Args:
+            size (Tuple[int, int]): Dimensions to use.
+            pos (Tuple[int, int]): Position to use.
+
+        Returns:
+            Region: the rectangle occupied by the moving object.
+        """
         return (pos[0], pos[1], size[0], size[1])
 
     @property
     def dirty_regions(self) -> tuple[Region, ...]:
-        """Return the independent regions pending restoration and redraw."""
+        """Return the independent regions pending restoration and redraw.
+
+        Returns:
+            tuple[Region, ...]: the independent regions pending restoration and redraw.
+        """
         return tuple(self.__dirty_regions)
 
     def mark_dirty(self, *regions: Region) -> None:
-        """Record changed rectangles, merging only overlapping areas."""
+        """Record changed rectangles, merging only overlapping areas.
+
+        Args:
+            *regions (Region): Regions to process.
+
+        Returns:
+            None: This method does not return a value.
+        """
         for region in regions:
             if region[2] <= 0 or region[3] <= 0:
                 continue
@@ -107,20 +171,39 @@ class Scene(ABC):
             self.__dirty_regions.append(pending)
 
     def mark_full_screen_dirty(self, display: _DirtyRegionDisplay) -> None:
-        """Invalidate the complete display, for initialization or reset."""
+        """Invalidate the complete display, for initialization or reset.
+
+        Args:
+            display (_DirtyRegionDisplay): Display to draw on.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.mark_dirty((0, 0, display.width, display.height))
 
     def restore_dirty_regions(
             self, display: _DirtyRegionDisplay, snapshot: bytes
     ) -> tuple[Region, ...]:
-        """Restore and return every pending region without clearing them."""
+        """Restore and return every pending region without clearing them.
+
+        Args:
+            display (_DirtyRegionDisplay): Display to draw on.
+            snapshot (bytes): State snapshot to restore or compare.
+
+        Returns:
+            tuple[Region, ...]: Regions restored to the display.
+        """
         regions = self.dirty_regions
         for x, y, width, height in regions:
             display.restore_region(snapshot, x, y, width, height)
         return regions
 
     def clear_dirty_regions(self) -> None:
-        """Clear invalidated regions after their contents have been redrawn."""
+        """Clear invalidated regions after their contents have been redrawn.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__dirty_regions.clear()
 
     def union_regions(
@@ -128,7 +211,15 @@ class Scene(ABC):
             current: Region | None,
             *regions: Region,
     ) -> Region:
-        """Return one region containing all supplied dirty regions."""
+        """Return one region containing all supplied dirty regions.
+
+        Args:
+            current (Region | None): Current value to process.
+            *regions (Region): Regions to process.
+
+        Returns:
+            Region: one region containing all supplied dirty regions.
+        """
         all_regions = list(regions)
         if current is not None:
             all_regions.append(current)
@@ -144,7 +235,15 @@ class Scene(ABC):
             target: tuple[int, int, int, int],
             regions: tuple[tuple[int, int, int, int], ...],
     ) -> bool:
-        """ Method to check if a region intersect with other region. """
+        """Method to check if a region intersect with other region.
+
+        Args:
+            target (tuple[int, int, int, int]): Target position to reach.
+            regions (tuple[tuple[int, int, int, int], ...]): Regions to process.
+
+        Returns:
+            bool: Whether the operation succeeded.
+        """
         x, y, width, height = target
         return any(
             x < rx + rwidth

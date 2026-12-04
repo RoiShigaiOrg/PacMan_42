@@ -28,10 +28,12 @@ class PathFinding:
     ) -> Callable[[Node, Node], float]:
         """Create a heuristic callable for the requested distance metric.
 
-        Manhattan and Euclidean distance need coordinates on each node. By
-        default, nodes are expected to expose a ``coordinate`` pair; callers
-        using another node representation can provide ``coordinate_getter``.
-        Dijkstra's algorithm uses a zero heuristic and needs no coordinates.
+        Args:
+            heuristic_type (HeuristicType): Distance metric used by the heuristic.
+            coordinate_getter (CoordinateGetter | None): Function that returns a node’s coordinates.
+
+        Returns:
+            Callable[[Node, Node], float]: Created a heuristic callable for the requested distance metric.
         """
         if heuristic_type is HeuristicType.DIJKSTRA:
             return lambda _node, _goal: 0.0
@@ -57,7 +59,7 @@ class PathFinding:
 
     @staticmethod
     def _coordinate(node: Node) -> Coordinate:
-        """Read a 2D ``coordinate`` attribute from a pathfinding node."""
+        """Return a node’s 2D coordinates."""
         coordinate = getattr(node, "coordinate", None)
         if (
             not isinstance(coordinate, (tuple, list))
@@ -78,17 +80,16 @@ class PathFinding:
             ) = None,
             allowed_nodes: Collection[Node] | None = None,
     ) -> List[Node]:
-        """
-        A_star Algorithm use for the Pathfinding of Any kind of action
-            requiring to search through a graph.
+        """Find the lowest-cost path between two nodes.
 
-        This Algorithm definition is meant to be highly versatil,
-            the heuristic can be defined by the developper will
-            as a Callable function.
-        Node are any kind of Object derived by the Node abstract
-            Class of the Engine.
+        Args:
+            start (Node): Starting node for the search.
+            goal (Node): Target node for the search.
+            heuristic (Callable[[Node, Node], float] | HeuristicType | None): Function or metric used to estimate path cost.
+            allowed_nodes (Collection[Node] | None): Nodes permitted during pathfinding.
 
-        Return the lowest-cost path, or [] if no path exists.
+        Returns:
+            List[Node]: Matching the lowest-cost path between two nodes.
         """
         if heuristic is None:
             estimate: Callable[[Node, Node], float] = (

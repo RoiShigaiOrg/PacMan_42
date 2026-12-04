@@ -53,7 +53,16 @@ class ModeScene(Scene):
             engine: Engine,
             display: MlxDisplay,
             game: GameStateFactory) -> None:
-        """ Init Method of the ModeScene. """
+        """Init Method of the ModeScene.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            display (MlxDisplay): Display to draw on.
+            game (GameStateFactory): Game state factory for this scene.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__()
         self.__engine: Engine = engine
         self.__display: MlxDisplay = display
@@ -77,7 +86,15 @@ class ModeScene(Scene):
     def update(self,
                delta_time: float,
                input_handler: InputHandler) -> None:
-        """ Update the Screen using the current frame's input state. """
+        """Update the Screen using the current frame's input state.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if not input_handler.is_key_down(KEY_ENTER):
             self.__enter_ready = True
         if input_handler.was_key_pressed(
@@ -95,7 +112,11 @@ class ModeScene(Scene):
             self.__engine.scene_manager.change_scene("main_scene")
 
     def render(self) -> None:
-        """Restore and redraw only what changed, then write the texts."""
+        """Restore and redraw only what changed, then write the texts.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if not self.dirty_regions or self.__static_layer is None:
             return
 
@@ -116,7 +137,11 @@ class ModeScene(Scene):
         self.clear_dirty_regions()
 
     def render_on_change(self) -> None:
-        """Build and snapshot the clean layer on scene entry."""
+        """Build and snapshot the clean layer on scene entry.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__enter_ready = False
         self.__display.clear_window()
         self.__display.clear(BLACK)
@@ -125,12 +150,16 @@ class ModeScene(Scene):
         self.mark_full_screen_dirty(self.__display)
 
     def on_resolution_changed(self) -> None:
-        """Discard size-dependent cached content before the menu is redrawn."""
+        """Discard size-dependent cached content before the menu is redrawn.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__static_layer = None
         self.clear_dirty_regions()
 
     def __process_move(self, step: int) -> None:
-        """ Select the previous (-1) or the next (+1) mode. """
+        """Select the previous (-1) or the next (+1) mode."""
         previous = self.__select_iter
         self.__options[self.__select_iter].unselect()
         self.__select_iter = (self.__select_iter + step) % len(self.__options)
@@ -139,17 +168,17 @@ class ModeScene(Scene):
         self.mark_dirty(self.__text_region(DESCRIPTION_Y))
 
     def __start(self, mode: GameMode) -> None:
-        """ Create the game of this mode and open its map. """
+        """Create the game of this mode and open its map."""
         self.__game.start(mode)
         self.__engine.scene_manager.screens["game_scene"].reset_map()
         self.__engine.scene_manager.change_scene("game_scene")
 
     def __description(self) -> str:
-        """ The explanation of the selected mode. """
+        """The explanation of the selected mode."""
         return MODE_TEXTS[self.__modes[self.__select_iter]][1]
 
     def __render_title(self) -> None:
-        """ Draw the XPM title, centered, in the static layer. """
+        """Draw the XPM title, centered, in the static layer."""
         width = self.__title_font.length_texte(TITLE)
         self.__title_font.write(
             self.__display,
@@ -159,17 +188,18 @@ class ModeScene(Scene):
         )
 
     def __write_centered(self, text: str, y: float, color: int) -> None:
-        """ Write one line of text, centered in the window. """
+        """Write one line of text, centered in the window."""
         x = (self.__display.width - len(text) * CHAR_WIDTH) // 2
         self.__display.write_text(
             x, self.__display.relative_height(y), color, text)
 
     def __text_region(self, y: float) -> tuple[int, int, int, int]:
-        """ The full-width strip where a centered line is written. """
+        """The full-width strip where a centered line is written."""
         return (0, self.__display.relative_height(y),
                 self.__display.width, TEXT_HEIGHT)
 
     def __option_positions(self) -> tuple[tuple[int, int], ...]:
+        """Return the screen positions of the mode options."""
         return tuple(
             (
                 self.__display.relative_width(OPTION_X),
@@ -180,6 +210,7 @@ class ModeScene(Scene):
         )
 
     def __option_region(self, index: int) -> tuple[int, int, int, int]:
+        """Return the screen region occupied by a mode option."""
         x, y = self.__option_positions()[index]
         return (
             x,
@@ -189,4 +220,5 @@ class ModeScene(Scene):
         )
 
     def __mark_option_dirty(self, *indices: int) -> None:
+        """Mark the changed mode options for redraw."""
         self.mark_dirty(*(self.__option_region(index) for index in indices))

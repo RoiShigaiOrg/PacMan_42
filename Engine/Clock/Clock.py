@@ -16,8 +16,12 @@ class Clock:
     ) -> None:
         """Initialize a clock.
 
-        Raises:
-            ValueError: If ``max_delta`` or ``target_fps`` is not positive.
+        Args:
+            max_delta (float): Maximum frame delta to accumulate.
+            target_fps (float | None): Target frame rate.
+
+        Returns:
+            None: This method does not return a value.
         """
         if max_delta <= 0:
             raise ValueError("max_delta must be positive")
@@ -35,11 +39,8 @@ class Clock:
     def tick(self) -> float:
         """Wait for the frame budget and return the elapsed frame time.
 
-        The returned value includes time spent sleeping and is clamped by
-        ``max_delta`` so long pauses do not cause a large simulation jump.
-
         Returns:
-            The elapsed time since the previous tick, in seconds.
+            float: Clamped time elapsed since the previous frame, in seconds.
         """
         current_time = time.perf_counter()
         delta = current_time - self._previous_time
@@ -59,10 +60,18 @@ class Clock:
 
     @property
     def delta_time(self) -> float:
-        """Return the most recently measured frame delta in seconds."""
+        """Return the most recently measured frame delta in seconds.
+
+        Returns:
+            float: the most recently measured frame delta in seconds.
+        """
         return self._delta_time
 
     @property
     def elapsed_time(self) -> float:
-        """Return the accumulated, clamped elapsed time in seconds."""
+        """Return the accumulated, clamped elapsed time in seconds.
+
+        Returns:
+            float: the accumulated, clamped elapsed time in seconds.
+        """
         return self._elapsed_time

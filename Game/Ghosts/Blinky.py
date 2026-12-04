@@ -30,7 +30,15 @@ class Blinky(Ghost):
             engine: Engine | None = None,
             movement_speed: float = MOVEMENT_SPEED_CELLS_PER_SECOND,
     ) -> None:
-        """ Init Method of Blinky """
+        """Init Method of Blinky.
+
+        Args:
+            engine (Engine | None): Engine providing the required services.
+            movement_speed (float): Movement speed to apply.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__(
             movement_speed,
             BlinkyChaseBehaviour(),
@@ -42,7 +50,15 @@ class Blinky(Ghost):
         )
 
     def init_ghost(self, display: MlxDisplay, actual_map: Map) -> None:
-        """ Init The Ghost position depending of the actual map """
+        """Init The Ghost position depending of the actual map.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            actual_map (Map): Map containing the current level layout.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._origin: Tuple[int, int] = actual_map.corner(HIGH_RIGHT)
         self._width, self._height = actual_map.cell_size
         map_pos_x, map_pos_y = actual_map.grid_origin

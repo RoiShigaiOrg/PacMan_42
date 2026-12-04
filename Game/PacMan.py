@@ -26,7 +26,14 @@ class PacMan(Application):
     """
 
     def __init__(self, config_file: Path) -> None:
-        """ Init Method of the PacMan """
+        """Init Method of the PacMan.
+
+        Args:
+            config_file (Path): Path to the configuration file.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.engine: Engine = Engine("Pac-Man", GameConfigLoader(config_file))
         self.game: GameStateFactory = GameStateFactory(self.engine)
         self.color: str
@@ -101,14 +108,30 @@ class PacMan(Application):
     def update(
             self, delta_time: float, input_handler: InputHandler
     ) -> None:
-        """ Update Method of the PacMan Class """
+        """Update Method of the PacMan Class.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.engine.scene_manager.update(delta_time, input_handler)
 
     def render(self) -> None:
-        """ Render the actual scene in the SceneManager """
+        """Render the actual scene in the SceneManager.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.engine.scene_manager.render()
 
     def run(self) -> None:
-        """ Main method that will contain the loop of the program """
+        """Main method that will contain the loop of the program.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.engine.scene_manager.change_scene("main_scene")
         self.engine.run(self)

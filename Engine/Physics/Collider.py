@@ -30,10 +30,18 @@ class Collider:
         """Return the shape center in world coordinates.
 
         Returns:
-            The collider position plus its local offset.
+            Vector2: the shape center in world coordinates.
         """
         return self.position + self.offset
 
     def debug_draw(self, display: MlxDisplay, color: int) -> None:
-        """Draw the collider outline for debugging."""
+        """Draw the collider outline for debugging.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            color (int): Color to apply.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.shape.display(display, self.world_position, color)

@@ -15,5 +15,9 @@ class Node(ABC):
 
     @abstractmethod
     def neighbors(self: NodeType) -> Iterable[Tuple[NodeType, float]]:
-        """ Return (neighbor, traversal_cost) pairs. """
+        """Return (neighbor, traversal_cost) pairs.
+
+        Returns:
+            Iterable[Tuple[NodeType, float]]: (neighbor, traversal_cost) pairs.
+        """
         ...

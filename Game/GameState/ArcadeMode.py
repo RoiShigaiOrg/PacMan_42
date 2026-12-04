@@ -15,9 +15,17 @@ class ArcadeMode(GameState):
 
     @property
     def mode(self) -> GameMode:
-        """ This class is the NORMAL mode """
+        """This class is the NORMAL mode.
+
+        Returns:
+            GameMode: The arcade game mode.
+        """
         return GameMode.ARCADE
 
     def has_won(self) -> bool:
-        """ Won after the last level """
+        """Won after the last level.
+
+        Returns:
+            bool: Whether won.
+        """
         return self.level >= int(self.engine.get_config_key("max_level"))

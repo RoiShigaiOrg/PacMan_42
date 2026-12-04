@@ -31,7 +31,15 @@ class Inky(Ghost):
             *,
             engine: Engine | None = None,
     ) -> None:
-        """ Init Method of Inky """
+        """Init Method of Inky.
+
+        Args:
+            movement_speed (float): Movement speed to apply.
+            engine (Engine | None): Engine providing the required services.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__(
             movement_speed,
             InkyChaseBehaviour(),
@@ -43,7 +51,15 @@ class Inky(Ghost):
         )
 
     def init_ghost(self, display: MlxDisplay, actual_map: Map) -> None:
-        """ Init The Ghost position depending of the actual map """
+        """Init The Ghost position depending of the actual map.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            actual_map (Map): Map containing the current level layout.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._origin: Tuple[int, int] = actual_map.corner(HIGH_LEFT)
         self._width, self._height = actual_map.cell_size
         map_pos_x, map_pos_y = actual_map.grid_origin
@@ -79,5 +95,14 @@ class Inky(Ghost):
             blinky_pos: Tuple[int, int],
             actual_map: Map,
     ) -> Tuple[int, int]:
-        """Compatibility wrapper for Inky's chase strategy retargeting."""
+        """Compatibility wrapper for Inky's chase strategy retargeting.
+
+        Args:
+            target (Tuple[int, int]): Target position to reach.
+            blinky_pos (Tuple[int, int]): Blinky’s position on the map.
+            actual_map (Map): Map containing the current level layout.
+
+        Returns:
+            Tuple[int, int]: Reflected target cell, clamped to a walkable cell.
+        """
         return InkyChaseBehaviour.retarget(target, blinky_pos, actual_map)

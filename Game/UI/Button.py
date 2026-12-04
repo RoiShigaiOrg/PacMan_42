@@ -14,7 +14,18 @@ class Button:
             color_1: int,
             color_2: int,
             text: str | None = None) -> None:
-        """ Init Method of the Button Widget """
+        """Init Method of the Button Widget.
+
+        Args:
+            width (int): Width in pixels.
+            height (int): Height in pixels.
+            color_1 (int): Primary button color.
+            color_2 (int): Alternate button color.
+            text (str | None): Text to process or display.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if width <= 0 or height <= 0:
             raise ValueError("button dimensions must be positive")
         self.x: int = 0
@@ -28,7 +39,14 @@ class Button:
         self.color = [color_1, color_2]
 
     def contains(self, position: tuple[int, int]) -> bool:
-        """Return whether a window-coordinate position is inside the button."""
+        """Return whether a window-coordinate position is inside the button.
+
+        Args:
+            position (tuple[int, int]): Position to use.
+
+        Returns:
+            bool: Whether the requested item is contained.
+        """
         mouse_x, mouse_y = position
         return (
             self.x <= mouse_x < self.x + self.width
@@ -36,12 +54,27 @@ class Button:
         )
 
     def draw(self, display: Any) -> None:
+        """Draw the button on the display.
+
+        Args:
+            display (Any): Display to draw on.
+
+        Returns:
+            None: This method does not return a value.
+        """
         color = self.color[1] if self.hovered else self.color[0]
         self.rect.update_color(color)
         self.rect.draw(display)
 
     def update(self, input_handler: InputHandler) -> bool:
-        """Update hover state and return whether the button was clicked."""
+        """Update hover state and return whether the button was clicked.
+
+        Args:
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            bool: Whether the operation succeeded.
+        """
         self.hovered = self.contains(input_handler.mouse_position)
         return self.hovered and bool(
             input_handler.was_mouse_button_pressed(1)

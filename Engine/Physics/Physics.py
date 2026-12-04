@@ -19,13 +19,11 @@ class PhysicsEngine:
         """Detect overlap between two physics colliders.
 
         Args:
-            first: The first collider participating in the query.
-            second: The second collider participating in the query.
+            first (Collider): First collider to test.
+            second (Collider): Second collider to test.
 
         Returns:
-            A collision manifold when the colliders overlap, or ``None``
-            when they do not. This method detects collisions only; it does
-            not change either collider's position or velocity.
+            Collision | None: Detected overlap between two physics colliders.
         """
         return detect_collision(first, second)
 
@@ -34,19 +32,13 @@ class PhysicsEngine:
     ) -> bool:
         """Check whether a collider could move by a delta without colliding.
 
-        The collider is temporarily placed at the candidate position to run
-        the collision test against every other collider, then its position
-        is restored. This method never leaves the collider moved; the caller
-        applies the movement when the answer is ``True``.
-
         Args:
-            collider: The collider that wants to move.
-            delta: The candidate displacement from its current position.
-            others: Colliders the movement must not overlap.
+            collider (Collider): Collider to update or inspect.
+            delta (Vector2): Movement offset to apply.
+            *others (Collider): Other colliders that may block movement.
 
         Returns:
-            ``True`` when the displacement causes no collision with any of
-            the other colliders, ``False`` otherwise.
+            bool: Whether move.
         """
         original = collider.position
         try:

@@ -15,9 +15,17 @@ class InfinityMode(GameState):
 
     @property
     def mode(self) -> GameMode:
-        """ This class is the INFINITE mode """
+        """This class is the INFINITE mode.
+
+        Returns:
+            GameMode: The infinite game mode.
+        """
         return GameMode.INFINITE
 
     def has_won(self) -> bool:
-        """ An infinite game is never won """
+        """An infinite game is never won.
+
+        Returns:
+            bool: Whether won.
+        """
         return False

@@ -22,7 +22,16 @@ class Clickable(Component):
             self,
             width: float, height: float,
             value: bool = False) -> None:
-        """ Init method of the Clickable Component """
+        """Init method of the Clickable Component.
+
+        Args:
+            width (float): Width in pixels.
+            height (float): Height in pixels.
+            value (bool): Value to apply or return.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if width <= 0.0 or height <= 0.0:
             raise ValueError("Clickable: Negative dimension")
         if not isinstance(value, bool):
@@ -35,23 +44,46 @@ class Clickable(Component):
         self._selected: bool = False
 
     def read_value(self) -> bool:
-        """ Read the current toggle value hold by the Clickable. """
+        """Read the current toggle value hold by the Clickable.
+
+        Returns:
+            bool: Whether the operation succeeded.
+        """
         return self.__value
 
     def update(self, input_handler: InputHandler) -> None:
-        """ Update the Clickable by referring on the user inputs. """
+        """Update the Clickable by referring on the user inputs.
+
+        Args:
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if input_handler.was_key_pressed(KEY_ENTER):
             self.callback()
 
     def callback(self) -> None:
-        """Toggle the value when the option scene activates this component."""
+        """Toggle the value when the option scene activates this component.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__value = not self.__value
 
     def render(
             self,
             display: MlxDisplay,
             pos: Tuple[int, int]) -> None:
-        """ Render Method of the Clickable Object """
+        """Render Method of the Clickable Object.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            pos (Tuple[int, int]): Position to use.
+
+        Returns:
+            None: This method does not return a value.
+        """
         shape_width = max(1, display.relative_width(self._dimension[0]))
         shape_height = max(1, display.relative_height(self._dimension[1]))
         if not self.__shape:

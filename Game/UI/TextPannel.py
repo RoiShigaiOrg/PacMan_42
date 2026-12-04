@@ -18,7 +18,17 @@ class TextPannel(Component):
             width: float, height: float,
             color: Tuple[int, int],
             callback: Callable[[], None] | None = None) -> None:
-        """ Init Method of the TextPannel Object """
+        """Init Method of the TextPannel Object.
+
+        Args:
+            width (float): Width in pixels.
+            height (float): Height in pixels.
+            color (Tuple[int, int]): Color to apply.
+            callback (Callable[[], None] | None): Callback to invoke.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if width <= 0.0 or height <= 0.0:
             raise ValueError("TextPannel: Invalid dimension")
         self._dimension: Tuple[float, float] = (width, height)
@@ -31,19 +41,37 @@ class TextPannel(Component):
         self._selected: bool = False
 
     def add_label(self, text: str) -> None:
-        """Set the label and attach it to the panel for centered drawing."""
+        """Set the label and attach it to the panel for centered drawing.
+
+        Args:
+            text (str): Text to process or display.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._label = text
         self.__text_box = TextBox(text, 0xFFFFFFFF)
         if self.__shape is not None:
             self.__shape.add_text(self.__text_box, TEXT_CENTER)
 
     def update(self, input_handler: InputHandler) -> None:
-        """ Update Method of the TextPannel """
+        """Update Method of the TextPannel.
+
+        Args:
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if input_handler.was_key_pressed(KEY_ENTER):
             self.callback()
 
     def callback(self) -> None:
-        """Run this panel's action."""
+        """Run this panel's action.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__callback is None:
             raise ValueError("TextPannel: No Callback function associated")
         self.__callback()
@@ -52,7 +80,15 @@ class TextPannel(Component):
             self,
             display: MlxDisplay,
             pos: Tuple[int, int]) -> None:
-        """ Render Method of the TextPannel Object """
+        """Render Method of the TextPannel Object.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            pos (Tuple[int, int]): Position to use.
+
+        Returns:
+            None: This method does not return a value.
+        """
         width = max(1, display.relative_width(self._dimension[0]))
         height = max(1, display.relative_height(self._dimension[1]))
         if not self.__shape:
@@ -72,6 +108,14 @@ class TextPannel(Component):
         self.__shape.fill(display)
 
     def render_label(self, display: MlxDisplay, pos: Tuple[int, int]) -> None:
-        """Draw the attached, centered label after the panel is presented."""
+        """Draw the attached, centered label after the panel is presented.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            pos (Tuple[int, int]): Position to use.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__shape is not None:
             self.__shape.draw_text(display)

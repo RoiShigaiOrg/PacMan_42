@@ -9,9 +9,19 @@ class TerritoryRoamer:
     """Keep one roam destination until the ghost reaches it."""
 
     def __init__(self) -> None:
+        """Initialize the TerritoryRoamer.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._target: tuple[int, int] | None = None
 
     def reset(self) -> None:
+        """Reset the roaming target and territory state.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._target = None
 
     def target_plan(
@@ -19,6 +29,15 @@ class TerritoryRoamer:
             context: BehaviourContext,
             ghost_cell: tuple[int, int],
     ) -> tuple[tuple[int, int], frozenset[tuple[int, int]] | None]:
+        """Choose a target within the ghost’s roaming territory.
+
+        Args:
+            context (BehaviourContext): State used to choose the behavior result.
+            ghost_cell (tuple[int, int]): Ghost’s current map cell.
+
+        Returns:
+            tuple[tuple[int, int], frozenset[tuple[int, int]] | None]: Target cell and allowed territory.
+        """
         territory = context.ghost.roam_territory
         if not territory:
             return context.ghost.origin, None

@@ -31,7 +31,15 @@ class Pinky(Ghost):
             *,
             engine: Engine | None = None,
     ) -> None:
-        """ Init Method of Pinky """
+        """Init Method of Pinky.
+
+        Args:
+            movement_speed (float): Movement speed to apply.
+            engine (Engine | None): Engine providing the required services.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__(
             movement_speed,
             PinkyChaseBehaviour(),
@@ -43,7 +51,15 @@ class Pinky(Ghost):
         )
 
     def init_ghost(self, display: MlxDisplay, actual_map: Map) -> None:
-        """ Init The Ghost position depending of the actual map """
+        """Init The Ghost position depending of the actual map.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            actual_map (Map): Map containing the current level layout.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._origin: Tuple[int, int] = actual_map.corner(LOW_RIGHT)
         self._width, self._height = actual_map.cell_size
         map_pos_x, map_pos_y = actual_map.grid_origin

@@ -15,6 +15,14 @@ class XpmImage:
     """An XPM image, divided into horizontal strips of the same color."""
 
     def __init__(self, path: str) -> None:
+        """Initialize the XpmImage.
+
+        Args:
+            path (str): Path to the resource.
+
+        Returns:
+            None: This method does not return a value.
+        """
         with open(path, encoding="ascii") as f:
             chains = re.findall(r'"(.*?)"', f.read())
         width, height, nb_colors, cpp = map(int, chains[0].split()[:4])
@@ -44,12 +52,17 @@ class XpmImage:
     def draw(
             self, display: MlxDisplay, x: int, y: int,
             scale: int = 1, colors: ColorMap | None = None) -> None:
-        """
-                Draw the image, top-left corner at (x, y).
+        """Draw the image, top-left corner at (x, y).
 
-            colors replaces some colors of the file by others:
-                {RED: 0xFFFFFF00} draws in yellow what is red in the file.
-            A color that is not in the dict keeps its original value.
+        Args:
+            display (MlxDisplay): Display to draw on.
+            x (int): Horizontal coordinate.
+            y (int): Vertical coordinate.
+            scale (int): Scale factor to apply.
+            colors (ColorMap | None): Color mapping to apply.
+
+        Returns:
+            None: This method does not return a value.
         """
         replace = colors or {}
         for dx, dy, n, color in self.lines:
@@ -65,6 +78,14 @@ class XpmAlphabet():
     """
 
     def __init__(self, *files: str) -> None:
+        """Initialize the XpmAlphabet.
+
+        Args:
+            *files (str): Folders containing character image files.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.letters: dict[str, XpmImage] = {}
         for file in files:
             for name in os.listdir(file):
@@ -76,16 +97,22 @@ class XpmAlphabet():
         self.__colors: ColorMap = {}
 
     def set_colors(self, colors: ColorMap) -> None:
-        """
-            Change the default colors of this alphabet.
+        """Change the default colors of this alphabet.
 
-            Example: set_colors({RED: 0xFFFFFF00, BLUE: 0xFF000000})
-            Colors that are not given keep their original value.
+        Args:
+            colors (ColorMap): Color mapping to apply.
+
+        Returns:
+            None: This method does not return a value.
         """
         self.__colors = dict(colors)
 
     def reset_colors(self) -> None:
-        """ Back to the original colors of the XPM files """
+        """Back to the original colors of the XPM files.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__colors = {}
 
     def _image(self, c: str) -> XpmImage | None:
@@ -96,7 +123,16 @@ class XpmAlphabet():
     def length_texte(
             self, text: str, scale: int = 1,
             spacing: int = 0) -> int:
-        """Calculate the total rendered width of a text string"""
+        """Calculate the total rendered width of a text string.
+
+        Args:
+            text (str): Text to process or display.
+            scale (int): Scale factor to apply.
+            spacing (int): Distance between items.
+
+        Returns:
+            int: Total rendered width of the text.
+        """
         total = 0
         for c in text.lower():
             image = self._image(c)
@@ -109,8 +145,17 @@ class XpmAlphabet():
             colors: ColorMap | None = None) -> None:
         """Writes the text, with the top-left corner at (x, y).
 
-        Uppercase letters are displayed as lowercase. Negative spacing
-        causes the letters to overlap, as in a logo.
+        Args:
+            display (MlxDisplay): Display to draw on.
+            x (int): Horizontal coordinate.
+            y (int): Vertical coordinate.
+            text (str): Text to process or display.
+            scale (int): Scale factor to apply.
+            spacing (int): Distance between items.
+            colors (ColorMap | None): Color mapping to apply.
+
+        Returns:
+            None: This method does not return a value.
         """
         palette = self.__colors if colors is None else colors
         for c in text.lower():

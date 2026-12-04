@@ -18,17 +18,21 @@ class Application(Protocol):
     def update(
             self, delta_time: float, input_handler: InputHandler
     ) -> None:
-        """
-            Update method of the Application
+        """Update method of the Application.
 
-            This method is used to update the current scene
-                of the SceneManager class within a delta time
-                to maintain a stable frame generation and display (FPS)
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
         """
         ...
 
     def render(self) -> None:
-        """
-            Render method to render the actual frame in the window
+        """Render method to render the actual frame in the window.
+
+        Returns:
+            None: This method does not return a value.
         """
         ...

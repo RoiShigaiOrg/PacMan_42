@@ -22,16 +22,35 @@ class GameStateFactory:
     def __init__(
             self, engine: Engine,
             mode: GameMode = GameMode.ARCADE) -> None:
-        """ Init Method of the GameStateFactory Class """
+        """Init Method of the GameStateFactory Class.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            mode (GameMode): Game mode to use.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__engine = engine
         self.__state: GameState = GAME_STATES[mode](engine)
 
     def start(self, mode: GameMode) -> GameState:
-        """ Create a new game of this mode """
+        """Create a new game of this mode.
+
+        Args:
+            mode (GameMode): Game mode to use.
+
+        Returns:
+            GameState: Created a new game of this mode.
+        """
         self.__state = GAME_STATES[mode](self.__engine)
         return self.__state
 
     @property
     def state(self) -> GameState:
-        """ The game in progress """
+        """The game in progress.
+
+        Returns:
+            GameState: The current game state.
+        """
         return self.__state

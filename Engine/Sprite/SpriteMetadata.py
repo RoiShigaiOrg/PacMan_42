@@ -26,7 +26,11 @@ class AsepriteSize(_AsepriteModel):
     height: StrictInt = Field(alias="h", gt=0)
 
     def as_tuple(self) -> tuple[int, int]:
-        """Return the dimensions as (width, height)."""
+        """Return the dimensions as (width, height).
+
+        Returns:
+            tuple[int, int]: the dimensions as (width, height).
+        """
         return self.width, self.height
 
 
@@ -54,6 +58,11 @@ class AsepriteFrameTag(_AsepriteModel):
 
     @model_validator(mode="after")
     def validate_frame_range(self) -> "AsepriteFrameTag":
+        """Validate frame range.
+
+        Returns:
+            'AsepriteFrameTag': The validated frame tag.
+        """
         if not self.name:
             raise ValueError("frame tag name cannot be empty")
         if self.from_frame > self.to_frame:
@@ -61,7 +70,11 @@ class AsepriteFrameTag(_AsepriteModel):
         return self
 
     def frame_indices(self) -> tuple[int, ...]:
-        """Return inclusive frame indices in the tag's playback order."""
+        """Return inclusive frame indices in the tag's playback order.
+
+        Returns:
+            tuple[int, ...]: inclusive frame indices in the tag's playback order.
+        """
         forward = tuple(range(self.from_frame, self.to_frame + 1))
         if self.direction == "reverse":
             return tuple(reversed(forward))
@@ -89,6 +102,11 @@ class AsepriteMetadata(_AsepriteModel):
 
     @model_validator(mode="after")
     def validate_sheet(self) -> "AsepriteMetadata":
+        """Validate sheet.
+
+        Returns:
+            'AsepriteMetadata': The validated spritesheet metadata.
+        """
         if not self.frames:
             raise ValueError("spritesheet metadata must contain frames")
 
@@ -112,7 +130,14 @@ class AsepriteMetadata(_AsepriteModel):
         return self
 
     def tag(self, name: str) -> AsepriteFrameTag:
-        """Return a frame tag by name or raise KeyError."""
+        """Return a frame tag by name or raise KeyError.
+
+        Args:
+            name (str): Name to look up or assign.
+
+        Returns:
+            AsepriteFrameTag: a frame tag by name or raise KeyError.
+        """
         for tag in self.meta.frame_tags:
             if tag.name == name:
                 return tag

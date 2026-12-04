@@ -38,8 +38,12 @@ class Engine:
         """Initialize the engine.
 
         Args:
-            program_name: Name displayed in the game window.
-            target_fps: Maximum game-loop rate. ``None`` disables limiting.
+            program_name (str): Name of the application.
+            config_loader (Loader): Loader used to read engine configuration.
+            target_fps (float | None): Target frame rate.
+
+        Returns:
+            None: This method does not return a value.
         """
 
         self._session = mlx.Mlx()
@@ -71,39 +75,84 @@ class Engine:
 
     @property
     def file_manager(self) -> FileManager:
-        """Return the file service owned by this engine."""
+        """Return the file service owned by this engine.
+
+        Returns:
+            FileManager: the file service owned by this engine.
+        """
         return self.__file_manager
 
     @property
     def input_handler(self) -> InputHandler:
-        """Return the input service owned by this engine."""
+        """Return the input service owned by this engine.
+
+        Returns:
+            InputHandler: the input service owned by this engine.
+        """
         return self._input_handler
 
     @property
     def physics(self) -> PhysicsEngine:
-        """Return the physics service owned by this engine."""
+        """Return the physics service owned by this engine.
+
+        Returns:
+            PhysicsEngine: the physics service owned by this engine.
+        """
         return self.__physics
 
     def get_config_key(self, key: str) -> Any:
-        """ Return the value stored in the given key from the config """
+        """Return the value stored in the given key from the config.
+
+        Args:
+            key (str): Key code to check or process.
+
+        Returns:
+            Any: the value stored in the given key from the config.
+        """
         return self.__config[key]
 
     def set_config_key(self, key: str, value: Any) -> Any:
-        """ Set the value of a Config key """
+        """Set the value of a Config key.
+
+        Args:
+            key (str): Key code to check or process.
+            value (Any): Value to apply or return.
+
+        Returns:
+            Any: No value is returned; the configuration key is updated in place.
+        """
         self.__config[key] = value
 
     def get_window(self) -> MlxWindow:
-        """ Return the MlxWindow Object Instance """
+        """Return the MlxWindow Object Instance.
+
+        Returns:
+            MlxWindow: the MlxWindow Object Instance.
+        """
         return self._window
 
     def create_display(self, size: Tuple[int, int]) -> MlxDisplay:
-        """ Create a Display from the actual window """
+        """Create a Display from the actual window.
+
+        Args:
+            size (Tuple[int, int]): Dimensions to use.
+
+        Returns:
+            MlxDisplay: Created a Display from the actual window.
+        """
         return self._window.create_display(
                     size
                 )
 
     def apply_resolution(self, size: tuple[int, int]) -> None:
-        """Replace the window and refresh scenes for an allowed resolution."""
+        """Replace the window and refresh scenes for an allowed resolution.
+
+        Args:
+            size (tuple[int, int]): Dimensions to use.
+
+        Returns:
+            None: This method does not return a value.
+        """
         available = self.get_config_key("available_dimension")
         if not isinstance(available, dict):
             raise ValueError("available resolutions must be a mapping")
@@ -127,7 +176,15 @@ class Engine:
             image_path: Path,
             metadata_path: Path | None = None,
     ) -> SpriteSheet:
-        """Load a sprite sheet using this engine's active MLX session."""
+        """Load a sprite sheet using this engine's active MLX session.
+
+        Args:
+            image_path (Path): Path to the image file.
+            metadata_path (Path | None): Path to the metadata file.
+
+        Returns:
+            SpriteSheet: Loaded a sprite sheet using this engine's active MLX session.
+        """
         loader = SpriteLoader(
             image_path,
             self._session,
@@ -140,12 +197,16 @@ class Engine:
         """Run the application until the MLX loop exits.
 
         Args:
-            application: Application object to update and render.
+            application (Application): Application to run.
+
+        Returns:
+            None: This method does not return a value.
         """
         fps_frames = 0
         fps_started = time.perf_counter()
 
         def frame(_param: object) -> None:
+            """Update and render one application frame."""
             nonlocal fps_frames, fps_started
             delta_time = self._clock.tick()
             application.update(delta_time, self._input_handler)

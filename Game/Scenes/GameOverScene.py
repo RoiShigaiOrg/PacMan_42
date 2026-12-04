@@ -27,7 +27,17 @@ class GameOverScene(Scene):
     def __init__(
             self, engine: Engine, display: MlxDisplay,
             game: GameStateFactory, title: str) -> None:
-        """ Init Method of the GameOverScene Class """
+        """Init Method of the GameOverScene Class.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            display (MlxDisplay): Display to draw on.
+            game (GameStateFactory): Game state factory for this scene.
+            title (str): Title text to display.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__()
         self.__engine = engine
         self.__display = display
@@ -41,11 +51,15 @@ class GameOverScene(Scene):
 
     @property
     def __stats(self) -> GameState:
-        """ The game in progress """
+        """The game in progress."""
         return self.__game.state
 
     def render_on_change(self) -> None:
-        """ Draw the static part of the scene once """
+        """Draw the static part of the scene once.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__bar.reset()
         self.__display.clear_window()
         self.__display.clear(BLACK)
@@ -59,7 +73,15 @@ class GameOverScene(Scene):
     def update(
             self, delta_time: float, input_handler: InputHandler
             ) -> None:
-        """ Save the score when the player validates a login """
+        """Save the score when the player validates a login.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         login: str | None = None
         login = self.__bar.update(input_handler)
         while login is not None and len(login) > 10:
@@ -77,7 +99,7 @@ class GameOverScene(Scene):
             self.__leave("main_scene")
 
     def __leave(self, scene: str) -> None:
-        """ Reset the statistics for the next game and go back to the menu """
+        """Reset the statistics for the next game and go back to the menu."""
         self.__stats.reset_stats()
         self.__engine.scene_manager.change_scene(scene)
 
@@ -88,7 +110,11 @@ class GameOverScene(Scene):
         return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
     def render(self) -> None:
-        """ Present the image, then write the texts over it """
+        """Present the image, then write the texts over it.
+
+        Returns:
+            None: This method does not return a value.
+        """
         time: int = int(self.__stats.play_time)
         bar_pos = (
             self.__display.relative_width(0.35),

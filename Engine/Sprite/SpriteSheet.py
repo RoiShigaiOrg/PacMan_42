@@ -14,7 +14,15 @@ class SpriteSheet:
             self,
             pixels: list[list[int]],
             metadata: AsepriteMetadata | dict | None = None) -> None:
-        """Create a spritesheet from rows of packed ARGB pixel values."""
+        """Create a spritesheet from rows of packed ARGB pixel values.
+
+        Args:
+            pixels (list[list[int]]): Rows of packed ARGB pixel values.
+            metadata (AsepriteMetadata | dict | None): Optional Aseprite metadata.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if not pixels or not pixels[0]:
             raise ValueError("spritesheet pixels cannot be empty")
 
@@ -50,22 +58,38 @@ class SpriteSheet:
 
     @property
     def width(self) -> int:
-        """Return the spritesheet width in pixels."""
+        """Return the spritesheet width in pixels.
+
+        Returns:
+            int: the spritesheet width in pixels.
+        """
         return self.__width
 
     @property
     def height(self) -> int:
-        """Return the spritesheet height in pixels."""
+        """Return the spritesheet height in pixels.
+
+        Returns:
+            int: the spritesheet height in pixels.
+        """
         return self.__height
 
     @property
     def size(self) -> tuple[int, int]:
-        """Return the spritesheet dimensions as ``(width, height)``."""
+        """Return the spritesheet dimensions as ``(width, height)``.
+
+        Returns:
+            tuple[int, int]: the spritesheet dimensions as ``(width, height)``.
+        """
         return self.__width, self.__height
 
     @property
     def metadata(self) -> AsepriteMetadata | None:
-        """Return validated Aseprite metadata, if the sheet has any."""
+        """Return validated Aseprite metadata, if the sheet has any.
+
+        Returns:
+            AsepriteMetadata | None: validated Aseprite metadata, if the sheet has any.
+        """
         return self.__metadata
 
     def extract_sprite(
@@ -73,7 +97,15 @@ class SpriteSheet:
         pos: tuple[int, int],
         size: tuple[int, int],
     ) -> Sprite:
-        """Copy and return a sprite at ``(x, y)`` with ``(width, height)``."""
+        """Copy and return a sprite at ``(x, y)`` with ``(width, height)``.
+
+        Args:
+            pos (tuple[int, int]): Position to use.
+            size (tuple[int, int]): Dimensions to use.
+
+        Returns:
+            Sprite: Pixel copy of the requested rectangle.
+        """
         x, y = pos
         width, height = size
         if (
@@ -95,8 +127,11 @@ class SpriteSheet:
     def get_sprite(self, tag_name: str) -> tuple[SpriteFrame, ...]:
         """Extract the ordered, duration-bearing frames of an Aseprite tag.
 
-        Tag ranges are inclusive. Frame durations are kept in milliseconds,
-        matching Aseprite's JSON representation.
+        Args:
+            tag_name (str): Name of the animation tag.
+
+        Returns:
+            tuple[SpriteFrame, ...]: Ordered frames for the named Aseprite tag.
         """
         if self.__metadata is None:
             raise RuntimeError(

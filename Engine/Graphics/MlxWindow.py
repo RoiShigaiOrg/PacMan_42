@@ -20,7 +20,18 @@ class MlxWindow:
         title: str | int,
         legacy_title: str | None = None,
     ) -> None:
-        """ Init Method of the MlxWindow object """
+        """Init Method of the MlxWindow object.
+
+        Args:
+            session (Any): MLX session used for graphics operations.
+            mlx_ptr (Any): Pointer to the active MLX instance.
+            dimension (tuple[int, int] | int): Window or display dimensions.
+            title (str | int): Title text to display.
+            legacy_title (str | None): Optional legacy window title.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if isinstance(dimension, int):
             if not isinstance(title, int) or legacy_title is None:
                 raise TypeError("invalid screen dimensions")
@@ -51,30 +62,59 @@ class MlxWindow:
 
     @property
     def width(self) -> int:
-        """Return the screen width in pixels."""
+        """Return the screen width in pixels.
+
+        Returns:
+            int: the screen width in pixels.
+        """
         return self.__width
 
     @property
     def height(self) -> int:
-        """Return the screen height in pixels."""
+        """Return the screen height in pixels.
+
+        Returns:
+            int: the screen height in pixels.
+        """
         return self.__height
 
     @property
     def title(self) -> str:
-        """Return the screen title."""
+        """Return the screen title.
+
+        Returns:
+            str: the screen title.
+        """
         return self.__title
 
     @property
     def native_ptr(self) -> Any:
-        """Return the native MLX window pointer for engine services."""
+        """Return the native MLX window pointer for engine services.
+
+        Returns:
+            Any: the native MLX window pointer for engine services.
+        """
         return self.__window_ptr
 
     def size(self) -> tuple[int, int]:
-        """Return ``(width, height)`` in pixels."""
+        """Return ``(width, height)`` in pixels.
+
+        Returns:
+            tuple[int, int]: ``(width, height)`` in pixels.
+        """
         return self.__width, self.__height
 
     def draw(self, image: Any, x: int, y: int) -> None:
-        """Draw an MLX image into the window at ``(x, y)``."""
+        """Draw an MLX image into the window at ``(x, y)``.
+
+        Args:
+            image (Any): Image to draw or process.
+            x (int): Horizontal coordinate.
+            y (int): Vertical coordinate.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__session.mlx_put_image_to_window(
             self.__mlx_ptr,
             self.__window_ptr,
@@ -84,7 +124,11 @@ class MlxWindow:
         )
 
     def close(self) -> None:
-        """Release the native window owned by this object."""
+        """Release the native window owned by this object.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__closed:
             return
 
@@ -101,8 +145,12 @@ class MlxWindow:
     ) -> None:
         """Replace the native window and all attached display buffers.
 
-        New resources are prepared before the old window is touched. If
-        preparation fails, the old window and displays remain usable.
+        Args:
+            size (tuple[int, int]): Dimensions to use.
+            on_window_ready (Callable[[Any], None] | None): Callback to run when the window is ready.
+
+        Returns:
+            None: This method does not return a value.
         """
         width, height = size
         if width <= 0 or height <= 0:
@@ -159,7 +207,14 @@ class MlxWindow:
         self.__session.mlx_destroy_window(self.__mlx_ptr, old_window)
 
     def create_display(self, size: Tuple[int, int]) -> MlxDisplay:
-        """Create a subwindow where drawing can happen before presentation."""
+        """Create a subwindow where drawing can happen before presentation.
+
+        Args:
+            size (Tuple[int, int]): Dimensions to use.
+
+        Returns:
+            MlxDisplay: Created a subwindow where drawing can happen before presentation.
+        """
 
         if (
             size[0] <= 0

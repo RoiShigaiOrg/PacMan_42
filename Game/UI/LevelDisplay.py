@@ -14,7 +14,17 @@ class LevelDisplay:
     def __init__(
             self, x: int, y: int, label: str = "LEVEL",
             color: int = WHITE) -> None:
-        """ Init Method of the LevelDisplay Class """
+        """Init Method of the LevelDisplay Class.
+
+        Args:
+            x (int): Horizontal coordinate.
+            y (int): Vertical coordinate.
+            label (str): Label to display.
+            color (int): Color to apply.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.x = x
         self.y = y
         self.label = label
@@ -23,17 +33,36 @@ class LevelDisplay:
         self.set_level(1)
 
     def set_level(self, level: int, max_level: int | None = None) -> None:
-        """ Prepare the text: max_level is shown only when it is given """
+        """Prepare the text: max_level is shown only when it is given.
+
+        Args:
+            level (int): Level number to display or load.
+            max_level (int | None): Highest level to display.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if max_level is None:
             self.__text = f"{self.label} {level}"
         else:
             self.__text = f"{self.label} {level}/{max_level}"
 
     def hide(self) -> None:
-        """ Show nothing (Infinity mode has no level limit to show) """
+        """Show nothing (Infinity mode has no level limit to show).
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__text = ""
 
     def draw(self, display: MlxDisplay) -> None:
-        """ Write the text (at every frame, after display.render()) """
+        """Write the text (at every frame, after display.render()).
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__text:
             display.write_text(self.x, self.y, self.color, self.__text)

@@ -49,6 +49,16 @@ class MapScene(Scene):
             self, engine: Engine,
             display: MlxDisplay,
             game: GameStateFactory) -> None:
+        """Initialize the MapScene.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            display (MlxDisplay): Display to draw on.
+            game (GameStateFactory): Game state factory for this scene.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__()
         self.__engine = engine
         self.game = game
@@ -144,7 +154,11 @@ class MapScene(Scene):
                                           10)
 
     def reset_map(self) -> None:
-        """ Generate a New map and Reset the entity position """
+        """Generate a New map and Reset the entity position.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__blink_elapsed = 0.0
         self.map = Map(self.__engine, self.game.state.level_seed())
         self.display.clear(0xFF000000)
@@ -198,7 +212,11 @@ class MapScene(Scene):
         self.__static_layer = self.display.snapshot()
 
     def start_new_game(self) -> None:
-        """Reset the game and actors before returning from the main menu."""
+        """Reset the game and actors before returning from the main menu.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.game.start(self.game.state.mode)
         self.__ghosts = self.__create_ghosts()
         self.__pause_menu.reset_selection()
@@ -226,7 +244,11 @@ class MapScene(Scene):
         )
 
     def on_resolution_changed(self) -> None:
-        """Resize the existing map and actors without resetting game state."""
+        """Resize the existing map and actors without resetting game state.
+
+        Returns:
+            None: This method does not return a value.
+        """
         player_position = self.map.world_to_grid_position(
             self.__player.collider.world_position
         )
@@ -259,7 +281,11 @@ class MapScene(Scene):
         self.lives.redraw()
 
     def render(self) -> None:
-        """Restore and redraw only the changed areas of the backbuffer."""
+        """Restore and redraw only the changed areas of the backbuffer.
+
+        Returns:
+            None: This method does not return a value.
+        """
         dirty_regions = self.restore_dirty_regions(
             self.display, self.__static_layer
         )
@@ -297,7 +323,11 @@ class MapScene(Scene):
         self.clear_dirty_regions()
 
     def render_on_change(self) -> None:
-        """ Render on change method of MainScreen """
+        """Render on change method of MainScreen.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.display.clear_window()
         self.display.clear(0xFFFF0000)
         if self.__engine.get_config_key("debug"):
@@ -313,7 +343,15 @@ class MapScene(Scene):
         )
 
     def update(self, delta_time: float, input_handler: InputHandler) -> None:
-        """ Update method for the MapScene Object """
+        """Update method for the MapScene Object.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.game.state.running:
             self.game.state.time_in_level(delta_time)
             self.play_timer.set_time(self.game.state.level_play_time)
@@ -356,8 +394,7 @@ class MapScene(Scene):
             self.__pause_menu.update(input_handler)
 
     def __update_blinking(self, delta_time: float) -> None:
-        """Blink the player during recovery and ghosts while they wait at home.
-        """
+        """Blink the player during recovery and ghosts while they wait at home."""
         self.__blink_elapsed += max(0.0, delta_time)
         phase_visible = (
             int(self.__blink_elapsed / BLINK_INTERVAL) % 2 == 0
@@ -392,10 +429,7 @@ class MapScene(Scene):
             self,
             input_handler: InputHandler,
             delta_time: float) -> None:
-        """
-        Updates the player position and direction depending on the InputHandler
-        and the delta time.
-        """
+        """Updates the player position and direction depending on the InputHandler and the delta time."""
         old_position = self.__player.position
         old_center = self.__player.collider.world_position
         old_visual_state = self.__player.visual_state
@@ -422,10 +456,7 @@ class MapScene(Scene):
     def __update_ghosts(
             self, delta_time: float,
     ) -> None:
-        """
-        Updates the ghost within the scene depending on the player position
-        and the GameState.
-        """
+        """Updates the ghost within the scene depending on the player position and the GameState."""
         for ghost in self.__ghosts.values():
             ghost_cell = self.map.cell_coordinates_at(
                 ghost.collider.world_position
@@ -479,11 +510,7 @@ class MapScene(Scene):
         self.mark_dirty(self.map.cell_region(pellet.coordinate))
 
     def __check_player_ghost_collision(self) -> None:
-        """
-        Check if the ghost and the player are overlapping and
-            change the PacManState or Ghost State in the GameState
-            accordingly of the rules.
-        """
+        """Check if the ghost and the player are overlapping and change the PacManState or Ghost State in the GameState accordingly of the rules."""
         for ghost in self.__ghosts.values():
             if ghost.behaviour is Behaviour.DEAD:
                 continue
@@ -513,7 +540,7 @@ class MapScene(Scene):
                 break
 
     def __handle_debug_key(self, input_handler: InputHandler) -> None:
-        """ Method to handle the debug key with the input_handler. """
+        """Method to handle the debug key with the input_handler."""
         if input_handler.was_key_pressed(KEY_F2):
             self.reset_map()
             return
@@ -541,16 +568,19 @@ class MapScene(Scene):
             )
 
     def __toggle_pause(self) -> None:
+        """Toggle the pause menu."""
         self.game.state.running = not self.game.state.running
         self.mark_dirty(self.__pause_menu_region())
 
     def __pause_menu_position(self) -> tuple[int, int]:
+        """Return the pause menu’s screen position."""
         return (
             self.display.relative_width(PAUSE_MENU_POSITION[0]),
             self.display.relative_height(PAUSE_MENU_POSITION[1]),
         )
 
     def __pause_menu_region(self) -> tuple[int, int, int, int]:
+        """Return the screen region occupied by the pause menu."""
         x, y = self.__pause_menu_position()
         return (
             x,
@@ -560,7 +590,9 @@ class MapScene(Scene):
         )
 
     def __config_scene(self) -> None:
+        """Configure the active map scene."""
         self.__engine.scene_manager.change_scene("option_scene")
 
     def __exit(self) -> None:
+        """Leave the current map scene."""
         self.__engine.scene_manager.change_scene("main_scene")

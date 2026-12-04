@@ -16,7 +16,14 @@ class SceneManager:
     def __init__(
             self,
             screen_dict: Dict[str, Scene] | None = None) -> None:
-        """ Init Method of the ScreenManager Object """
+        """Init Method of the ScreenManager Object.
+
+        Args:
+            screen_dict (Dict[str, Scene] | None): Mapping of scene identifiers to scenes.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.screens: Dict[str, Scene] = dict(screen_dict or {})
         self.__actual_screen: Scene | None = None
         self.__last: Scene | None = None
@@ -25,11 +32,22 @@ class SceneManager:
 
     @property
     def actual_screen(self) -> Scene | None:
-        """Return the currently selected screen, if one is registered."""
+        """Return the currently selected screen, if one is registered.
+
+        Returns:
+            Scene | None: the currently selected screen, if one is registered.
+        """
         return self.__actual_screen
 
     def change_scene(self, scene_id: str) -> None:
-        """ Change to the given screen_id to render in the mlx window """
+        """Change to the given screen_id to render in the mlx window.
+
+        Args:
+            scene_id (str): Identifier of the scene to select.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if scene_id in self.screens:
             next_screen = self.screens[scene_id]
             if next_screen is self.__actual_screen:
@@ -43,11 +61,22 @@ class SceneManager:
             raise ValueError(f"ScreenManager Error: {scene_id} do not exist")
 
     def add_scene(self, scene: Dict[str, Scene]) -> None:
-        """Register a screen under ``screen_id``."""
+        """Register a screen under ``screen_id``.
+
+        Args:
+            scene (Dict[str, Scene]): Scene to register or update.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.screens.update(scene)
 
     def last_scene(self) -> None:
-        """ Set the SceneManager to the last scene. """
+        """Set the SceneManager to the last scene.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__last is None or self.__actual_screen is None:
             raise ValueError("SceneManager: No Last Scene available")
 
@@ -58,14 +87,22 @@ class SceneManager:
         self.__actual_screen.render_on_change()
 
     def render(self) -> None:
-        """Render and present the currently selected screen."""
+        """Render and present the currently selected screen.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__actual_screen is None:
             raise RuntimeError("ScreenManager has no active screen")
 
         self.__actual_screen.render()
 
     def resolution_changed(self) -> None:
-        """Notify registered scenes and redraw the active one."""
+        """Notify registered scenes and redraw the active one.
+
+        Returns:
+            None: This method does not return a value.
+        """
         for scene in dict.fromkeys(self.screens.values()):
             scene.on_resolution_changed()
         if self.__actual_screen is not None:
@@ -76,6 +113,15 @@ class SceneManager:
             delta_time: float,
             input_handler: InputHandler | None = None,
     ) -> None:
+        """Update the active scene with the current input.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler | None): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__actual_screen is None:
             raise RuntimeError("ScreenManager has no active screen")
 

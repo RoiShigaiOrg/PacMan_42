@@ -41,7 +41,17 @@ class ScoreScene(Scene):
             display: MlxDisplay,
             game: GameStateFactory,
             can_switch: bool = False) -> None:
-        """Init Method of the ScoreScene Class"""
+        """Init Method of the ScoreScene Class.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            display (MlxDisplay): Display to draw on.
+            game (GameStateFactory): Game state factory for this scene.
+            can_switch (bool): Whether the player can switch modes.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__()
         self.__engine = engine
         self.__display = display
@@ -54,7 +64,11 @@ class ScoreScene(Scene):
         self.__can_switch = can_switch
 
     def render_on_change(self) -> None:
-        """ Load the scores and draw the whole leaderboard once """
+        """Load the scores and draw the whole leaderboard once.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__ready = False
         self.__mode = self.game.state.mode
         self.__show()
@@ -62,7 +76,15 @@ class ScoreScene(Scene):
     def update(
             self, delta_time: float,
             input_handler: InputHandler) -> None:
-        """quit the scene when press ESC"""
+        """Quit the scene when press ESC.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if not input_handler.is_key_down(KEY_ESC):
             self.__ready = True
         if input_handler.was_key_pressed(KEY_ESC):
@@ -78,7 +100,11 @@ class ScoreScene(Scene):
             self.__show()
 
     def render(self) -> None:
-        """it displays the image prepared in render_on_change"""
+        """It displays the image prepared in render_on_change.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__wait > 0:
             self.__wait -= 1
             return
@@ -92,12 +118,12 @@ class ScoreScene(Scene):
         self.__wait = FRAMES_BETWEEN_LINES
 
     def __other_mode(self) -> GameMode:
-        """ The mode after the current one (and back to the first) """
+        """The mode after the current one (and back to the first)."""
         modes = list(GameMode)
         return modes[(modes.index(self.__mode) + 1) % len(modes)]
 
     def __show(self) -> None:
-        """ Draw the title, load the scores of self.__mode """
+        """Draw the title, load the scores of self.__mode."""
         self.__display.clear_window()
         self.__display.clear(BLACK)
         title = "high scores"
@@ -128,7 +154,7 @@ class ScoreScene(Scene):
         self.__wait = FRAMES_BETWEEN_LINES
 
     def __write_mode(self) -> None:
-        """ The name of the mode, with arrows if it can be switched """
+        """The name of the mode, with arrows if it can be switched."""
         name = self.__mode.name
         text = f"<- {name} ->" if self.__can_switch else name
         x = (self.__display.width - len(text) * CHAR_WIDTH) // 2
@@ -136,7 +162,7 @@ class ScoreScene(Scene):
         self.__display.write_text(x, y, WHITE, text)
 
     def __write_row(self, index: int) -> None:
-        """ Write the 4 columns of one row, in the color of the row """
+        """Write the 4 columns of one row, in the color of the row."""
         rank, login, time, score = self.__rows[index]
         color = ROW_COLORS[index % len(ROW_COLORS)]
         y = self.__display.relative_height(0.5) + index * LINE_HEIGHT

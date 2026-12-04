@@ -23,7 +23,18 @@ class Line(Components):
             pos_y: int,
             color: int,
     ) -> None:
-        """ Init method for the Line object """
+        """Init method for the Line object.
+
+        Args:
+            start (Tuple[int, int]): Starting node for the search.
+            end (Tuple[int, int]): Endpoint of the line.
+            pos_x (int): Horizontal position.
+            pos_y (int): Vertical position.
+            color (int): Color to apply.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if pos_x < 0 or pos_y < 0:
             raise ValueError("Line: Negative Position")
         if min(*start, *end) < 0:
@@ -43,19 +54,30 @@ class Line(Components):
 
     @property
     def pos(self) -> Tuple[int, int]:
-        """Return the top-left position of the line bounding box."""
+        """Return the top-left position of the line bounding box.
+
+        Returns:
+            Tuple[int, int]: the top-left position of the line bounding box.
+        """
         return self.__pos[0], self.__pos[1]
 
     @property
     def size(self) -> Tuple[int, int]:
-        """Return the size of the line bounding box."""
+        """Return the size of the line bounding box.
+
+        Returns:
+            Tuple[int, int]: the size of the line bounding box.
+        """
         return self.__size
 
     def draw(self, display: Any) -> None:
-        """
-            Private method to draw the Rect on a Display object.
-            This method is not meant to be called by any deveper,
-                it is called inside the Display.draw(Rect Obj)
+        """Private method to draw the Rect on a Display object.
+
+        Args:
+            display (Any): Display to draw on.
+
+        Returns:
+            None: This method does not return a value.
         """
         x1, y1 = self.__start
         x2, y2 = self.__end
@@ -89,7 +111,15 @@ class Line(Components):
         self.__draw_text(display)
 
     def add_text(self, text_box: TextBox, justify: int = TEXT_CENTER) -> None:
-        """Link horizontal text to the line using its local directions."""
+        """Link horizontal text to the line using its local directions.
+
+        Args:
+            text_box (TextBox): Text box to configure.
+            justify (int): Text alignment to apply.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if not isinstance(text_box, TextBox):
             raise ValueError("Line: Invalid TextBox Value")
         if justify not in VALID_TEXT_JUSTIFICATIONS:
@@ -139,7 +169,15 @@ class Line(Components):
         )
 
     def update_pos(self, pos_x: int, pos_y: int) -> None:
-        """Update the top-left position of the line bounding box."""
+        """Update the top-left position of the line bounding box.
+
+        Args:
+            pos_x (int): Horizontal position.
+            pos_y (int): Vertical position.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if pos_x < 0 or pos_y < 0:
             raise ValueError("Line: Negative Position")
         self.__pos[0] = pos_x

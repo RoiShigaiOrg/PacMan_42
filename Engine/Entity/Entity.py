@@ -10,9 +10,26 @@ class _PositionableShape(Protocol):
     """Graphical shape interface needed to keep an entity in sync."""
 
     def update_pos(self, pos_x: int, pos_y: int) -> None:
+        """Set the entity’s position.
+
+        Args:
+            pos_x (int): Horizontal position.
+            pos_y (int): Vertical position.
+
+        Returns:
+            None: This method does not return a value.
+        """
         ...
 
     def update_size(self, size: Tuple[int, int]) -> None:
+        """Set the entity’s dimensions.
+
+        Args:
+            size (Tuple[int, int]): Dimensions to use.
+
+        Returns:
+            None: This method does not return a value.
+        """
         ...
 
 
@@ -31,27 +48,53 @@ class Entity(ABC):
 
     @abstractmethod
     def draw(self, display: MlxDisplay) -> None:
-        """ draw Method of the Entity Class """
+        """Draw Method of the Entity Class.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+
+        Returns:
+            None: This method does not return a value.
+        """
         ...
 
     @property
     def coord(self) -> tuple[int, int]:
-        """ Getter method for the Object position """
+        """Getter method for the Object position.
+
+        Returns:
+            tuple[int, int]: Entity position in map coordinates.
+        """
         return self._coord
 
     @coord.setter
     def coord(self, coord: tuple[int, int]) -> None:
-        """ Setter method for the Object position """
+        """Setter method for the Object position.
+
+        Args:
+            coord (tuple[int, int]): Coordinate to use.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._coord = coord
 
     @property
     def name(self) -> str:
-        """ Getter method for the Object Name """
+        """Getter method for the Object Name.
+
+        Returns:
+            str: Name of the entity's class.
+        """
         return type(self).__name__
 
     @property
     def position(self) -> Tuple[int, int]:
-        """Return the graphical top-left position derived from the collider."""
+        """Return the graphical top-left position derived from the collider.
+
+        Returns:
+            Tuple[int, int]: the graphical top-left position derived from the collider.
+        """
         center = self._collider.world_position
         return (
             round(center.x - self._width / 2),
@@ -60,7 +103,14 @@ class Entity(ABC):
 
     @position.setter
     def position(self, value: Tuple[int, int]) -> None:
-        """Set the graphic position and move the authoritative collider."""
+        """Set the graphic position and move the authoritative collider.
+
+        Args:
+            value (Tuple[int, int]): Value to apply or return.
+
+        Returns:
+            None: This method does not return a value.
+        """
         world_center = Vector2(
             value[0] + self._width / 2,
             value[1] + self._height / 2,
@@ -74,6 +124,7 @@ class Entity(ABC):
             physics: PhysicsEngine,
             wall_colliders: tuple[Collider, ...],
     ) -> bool:
+        """Check whether the entity can move by the given offset."""
         can_move: bool = physics.can_move(
             self._collider, delta, *wall_colliders
         )

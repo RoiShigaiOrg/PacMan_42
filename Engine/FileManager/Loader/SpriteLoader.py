@@ -22,7 +22,17 @@ class SpriteLoader(Loader):
         mlx_ptr: Any,
         sprite_json: Path | None = None,
     ) -> None:
-        """Create a loader using the active MLX session and pointer."""
+        """Create a loader using the active MLX session and pointer.
+
+        Args:
+            sprite_file (Path): Path to the sprite image file.
+            mlx_session (Any): MLX session used to load the sprite.
+            mlx_ptr (Any): Pointer to the active MLX instance.
+            sprite_json (Path | None): Optional path to the sprite metadata file.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if sprite_file is None:
             raise ValueError("SpriteLoader: File is None")
         if mlx_session is None or mlx_ptr is None:
@@ -34,7 +44,11 @@ class SpriteLoader(Loader):
         self.__mlx_ptr = mlx_ptr
 
     def load(self) -> SpriteSheet:
-        """Load the PNG and copy its pixels into a SpriteSheet Class."""
+        """Load the PNG and copy its pixels into a SpriteSheet Class.
+
+        Returns:
+            SpriteSheet: Loaded the PNG and copy its pixels into a SpriteSheet Class.
+        """
         pixels = self.__extract_pixel()
         metadata: AsepriteMetadata | None = None
 
@@ -49,10 +63,7 @@ class SpriteLoader(Loader):
         return SpriteSheet(pixels, metadata)
 
     def __extract_metadata(self) -> AsepriteMetadata:
-        """
-        Extract the metadata from the json file associated with
-            this spritesheet.
-        """
+        """Extract the metadata from the json file associated with this spritesheet."""
         if self.__json is None:
             raise RuntimeError("No metadata JSON file was provided")
         with self.__json.open("r", encoding="utf-8") as metadata_file:
@@ -60,10 +71,7 @@ class SpriteLoader(Loader):
         return cast(AsepriteMetadata, AsepriteMetadata.model_validate(data))
 
     def __extract_pixel(self) -> list[list[int]]:
-        """
-        Extract the pixel from an Image and return a Matrix of
-            the corresponding pixels value
-        """
+        """Extract the pixel from an Image and return a Matrix of the corresponding pixels value."""
         image, sheet_width, sheet_height = (
             self.__session.mlx_png_file_to_image(
                 self.__mlx_ptr,
@@ -118,5 +126,9 @@ class SpriteLoader(Loader):
             self.__session.mlx_destroy_image(self.__mlx_ptr, image)
 
     def store(self) -> None:
-        """SpriteLoader is read-only and cannot store spritesheets."""
+        """SpriteLoader is read-only and cannot store spritesheets.
+
+        Returns:
+            None: This method does not return a value.
+        """
         raise NotImplementedError("SpriteLoader does not support storing")

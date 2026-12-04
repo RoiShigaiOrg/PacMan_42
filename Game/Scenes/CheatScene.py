@@ -28,6 +28,16 @@ class CheatScene(Scene):
             display: MlxDisplay,
             game: GameStateFactory,
     ) -> None:
+        """Initialize the CheatScene.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            display (MlxDisplay): Display to draw on.
+            game (GameStateFactory): Game state factory for this scene.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__()
         self.__title_font: XpmAlphabet = XpmAlphabet(FILE_ALPHABET)
         self.__engine = engine
@@ -40,7 +50,15 @@ class CheatScene(Scene):
             delta_time: float,
             input_handler: InputHandler,
     ) -> None:
-        """Select a stat, adjust it, or return to the running game."""
+        """Select a stat, adjust it, or return to the running game.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if input_handler.was_key_pressed(KEY_ESC):
             self.__engine.scene_manager.change_scene("game_scene")
             return
@@ -62,7 +80,11 @@ class CheatScene(Scene):
             self.__adjust(1)
 
     def render_on_change(self) -> None:
-        """Draw the cheat menu when it becomes the active scene."""
+        """Draw the cheat menu when it becomes the active scene.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__display.clear_window()
         self.__display.clear(BLACK)
         self.__render_title()
@@ -71,11 +93,15 @@ class CheatScene(Scene):
         self.__draw()
 
     def render(self) -> None:
-        """Redraw the small menu so changed values are immediately visible."""
+        """Redraw the small menu so changed values are immediately visible.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__draw()
 
     def __render_title(self) -> None:
-        """ Draw the XPM title, centered, in the static layer. """
+        """Draw the XPM title, centered, in the static layer."""
         width = self.__title_font.length_texte(TITLE)
         self.__title_font.write(
             self.__display,
@@ -85,9 +111,14 @@ class CheatScene(Scene):
         )
 
     def on_resolution_changed(self) -> None:
-        """The next render uses the display's current dimensions."""
+        """The next render uses the display's current dimensions.
+
+        Returns:
+            None: This method does not return a value.
+        """
 
     def __adjust(self, step: int) -> None:
+        """Adjust the selected cheat value."""
         state = self.__game.state
         if self.__selection == 0:
             state.lives = max(0, state.lives + step)
@@ -103,6 +134,7 @@ class CheatScene(Scene):
         state.mark_as_cheated()
 
     def __draw(self) -> None:
+        """Draw the cheat-entry interface."""
         state = self.__game.state
         self.__display.clear(BLACK)
         self.__render_title()

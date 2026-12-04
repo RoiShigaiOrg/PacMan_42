@@ -51,8 +51,13 @@ def wall_neighbor_mask(
 ) -> int:
     """Return the cardinal wall-neighbor mask for one cell.
 
-    Out-of-bounds neighbors are treated as open space. The direction bits
-    reuse the maze's TOP, RIGHT, DOWN, and LEFT flags.
+    Args:
+        grid (list[list[Cell]]): Grid to inspect or update.
+        column (int): Column index.
+        row (int): Row index.
+
+    Returns:
+        int: the cardinal wall-neighbor mask for one cell.
     """
     height = len(grid)
     width = len(grid[0])
@@ -75,7 +80,12 @@ class Map():
 
     def __init__(
             self, engine: Engine, seed: int):
-        """ Init Method of Map Generation """
+        """Init Method of Map Generation.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            seed (int): Seed used to generate the map.
+        """
         if not seed:
             raise ValueError("Map: need a seed int to generate a Map")
         with contextlib.redirect_stdout(io.StringIO()):
@@ -126,22 +136,35 @@ class Map():
         self.graph: Dict[Tuple[int, int], MapNode] = self.build_graph()
 
     def contain_pellet(self) -> bool:
-        """
-        Return a boolean indicating if there is pellet or
-            not in the map.
+        """Return a boolean indicating if there is pellet or not in the map.
+
+        Returns:
+            bool: Whether the operation succeeded.
         """
         return True if self.__pellet else False
 
     def center(self) -> Tuple[int, int]:
-        """ Return the center coordonates of the map """
+        """Return the center coordonates of the map.
+
+        Returns:
+            Tuple[int, int]: the center coordonates of the map.
+        """
         return (int(self.width / 2), int(self.height / 2))
 
     def size(self) -> Tuple[int, int]:
-        """ Return the size of the Map object """
+        """Return the size of the Map object.
+
+        Returns:
+            Tuple[int, int]: the size of the Map object.
+        """
         return (self.width, self.height)
 
     def wall_colliders(self) -> tuple[Collider, ...]:
-        """Return the colliders for every non-walkable cell."""
+        """Return the colliders for every non-walkable cell.
+
+        Returns:
+            tuple[Collider, ...]: the colliders for every non-walkable cell.
+        """
         return tuple(
             collider
             for row in self.grid
@@ -150,7 +173,14 @@ class Map():
         )
 
     def corner(self, corner: int = HIGH_LEFT) -> Tuple[int, int]:
-        """Return the cached nearest walkable cell for a map corner."""
+        """Return the cached nearest walkable cell for a map corner.
+
+        Args:
+            corner (int): Corner identifier to inspect.
+
+        Returns:
+            Tuple[int, int]: the cached nearest walkable cell for a map corner.
+        """
         if corner not in (HIGH_LEFT, HIGH_RIGHT, LOW_LEFT, LOW_RIGHT):
             raise ValueError(f"Unknown map corner: {corner}")
         try:
@@ -159,12 +189,7 @@ class Map():
             raise ValueError("Map has no walkable cells") from error
 
     def _find_corner_coordinates(self) -> dict[int, Tuple[int, int]]:
-        """Find nearest walkable cells in stable corner-relative order.
-
-        Cells are checked in increasing Manhattan-distance layers. Within a
-        layer, the scan proceeds along the corner's outer edge before moving
-        inward, giving ties a stable, corner-relative order.
-        """
+        """Find nearest walkable cells in stable corner-relative order."""
         corners: dict[int, tuple[Tuple[int, int], int, int]] = {
             HIGH_LEFT: ((0, 0), 1, 1),
             HIGH_RIGHT: ((self.width - 1, 0), -1, 1),
@@ -196,26 +221,48 @@ class Map():
         return coordinates
 
     def is_corner(self, pos: Tuple[int, int]) -> bool:
-        """ Return a boolean if the given position is a map corner """
+        """Return a boolean if the given position is a map corner.
+
+        Args:
+            pos (Tuple[int, int]): Position to use.
+
+        Returns:
+            bool: Whether corner.
+        """
         coordinate = self.cell_coordinates_at(pos)
         return (coordinate in self.__corner_cells)
 
     @property
     def grid_origin(self) -> Tuple[int, int]:
-        """Return the pixel position of the map's top-left cell."""
+        """Return the pixel position of the map's top-left cell.
+
+        Returns:
+            Tuple[int, int]: the pixel position of the map's top-left cell.
+        """
         if self.__grid_origin is None:
             raise RuntimeError("Map colliders must be configured first")
         return self.__grid_origin
 
     @property
     def cell_size(self) -> Tuple[int, int]:
-        """Return the pixel dimensions of each map cell."""
+        """Return the pixel dimensions of each map cell.
+
+        Returns:
+            Tuple[int, int]: the pixel dimensions of each map cell.
+        """
         if self.__cell_size is None:
             raise RuntimeError("Map colliders must be configured first")
         return self.__cell_size
 
     def cell_coordinates_at(self, position: Vector2) -> Tuple[int, int]:
-        """Return the column and row containing a world-space position."""
+        """Return the column and row containing a world-space position.
+
+        Args:
+            position (Vector2): Position to use.
+
+        Returns:
+            Tuple[int, int]: the column and row containing a world-space position.
+        """
         pos_x, pos_y = self.grid_origin
         cell_width, cell_height = self.cell_size
         return (
@@ -224,7 +271,14 @@ class Map():
         )
 
     def world_to_grid_position(self, position: Vector2) -> Vector2:
-        """Convert a pixel-space point to continuous map-cell coordinates."""
+        """Convert a pixel-space point to continuous map-cell coordinates.
+
+        Args:
+            position (Vector2): Position to use.
+
+        Returns:
+            Vector2: Position in continuous map-cell coordinates.
+        """
         origin_x, origin_y = self.grid_origin
         cell_width, cell_height = self.cell_size
         return Vector2(
@@ -233,7 +287,14 @@ class Map():
         )
 
     def grid_to_world_position(self, position: Vector2) -> Vector2:
-        """Convert continuous map-cell coordinates to pixel space."""
+        """Convert continuous map-cell coordinates to pixel space.
+
+        Args:
+            position (Vector2): Position to use.
+
+        Returns:
+            Vector2: Position in pixel coordinates.
+        """
         origin_x, origin_y = self.grid_origin
         cell_width, cell_height = self.cell_size
         return Vector2(
@@ -242,7 +303,15 @@ class Map():
         )
 
     def is_walkable_cell(self, column: int, row: int) -> bool:
-        """Return whether a cell is in bounds and walkable."""
+        """Return whether a cell is in bounds and walkable.
+
+        Args:
+            column (int): Column index.
+            row (int): Row index.
+
+        Returns:
+            bool: Whether walkable cell.
+        """
         return (
             0 <= column < self.width
             and 0 <= row < self.height
@@ -251,12 +320,20 @@ class Map():
 
     @property
     def pellet_cells(self) -> tuple[Tuple[int, int], ...]:
-        """Return coordinates for cells that still contain a pellet."""
+        """Return coordinates for cells that still contain a pellet.
+
+        Returns:
+            tuple[Tuple[int, int], ...]: coordinates for cells that still contain a pellet.
+        """
         return tuple(cell.coordinate for cell in self.__pellet)
 
     @property
     def pellet_bounds(self) -> Tuple[int, int, int, int]:
-        """Return the pixel bounds of the map's pellet grid."""
+        """Return the pixel bounds of the map's pellet grid.
+
+        Returns:
+            Tuple[int, int, int, int]: the pixel bounds of the map's pellet grid.
+        """
         origin_x, origin_y = self.grid_origin
         cell_width, cell_height = self.cell_size
         return (
@@ -268,7 +345,11 @@ class Map():
 
     @property
     def animated_pellet_regions(self) -> tuple[Region, ...]:
-        """Return dirty regions for corner pellets that remain on the map."""
+        """Return dirty regions for corner pellets that remain on the map.
+
+        Returns:
+            tuple[Region, ...]: dirty regions for corner pellets that remain on the map.
+        """
         return tuple(
             self.cell_region(coordinate)
             for coordinate in sorted(self.__corner_cells)
@@ -278,7 +359,14 @@ class Map():
     def cell_region(
             self, coordinate: Tuple[int, int]
     ) -> Tuple[int, int, int, int]:
-        """Return the pixel rectangle for a cell coordinate."""
+        """Return the pixel rectangle for a cell coordinate.
+
+        Args:
+            coordinate (Tuple[int, int]): Coordinate to use.
+
+        Returns:
+            Tuple[int, int, int, int]: the pixel rectangle for a cell coordinate.
+        """
         column, row = coordinate
         origin_x, origin_y = self.grid_origin
         cell_width, cell_height = self.cell_size
@@ -290,7 +378,14 @@ class Map():
         )
 
     def consume_pellet_at(self, position: Vector2) -> Cell | None:
-        """Remove and return the pellet in the cell containing a position."""
+        """Remove and return the pellet in the cell containing a position.
+
+        Args:
+            position (Vector2): Position to use.
+
+        Returns:
+            Cell | None: Removed pellet cell, or ``None`` if empty.
+        """
         coordinate = self.cell_coordinates_at(position)
         remaining = self.__remaining_pellet_coordinates()
         if coordinate not in remaining:
@@ -311,7 +406,14 @@ class Map():
         return self.__pellet_coordinates
 
     def update_pellet_animation(self, delta_time: float) -> bool:
-        """Advance the shared pellet animation and report frame changes."""
+        """Advance the shared pellet animation and report frame changes.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+
+        Returns:
+            bool: Whether the operation succeeded.
+        """
         previous_frame = self.__animation_handler.current_frame_index
         self.__animation_handler.update(delta_time)
         return bool(
@@ -321,7 +423,15 @@ class Map():
     def next_cell_is_walkable(
             self, position: Vector2, direction: Vector2
     ) -> bool:
-        """Return whether the adjacent cell in a direction can be entered."""
+        """Return whether the adjacent cell in a direction can be entered.
+
+        Args:
+            position (Vector2): Position to use.
+            direction (Vector2): Direction to process.
+
+        Returns:
+            bool: Whether the operation succeeded.
+        """
         column, row = self.cell_coordinates_at(position)
         return self.is_walkable_cell(
             column + int(direction.x), row + int(direction.y)
@@ -330,7 +440,15 @@ class Map():
     def is_cell_centered(
             self, position: Vector2, tolerance: float = 1e-6
     ) -> bool:
-        """Return whether a world-space position is at a cell center."""
+        """Return whether a world-space position is at a cell center.
+
+        Args:
+            position (Vector2): Position to use.
+            tolerance (float): Maximum coordinate difference to allow.
+
+        Returns:
+            bool: Whether cell centered.
+        """
         column, row = self.cell_coordinates_at(position)
         if not self.is_walkable_cell(column, row):
             return False
@@ -344,7 +462,11 @@ class Map():
         )
 
     def build_graph(self) -> Dict[Tuple[int, int], MapNode]:
-        """ Return a Graph representation of the map """
+        """Return a Graph representation of the map.
+
+        Returns:
+            Dict[Tuple[int, int], MapNode]: a Graph representation of the map.
+        """
         graph: Dict[Tuple[int, int], MapNode] = {
                     cell.coordinate: MapNode(cell.coordinate)
                     for row in self.grid
@@ -368,11 +490,12 @@ class Map():
     ) -> Dict[str, set[Tuple[int, int]]]:
         """Partition nearby graph cells between the supplied origins.
 
-        A multi-source breadth-first search gives each reachable cell to its
-        nearest origin, stopping expansion at ``max_distance`` graph edges.
-        Equal-distance ties are resolved by the order of ``origins``.
-        Cells outside every origin's radius, and disconnected components, are
-        left unassigned.
+        Args:
+            origins (Mapping[str, Tuple[int, int]]): Origin positions to use.
+            max_distance (int): Maximum distance to consider.
+
+        Returns:
+            Dict[str, set[Tuple[int, int]]]: Map cells assigned to each origin.
         """
         if max_distance < 0:
             raise ValueError("max_distance must not be negative")
@@ -413,7 +536,7 @@ class Map():
         return territories
 
     def _open_center(self) -> None:
-        """ Free the center of the map so the Player is not blocked """
+        """Free the center of the map so the Player is not blocked."""
         center: Tuple[int, int] = self.center()
         start: Tuple[int, int] = (center[0] - 1, center[1] - 1)
 
@@ -422,7 +545,7 @@ class Map():
                 self.grid[x][y].walkable = True
 
     def _convert(self, maze: list[list[int]]) -> list[list[Cell]]:
-        """converts base-8 data into cells"""
+        """Converts base-8 data into cells."""
         height, width = len(maze), len(maze[0])
         grid = [[Cell((x, y), False) for x in range(width * 2 + 1)]
                 for y in range(height * 2 + 1)]
@@ -442,8 +565,7 @@ class Map():
     def _symmetrize_horizontal(
             self, grid: list[list[Cell]],
             gap: int = 4) -> list[list[Cell]]:
-        """Flip the map and place it next to the
-          original to create symmetry."""
+        """Flip the map and place it next to the original to create symmetry."""
         center = len(grid[0]) - 1
         new: list[list[Cell]] = []
 
@@ -487,7 +609,17 @@ class Map():
             self,
             pos_x: int, pos_y: int,
             width: int, height: int) -> None:
-        """Fit a centered, square-cell grid inside the requested bounds."""
+        """Fit a centered, square-cell grid inside the requested bounds.
+
+        Args:
+            pos_x (int): Horizontal position.
+            pos_y (int): Vertical position.
+            width (int): Width in pixels.
+            height (int): Height in pixels.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if width <= 0 or height <= 0:
             raise ValueError("map bounds must have positive dimensions")
 
@@ -516,7 +648,15 @@ class Map():
             display: MlxDisplay,
             regions: Sequence[Region] | None = None,
     ) -> None:
-        """Draw pellets in the supplied dirty regions, or all if omitted."""
+        """Draw pellets in the supplied dirty regions, or all if omitted.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            regions (Sequence[Region] | None): Regions to process.
+
+        Returns:
+            None: This method does not return a value.
+        """
         cell_width, cell_height = self.cell_size
         origin_x, origin_y = self.grid_origin
         if regions is None:
@@ -587,7 +727,14 @@ class Map():
         return coordinates
 
     def draw(self, display: MlxDisplay) -> None:
-        """Draw the previously configured grid using its collider layout."""
+        """Draw the previously configured grid using its collider layout.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+
+        Returns:
+            None: This method does not return a value.
+        """
         grid_origin_x, grid_origin_y = self.grid_origin
         cell_width, cell_height = self.cell_size
 

@@ -50,7 +50,11 @@ class GameConfig(EngineConfig):
 
     @model_validator(mode="after")
     def check_config(self) -> "EngineConfig":
-        """ Settings that depend on each other """
+        """Settings that depend on each other.
+
+        Returns:
+            'EngineConfig': The validated game configuration.
+        """
         if self.dimension not in self.available_dimension.values():
             raise ValueError(
                 f"dimension {list(self.dimension)} is not in "
@@ -71,7 +75,15 @@ class GameConfigLoader(Loader):
     """
 
     def __init__(self, file: Path, config: GameConfig | None = None) -> None:
-        """ Init Method for the GameConfigLoader """
+        """Init Method for the GameConfigLoader.
+
+        Args:
+            file (Path): File to load or update.
+            config (GameConfig | None): Configuration to load or update.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if file is None:
             raise ValueError("GameConfigLoader: File is None")
         if file.suffix.lower() != ".json":
@@ -82,13 +94,21 @@ class GameConfigLoader(Loader):
         self.__config: GameConfig | None = config
 
     def load(self) -> GameConfig:
-        """ load Method for the GameConfigLoader """
+        """Load Method for the GameConfigLoader.
+
+        Returns:
+            GameConfig: Loaded Method for the GameConfigLoader.
+        """
         data = JsonHandler.load(self.__file)
         self.__config = GameConfig.model_validate(data)
         return self.__config
 
     def store(self) -> None:
-        """ Store method for the GameConfigLoader """
+        """Store method for the GameConfigLoader.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__config is None:
             raise ValueError("GameConfigLoader: config is None")
         JsonHandler.update(self.__file, self.__config.model_dump())

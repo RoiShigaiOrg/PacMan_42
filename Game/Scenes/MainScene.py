@@ -40,7 +40,16 @@ class MainScene(Scene):
             display: MlxDisplay,
             start_game: Callable[[], None] | None = None,
     ) -> None:
-        """ Init Method of the MainScreen Class """
+        """Init Method of the MainScreen Class.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            display (MlxDisplay): Display to draw on.
+            start_game (Callable[[], None] | None): Callback that starts the game.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__()
         self.__engine = engine
         self.__display = display
@@ -77,7 +86,11 @@ class MainScene(Scene):
         self.__static_layer = self.__display.snapshot()
 
     def on_resolution_changed(self) -> None:
-        """Refresh menu shapes and their cached background image."""
+        """Refresh menu shapes and their cached background image.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__rebuild_layout()
         self.clear_dirty_regions()
         self.mark_full_screen_dirty(self.__display)
@@ -85,10 +98,14 @@ class MainScene(Scene):
     def update(
             self, delta_time: float, input_handler: InputHandler
     ) -> None:
-        """
-            MainScene Update Method used to update the position of each object
-                in the scene depending on the user input
-                and Engine Calculation.
+        """MainScene Update Method used to update the position of each object in the scene depending on the user input and Engine Calculation.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
         """
         if input_handler.was_key_pressed(
                 self.__engine.get_config_key("UP")):
@@ -103,13 +120,21 @@ class MainScene(Scene):
             return
 
     def render_on_change(self) -> None:
-        """ Render on change method of MainScreen """
+        """Render on change method of MainScreen.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__display.clear_window()
         self.__rebuild_layout()
         self.mark_full_screen_dirty(self.__display)
 
     def render(self) -> None:
-        """ Render all the the current frame in the Window """
+        """Render all the the current frame in the Window.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if not self.dirty_regions or self.__static_layer is None:
             return
 
@@ -130,7 +155,7 @@ class MainScene(Scene):
         self.clear_dirty_regions()
 
     def __render_title(self) -> None:
-        """ Draw the XPM title, centered, in the static layer. """
+        """Draw the XPM title, centered, in the static layer."""
         width = self.__title_font.length_texte(TITLE)
         self.__title_font.write(
             self.__display,
@@ -140,7 +165,7 @@ class MainScene(Scene):
         )
 
     def __process_up(self) -> None:
-        """ Process the Up key for the Option Scene. """
+        """Process the Up key for the Option Scene."""
         previous = self.__select_iter
         self.__pannel[self.__select_iter].unselect()
         self.__select_iter = self.__select_iter - 1
@@ -150,7 +175,7 @@ class MainScene(Scene):
         self.__mark_pannel_dirty(previous, self.__select_iter)
 
     def __process_down(self) -> None:
-        """ Process the Down key for the Option Scene. """
+        """Process the Down key for the Option Scene."""
         previous = self.__select_iter
         self.__pannel[self.__select_iter].unselect()
         self.__select_iter = (self.__select_iter + 1) % len(
@@ -160,34 +185,36 @@ class MainScene(Scene):
         self.__mark_pannel_dirty(previous, self.__select_iter)
 
     def __process_enter(self) -> None:
-        """ Process the Enter Key for the Option Scene """
+        """Process the Enter Key for the Option Scene."""
         self.__pannel[self.__select_iter].callback()
 
     def _start_game(self) -> None:
-        """ Go the Game Selection Scene. """
+        """Go the Game Selection Scene."""
         if self.__start_game is not None:
             self.__engine.scene_manager.change_scene("mode_scene")
 
     def _leaderboard(self) -> None:
-        """ Go to the LeaderBoard Scene """
+        """Go to the LeaderBoard Scene."""
         self.__engine.scene_manager.change_scene("leaderboard_scene")
 
     def _settings(self) -> None:
-        """ Go to the Settings Scene """
+        """Go to the Settings Scene."""
         self.__engine.scene_manager.change_scene("option_scene")
 
     def _instruction(self) -> None:
-        """ Go to the instruction Scene """
+        """Go to the instruction Scene."""
         self.__engine.scene_manager.change_scene("instruction_scene")
 
     def _exit(self) -> None:
-        """ Exit the Game """
+        """Exit the Game."""
         self.__display.close()
 
     def __mark_pannel_dirty(self, *indices: int) -> None:
+        """Mark the affected panel region for redraw."""
         self.mark_dirty(*(self.__pannel_region(index) for index in indices))
 
     def __pannel_positions(self) -> tuple[tuple[int, int], ...]:
+        """Return the screen positions of the panels."""
         return tuple(
             (
                 self.__display.relative_width(x),
@@ -197,6 +224,7 @@ class MainScene(Scene):
         )
 
     def __pannel_region(self, index: int) -> tuple[int, int, int, int]:
+        """Return the screen region occupied by a panel."""
         x, y = self.__pannel_positions()[index]
         return (
             x,

@@ -20,10 +20,10 @@ class Vector2:
         """Return the component-wise sum of two vectors.
 
         Args:
-            other: The vector to add.
+            other (Vector2): Vector to combine with this one.
 
         Returns:
-            A new vector containing the sum of both operands.
+            Vector2: the component-wise sum of two vectors.
         """
         return Vector2(self.x + other.x, self.y + other.y)
 
@@ -31,10 +31,10 @@ class Vector2:
         """Return the component-wise difference of two vectors.
 
         Args:
-            other: The vector to subtract.
+            other (Vector2): Vector to combine with this one.
 
         Returns:
-            A new vector containing the difference of both operands.
+            Vector2: the component-wise difference of two vectors.
         """
         return Vector2(self.x - other.x, self.y - other.y)
 
@@ -42,10 +42,10 @@ class Vector2:
         """Return this vector multiplied by a scalar.
 
         Args:
-            scalar: The numeric factor applied to both components.
+            scalar (float): Multiplier applied to both vector components.
 
         Returns:
-            A new scaled vector.
+            Vector2: this vector multiplied by a scalar.
         """
         return Vector2(self.x * scalar, self.y * scalar)
 
@@ -53,7 +53,7 @@ class Vector2:
         """Return the squared Euclidean length of this vector.
 
         Returns:
-            The squared vector length.
+            float: the squared Euclidean length of this vector.
         """
         return self.x * self.x + self.y * self.y
 
@@ -61,7 +61,7 @@ class Vector2:
         """Return the Euclidean length of this vector.
 
         Returns:
-            The vector length.
+            float: the Euclidean length of this vector.
         """
         return math.sqrt(self.length_squared())
 
@@ -69,10 +69,7 @@ class Vector2:
         """Return a unit-length copy of this vector.
 
         Returns:
-            A normalized vector.
-
-        Raises:
-            ValueError: If the vector has zero length.
+            Vector2: a unit-length copy of this vector.
         """
         length = self.length()
         if length == 0:

@@ -26,6 +26,15 @@ class InstructionScene(Scene):
     """Display the controls and rules for the game."""
 
     def __init__(self, engine: Engine, display: MlxDisplay) -> None:
+        """Initialize the InstructionScene.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            display (MlxDisplay): Display to draw on.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__()
         self.__engine = engine
         self.__display = display
@@ -43,7 +52,11 @@ class InstructionScene(Scene):
         self.__next_row = 0
 
     def render_on_change(self) -> None:
-        """Reset the text draw and clear the previous scene."""
+        """Reset the text draw and clear the previous scene.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__control_rows = (
             f"UP: {self.__key_character('UP')}       "
             f"DOWN: {self.__key_character('DOWN')}",
@@ -61,7 +74,11 @@ class InstructionScene(Scene):
         self.__next_row = 0
 
     def render(self) -> None:
-        """Draw one row per frame to stay within MLX's draw batch limit."""
+        """Draw one row per frame to stay within MLX's draw batch limit.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__next_row >= len(self.__text_rows):
             return
         text, y = self.__text_rows[self.__next_row]
@@ -71,7 +88,15 @@ class InstructionScene(Scene):
     def update(
             self, _delta_time: float, input_handler: InputHandler
     ) -> None:
-        """Return to the main menu when Escape is pressed."""
+        """Return to the main menu when Escape is pressed.
+
+        Args:
+            _delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if input_handler.was_key_pressed(KEY_ESC):
             self.__engine.scene_manager.change_scene("main_scene")
 

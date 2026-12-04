@@ -13,7 +13,15 @@ class Sprite:
             self,
             size: tuple[int, int],
             data: list[list[int]]) -> None:
-        """Initialize a sprite with dimensions and packed ARGB pixel rows."""
+        """Initialize a sprite with dimensions and packed ARGB pixel rows.
+
+        Args:
+            size (tuple[int, int]): Dimensions to use.
+            data (list[list[int]]): Data to process or store.
+
+        Returns:
+            None: This method does not return a value.
+        """
         width, height = size
         if width <= 0 or height <= 0:
             raise ValueError("sprite dimensions must be positive")
@@ -31,12 +39,23 @@ class Sprite:
 
     @property
     def size(self) -> tuple[int, int]:
-        """Return the sprite dimensions as ``(width, height)``."""
+        """Return the sprite dimensions as ``(width, height)``.
+
+        Returns:
+            tuple[int, int]: the sprite dimensions as ``(width, height)``.
+        """
         return self.__size
 
     @size.setter
     def size(self, value: tuple[int, int]) -> None:
-        """Set dimensions when they continue to match the pixel data."""
+        """Set dimensions when they continue to match the pixel data.
+
+        Args:
+            value (tuple[int, int]): Value to apply or return.
+
+        Returns:
+            None: This method does not return a value.
+        """
         width, height = value
         if width <= 0 or height <= 0:
             raise ValueError("sprite dimensions must be positive")
@@ -49,7 +68,11 @@ class Sprite:
 
     @property
     def pixels(self) -> tuple[tuple[int, ...], ...]:
-        """Return the immutable rows of packed ``0xAARRGGBB`` pixels."""
+        """Return the immutable rows of packed ``0xAARRGGBB`` pixels.
+
+        Returns:
+            tuple[tuple[int, ...], ...]: the immutable rows of packed ``0xAARRGGBB`` pixels.
+        """
         return self.__pixels
 
     def draw(
@@ -58,7 +81,16 @@ class Sprite:
             pos: Tuple[int, int],
             size: tuple[int, int] | None = None,
     ) -> None:
-        """Draw at display pixels, optionally scaling to ``size``."""
+        """Draw at display pixels, optionally scaling to ``size``.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            pos (Tuple[int, int]): Position to use.
+            size (tuple[int, int] | None): Dimensions to use.
+
+        Returns:
+            None: This method does not return a value.
+        """
         src_w, src_h = self.size
         dst_w, dst_h = self.size if size is None else size
         if dst_w <= 0 or dst_h <= 0:

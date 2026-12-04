@@ -16,12 +16,24 @@ class ScoreLoader(Loader):
             self,
             score_file: Path,
             score: dict[str, Any] | None = None) -> None:
-        """ Init Method of the ScoreLoader """
+        """Init Method of the ScoreLoader.
+
+        Args:
+            score_file (Path): Path to the score file.
+            score (dict[str, Any] | None): Score value to store.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__file: Path = score_file
         self.__score: dict[str, Any] | None = score
 
     def load(self) -> dict:
-        """ Load method for the ScoreLoader """
+        """Load method for the ScoreLoader.
+
+        Returns:
+            dict: Loaded method for the ScoreLoader.
+        """
         try:
             data = JsonHandler.load(self.__file)
         except (OSError):
@@ -33,7 +45,11 @@ class ScoreLoader(Loader):
         return cast(dict[str, Any], data)
 
     def store(self) -> None:
-        """ Store the score into a JSON file """
+        """Store the score into a JSON file.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__score is None:
             raise ValueError("ScoreLoader: Score is None")
         data = self.load()
@@ -45,6 +61,6 @@ class ScoreLoader(Loader):
         self.__write(data)
 
     def __write(self, data: dict[str, Any]) -> None:
-        """ Save the leaderboard in the JSON file """
+        """Save the leaderboard in the JSON file."""
         self.__file.parent.mkdir(parents=True, exist_ok=True)
         JsonHandler.dump(data, self.__file)

@@ -141,17 +141,11 @@ def detect_collision(first: Collider, second: Collider) -> Collision | None:
     """Detect overlap between two supported colliders.
 
     Args:
-        first: The first collider. Collision normals point away from the
-            second collider and into this collider.
-        second: The second collider.
+        first (Collider): First value to compare or combine.
+        second (Collider): Second value to compare or combine.
 
     Returns:
-        A collision manifold when the shapes strictly overlap, otherwise
-        ``None``.
-
-    Raises:
-        TypeError: If either argument is not a collider or the shape pair is
-            not supported.
+        Collision | None: Detected overlap between two supported colliders.
     """
     if not isinstance(first, Collider) or not isinstance(second, Collider):
         raise TypeError("detect_collision expects two Collider instances")

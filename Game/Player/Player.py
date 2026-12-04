@@ -49,7 +49,15 @@ class Player(Entity):
             engine: Engine,
             movement_speed: float = MOVEMENT_SPEED_CELLS_PER_SECOND
     ) -> None:
-        """Initialize the player with speed in map cells per second."""
+        """Initialize the player with speed in map cells per second.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            movement_speed (float): Movement speed to apply.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if movement_speed <= 0:
             raise ValueError("movement_speed must be positive")
         self.__engine = engine
@@ -81,12 +89,14 @@ class Player(Entity):
             display: MlxDisplay,
             actual_map: Map,
     ) -> None:
-        """
-        Init Methode for the Player
+        """Init Methode for the Player.
 
-        This method is meant to be called at each start of the Levels
-            to setup the Player at the right position of the map,
-        with the right size.
+        Args:
+            display (MlxDisplay): Display to draw on.
+            actual_map (Map): Map containing the current level layout.
+
+        Returns:
+            None: This method does not return a value.
         """
         map_center: Tuple[int, int] = actual_map.center()
         self._width, self._height = actual_map.cell_size
@@ -121,27 +131,50 @@ class Player(Entity):
 
     @property
     def super(self) -> bool:
-        """ Getter Property for Player State. """
+        """Getter Property for Player State.
+
+        Returns:
+            bool: Whether the operation succeeded.
+        """
         return self._super
 
     @super.setter
     def super(self, value: bool) -> None:
-        """ Setter Property for Player State. """
+        """Setter Property for Player State.
+
+        Args:
+            value (bool): Value to apply or return.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._super = value
 
     @property
     def collider(self) -> Collider:
-        """Return the collider that owns the Player's world-space position."""
+        """Return the collider that owns the Player's world-space position.
+
+        Returns:
+            Collider: the collider that owns the Player's world-space position.
+        """
         return self._collider
 
     @property
     def direction(self) -> Vector2:
-        """Return the direction the Player is currently travelling."""
+        """Return the direction the Player is currently travelling.
+
+        Returns:
+            Vector2: the direction the Player is currently travelling.
+        """
         return self._direction
 
     @property
     def visual_state(self) -> tuple[str, int] | None:
-        """Return the active animation and frame for render invalidation."""
+        """Return the active animation and frame for render invalidation.
+
+        Returns:
+            tuple[str, int] | None: the active animation and frame for render invalidation.
+        """
         if self.__animation_handler is None:
             return None
         return (
@@ -151,13 +184,25 @@ class Player(Entity):
 
     @property
     def size(self) -> Tuple[int, int]:
-        """Return the graphical and collider dimensions of the Player."""
+        """Return the graphical and collider dimensions of the Player.
+
+        Returns:
+            Tuple[int, int]: the graphical and collider dimensions of the Player.
+        """
         return self._width, self._height
 
     def update_layout(
             self, actual_map: Map, grid_position: Vector2
     ) -> None:
-        """Resize the player while retaining its continuous map position."""
+        """Resize the player while retaining its continuous map position.
+
+        Args:
+            actual_map (Map): Map containing the current level layout.
+            grid_position (Vector2): Position within the grid.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self._width, self._height = actual_map.cell_size
         self._collider.shape = AABB(Vector2(
             self._width * COLLIDER_SIZE_RATIO / 2,
@@ -181,7 +226,11 @@ class Player(Entity):
         self._sync_graphics_position()
 
     def set_to_origin(self) -> None:
-        """ Reset the Player position to the origin of the map """
+        """Reset the Player position to the origin of the map.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.position = self.__origin
 
     def update_direction(
@@ -192,12 +241,17 @@ class Player(Entity):
             delta_time: float,
             speed_multiplier: float = 1.0,
     ) -> None:
-        """
-        Buffer directional input and move when the physics query permits it.
+        """Buffer directional input and move when the physics query permits it.
 
-        Configured speed is measured in map cells per second and converted to
-        pixels using the current cell size. Each frame is split into small
-        collision-checked steps so it cannot skip over a wall collider.
+        Args:
+            inputs (InputHandler): Input values to process.
+            actual_map (Map): Map containing the current level layout.
+            physics (PhysicsEngine): Physics service to use.
+            delta_time (float): Elapsed time for this update.
+            speed_multiplier (float): Movement speed multiplier.
+
+        Returns:
+            None: This method does not return a value.
         """
         self.__capture_requested_direction(inputs)
         if delta_time <= 0:
@@ -337,7 +391,15 @@ class Player(Entity):
             self._requested_direction = held
 
     def draw(self, display: MlxDisplay, debug: bool = False) -> None:
-        """Draw the animated Player and its debug collider."""
+        """Draw the animated Player and its debug collider.
+
+        Args:
+            display (MlxDisplay): Display to draw on.
+            debug (bool): Whether to enable debug output.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.blink_visible:
             if self.__animation_handler is None:
                 self._graphical_shape.fill(display)

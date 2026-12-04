@@ -54,17 +54,40 @@ class GhostBehaviour(ABC):
     """Strategy interface for ghost target and movement policies."""
 
     def on_enter(self) -> None:
-        """Reset any behavior-local state when this strategy becomes active."""
+        """Reset any behavior-local state when this strategy becomes active.
+
+        Returns:
+            None: This method does not return a value.
+        """
 
     def on_exit(self) -> None:
-        """Release behavior-local state when this strategy is left."""
+        """Release behavior-local state when this strategy is left.
+
+        Returns:
+            None: This method does not return a value.
+        """
 
     @abstractmethod
     def compute_target(self, context: BehaviourContext) -> TargetPlan:
-        """Choose a target and any path constraints for this behavior."""
+        """Choose a target and any path constraints for this behavior.
+
+        Args:
+            context (BehaviourContext): State used to choose the behavior result.
+
+        Returns:
+            TargetPlan: Target and path policy for the current ghost state.
+        """
 
     def update_movement(
             self, context: BehaviourContext, delta_time: float
     ) -> MovementResult:
-        """Return unhandled unless this behavior owns movement directly."""
+        """Return unhandled unless this behavior owns movement directly.
+
+        Args:
+            context (BehaviourContext): State used to choose the behavior result.
+            delta_time (float): Elapsed time for this update.
+
+        Returns:
+            MovementResult: unhandled unless this behavior owns movement directly.
+        """
         return MovementResult()

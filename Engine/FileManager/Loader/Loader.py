@@ -13,10 +13,18 @@ class Loader(ABC):
 
     @abstractmethod
     def load(self) -> Any:
-        """ Load Method of the Loader Class """
+        """Load Method of the Loader Class.
+
+        Returns:
+            Any: Loaded Method of the Loader Class.
+        """
         ...
 
     @abstractmethod
     def store(self) -> None:
-        """ Store Method of the Loader Class """
+        """Store Method of the Loader Class.
+
+        Returns:
+            None: This method does not return a value.
+        """
         ...

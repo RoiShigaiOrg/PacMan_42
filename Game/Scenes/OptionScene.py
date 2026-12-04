@@ -38,7 +38,15 @@ class OptionScene(Scene):
             self,
             engine: Engine,
             display: MlxDisplay) -> None:
-        """ Init Method of the OptionScene. """
+        """Init Method of the OptionScene.
+
+        Args:
+            engine (Engine): Engine providing the required services.
+            display (MlxDisplay): Display to draw on.
+
+        Returns:
+            None: This method does not return a value.
+        """
         super().__init__()
         self.__engine: Engine = engine
         self.__display: MlxDisplay = display
@@ -72,7 +80,15 @@ class OptionScene(Scene):
     def update(self,
                delta_time: float,
                input_handler: InputHandler) -> None:
-        """ Update the Screen using the current frame's input state. """
+        """Update the Screen using the current frame's input state.
+
+        Args:
+            delta_time (float): Elapsed time for this update.
+            input_handler (InputHandler): Input handler to read input from.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if self.__input.key_capture_active:
             if input_handler.was_key_pressed(KEY_ESC):
                 self.__input.end_key_capture()
@@ -110,7 +126,11 @@ class OptionScene(Scene):
         self.__update_selected(input_handler)
 
     def render(self) -> None:
-        """Restore and redraw only controls whose state has changed."""
+        """Restore and redraw only controls whose state has changed.
+
+        Returns:
+            None: This method does not return a value.
+        """
         if not self.dirty_regions or self.__static_layer is None:
             return
 
@@ -141,7 +161,11 @@ class OptionScene(Scene):
         self.clear_dirty_regions()
 
     def render_on_change(self) -> None:
-        """Build and snapshot the clean options layer on scene entry."""
+        """Build and snapshot the clean options layer on scene entry.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__display.clear_window()
         self.__display.clear(BLACK)
         for component, pos in zip(
@@ -152,7 +176,7 @@ class OptionScene(Scene):
         self.mark_full_screen_dirty(self.__display)
 
     def __render_title(self) -> None:
-        """ Draw the XPM title, centered, in the static layer. """
+        """Draw the XPM title, centered, in the static layer."""
         width = self.__title_font.length_texte(TITLE)
         self.__title_font.write(
             self.__display,
@@ -162,16 +186,24 @@ class OptionScene(Scene):
         )
 
     def on_exit(self) -> None:
-        """Apply the selected resolution when leaving the options menu."""
+        """Apply the selected resolution when leaving the options menu.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__apply_resolution()
 
     def on_resolution_changed(self) -> None:
-        """Discard size-dependent cached content before the menu is redrawn."""
+        """Discard size-dependent cached content before the menu is redrawn.
+
+        Returns:
+            None: This method does not return a value.
+        """
         self.__static_layer = None
         self.clear_dirty_regions()
 
     def __update_selected(self, input_handler: InputHandler) -> None:
-        """ Update the selected Component in the Option Scene."""
+        """Update the selected Component in the Option Scene."""
         component = self.__config_option[self.__select_iter]
         previous_value = (
             component.read_value()
@@ -186,7 +218,7 @@ class OptionScene(Scene):
             self.__mark_option_dirty(self.__select_iter)
 
     def __process_up(self) -> None:
-        """ Process the Up key for the Option Scene. """
+        """Process the Up key for the Option Scene."""
         previous = self.__select_iter
         self.__config_option[self.__select_iter].unselect()
         self.__select_iter = self.__select_iter - 1
@@ -196,7 +228,7 @@ class OptionScene(Scene):
         self.__mark_option_dirty(previous, self.__select_iter)
 
     def __process_down(self) -> None:
-        """ Process the Down key for the Option Scene. """
+        """Process the Down key for the Option Scene."""
         previous = self.__select_iter
         self.__config_option[self.__select_iter].unselect()
         self.__select_iter = (self.__select_iter + 1) % len(
@@ -206,7 +238,7 @@ class OptionScene(Scene):
         self.__mark_option_dirty(previous, self.__select_iter)
 
     def __process_enter(self) -> None:
-        """ Process the Enter Key for the Option Scene """
+        """Process the Enter Key for the Option Scene."""
         if self.__select_iter == 0:
             self.__apply_resolution()
             self.__mark_option_dirty(self.__select_iter)
@@ -240,6 +272,7 @@ class OptionScene(Scene):
             self.__engine.apply_resolution(requested)
 
     def __option_positions(self) -> tuple[tuple[int, int], ...]:
+        """Return the screen positions of the options."""
         return tuple(
             (
                 self.__display.relative_width(x),
@@ -249,6 +282,7 @@ class OptionScene(Scene):
         )
 
     def __option_region(self, index: int) -> tuple[int, int, int, int]:
+        """Return the screen region occupied by an option."""
         x, y = self.__option_positions()[index]
         return (
             x,
@@ -258,12 +292,14 @@ class OptionScene(Scene):
         )
 
     def __input_position(self) -> tuple[int, int]:
+        """Return the screen position of the input field."""
         return (
             self.__display.relative_width(INPUT_POSITION[0]),
             self.__display.relative_height(INPUT_POSITION[1]),
         )
 
     def __input_region(self) -> tuple[int, int, int, int]:
+        """Return the screen region occupied by the input field."""
         x, y = self.__input_position()
         return (
             x,
@@ -273,7 +309,9 @@ class OptionScene(Scene):
         )
 
     def __mark_option_dirty(self, *indices: int) -> None:
+        """Mark changed options for redraw."""
         self.mark_dirty(*(self.__option_region(index) for index in indices))
 
     def __mark_input_dirty(self) -> None:
+        """Mark the input field for redraw."""
         self.mark_dirty(self.__input_region())
