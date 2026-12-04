@@ -13,7 +13,7 @@ FILE_ALPHABET = "assets/alphabet"
 
 BLACK: int = 0xFF000000
 WHITE: int = 0xFFFFFFFF
-LOGIN_MAX_LEN: int = 18
+LOGIN_MAX_LEN: int = 10
 
 
 class GameOverScene(Scene):

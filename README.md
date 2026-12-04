@@ -7,13 +7,13 @@ low level graphical wrapper setting up Vulkan and provide us some primitive API 
 
 ## Table of content
 
-- **Description**
-- **Instructions**
-- **Configuration**
-- **Software Architecture**
-- **Implementation**
-- **Highscore**
-- **Resources**
+- [**Description**](#Description)
+-  [**Instructions**](#Instructions)
+- [**Configuration**](#Configuration)
+- [**Software Architecture**](#Software_Architecture)
+- [**Implementation**](#Implementation)
+- [**Highscore**](#Highscore)
+- [**Resources**](#Resources)
 
 # Description
 
@@ -288,14 +288,14 @@ This section wil detail how the mechanics has been implemented, why they have be
 
 ## Implementation Table
 
-- Physics, Collision and Velocity
-- Maze Generation
-- InputHandling and Configuration
-- Ghost Behaviour, AI PathFinding and Territory
-- Movement and Input buffering
-- Scenes
-- Sprite and Animation
-- FileManager and JsonHandler
+- [Physics, Collision and Velocity](#Physics)
+- [Maze Generation](#Maze)
+- [InputHandling and Configuration](#InputHandling)
+- [Ghost Behaviour, AI PathFinding and Territory](#Ghost)
+- [Movement and Input buffering](#Movement)
+- [Scenes](#Scenes)
+- [Sprite and Animation](#Sprite)
+- [FileManager and JsonHandler](#FileManager)
 
 ## Physics, Collision and Velocity
 
@@ -705,3 +705,26 @@ machine and which requirements.txt file to use for development works and how to 
 contribute to the project.
 
 # Resources
+
+Here is some resources that has been during the conception of the game and can clarify some concepts use within it:
+- [Data Oriented Design](https://www.youtube.com/watch?v=WwkuAqObplU) very usefull video about how modern games engine organize data for performance
+- [ECS](https://en.wikipedia.org/wiki/Entity_component_system) Wiki page presentation on the ECS architecture for Game Engine
+- The Engine architecture and functionality are mostly inspired by [Pygame](https://www.pygame.org/docs/)
+- [Article](https://dev.to/pvsdev/game-part-14-game-engine-architectures-43i6) on Game Engine Architecture
+- [NavMesh](https://www.youtube.com/watch?v=FgT-ja_U3tY) presentation video in videogames
+- [Pathfinding](https://www.youtube.com/watch?v=m5FP8neWpgg) in video games
+- [AABB](https://zestedesavoir.com/tutoriels/2835/theorie-des-collisions/collisions-en-2d/formes-simples/) Collision Detection tutorial
+- [AABB](https://www.youtube.com/watch?v=1tOtv4bouuA) Collision Detection video
+- [PacMan wiki](https://pacman.fandom.com/wiki/Ghost_(species)) has a lot resources on how the original games works 
+- [This video](https://www.youtube.com/watch?v=ataGotQ7ir8) detail the Ghost behaviours within the original Game
+- [Diagram Services](https://app.diagrams.net/) for the readme 
+- [Aseprite](https://aseprite.org/) Software to create sprite and animation
+
+AI disclosure:
+
+AI has been used with Opencode (ChatGPT6.1 Luna) for:
+- Implementation reasoning
+- Norm
+- Docstring generation
+- test writing  
+- debug session
