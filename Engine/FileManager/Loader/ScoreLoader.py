@@ -1,7 +1,19 @@
 from .Loader import Loader
 from pathlib import Path
-from typing import Any, cast
-from Engine.FileManager.JsonHandler import JsonHandler
+from typing import Any
+from Engine.FileManager.JsonHandler import JsonHandler, JsonHandlerError
+from pydantic import BaseModel, Field, ValidationError
+
+
+class ScoreEntry(BaseModel):
+    login: str | None = Field(min_length=1,
+                              max_length=10, pattern=r"^[A-Za-z0-9 ]+$")
+    score: int = Field(ge=0)
+    time: int = Field(ge=0)
+
+
+class ScoreModel(BaseModel):
+    scores: list[ScoreEntry] = Field(default_factory=list)
 
 
 class ScoreLoader(Loader):
@@ -36,13 +48,15 @@ class ScoreLoader(Loader):
         """
         try:
             data = JsonHandler.load(self.__file)
-        except (OSError):
-            data = {"scores": []}
-        if isinstance(data, list):
-            data = {"scores": data}
+            if isinstance(data, list):
+                data = {"scores": data}
+            model = ScoreModel.model_validate(data)
+        except (OSError, ValidationError, JsonHandlerError):
+            model = ScoreModel()
+        result = model.model_dump()
         if not self.__file.exists():
-            self.__write(data)
-        return cast(dict[str, Any], data)
+            self.__write(result)
+        return result
 
     def store(self) -> None:
         """Store the score into a JSON file.
@@ -52,6 +66,7 @@ class ScoreLoader(Loader):
         """
         if self.__score is None:
             raise ValueError("ScoreLoader: Score is None")
+        ScoreEntry.model_validate(self.__score)
         data = self.load()
         scores = data["scores"]
         scores.append(dict(self.__score))
