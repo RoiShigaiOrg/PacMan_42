@@ -88,6 +88,13 @@ class Ghost(Entity):
                 )
             })
             self.__animation_handler.set_animation(self._direction_key)
+        scared_sheet = engine.load_sprite_sheet(
+                Path("assets/Ghosts/ghost_scared.png"),
+                Path("assets/Ghosts/Ghost_scared.json"),
+            )
+        self.__animation_handler.add_animation("scared", Animation(
+            scared_sheet.get_sprite("scared")
+        ))
         self._origin: Tuple[int, int] = (0, 0)
         self._path: list[MapNode] = []
         self._path_index = 0
@@ -525,7 +532,7 @@ class Ghost(Entity):
         if self.__animation_handler is None:
             return
         animation_key = (
-            "roam" if self.behaviour is Behaviour.FLEAT
+            "scared" if self.behaviour is Behaviour.FLEAT
             else self._direction_key
         )
         self.__animation_handler.set_animation(animation_key)

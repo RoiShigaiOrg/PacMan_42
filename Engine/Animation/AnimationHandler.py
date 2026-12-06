@@ -48,6 +48,23 @@ class AnimationHandler:
         self.__actual_key = key
         self.__actual_animation = animation
 
+    def add_animation(self, key: str, animation: Animation) -> None:
+        """ Add an animation in the AnimationHandler dict.
+
+        Args:
+            animation (Animation): Animation Object.
+            key (str): Key code to refer animation
+
+        Rerturns:
+            None: This method does nto return a value.
+        """
+        if not isinstance(animation, Animation):
+            raise ValueError("AnimationHandler: wrong animation Type")
+        elif key is None:
+            raise ValueError("AnimationHandler: need key to refer animation")
+        else:
+            self.__animations.update({key: animation})
+
     def update(self, delta_time: float) -> None:
         """Advance the active animation independently of drawing.
 
