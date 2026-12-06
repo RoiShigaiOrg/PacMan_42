@@ -95,6 +95,13 @@ class Ghost(Entity):
         self.__animation_handler.add_animation("scared", Animation(
             scared_sheet.get_sprite("scared")
         ))
+        dead_sheet = engine.load_sprite_sheet(
+                Path("assets/Ghosts/ghost_dead.png"),
+                Path("assets/Ghosts/ghost_dead.json"),
+            )
+        self.__animation_handler.add_animation("dead", Animation(
+            dead_sheet.get_sprite("dead")
+        ))
         self._origin: Tuple[int, int] = (0, 0)
         self._path: list[MapNode] = []
         self._path_index = 0
@@ -529,12 +536,17 @@ class Ghost(Entity):
 
     def _sync_animation(self) -> None:
         """Select frightened or travel-direction animation for this mode."""
+        animation_key: str = ""
+
         if self.__animation_handler is None:
             return
-        animation_key = (
-            "scared" if self.behaviour is Behaviour.FLEAT
-            else self._direction_key
-        )
+        if self.behaviour is Behaviour.FLEAT:
+            animation_key = "scared"
+        elif self.behaviour is Behaviour.DEAD:
+            animation_key = "dead"
+        else:
+            animation_key = self._direction_key
+       
         self.__animation_handler.set_animation(animation_key)
 
     def compute_path(
