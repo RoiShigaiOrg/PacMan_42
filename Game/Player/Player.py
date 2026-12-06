@@ -80,6 +80,14 @@ class Player(Entity):
         }
         self._super: bool = False
         animation_handler = AnimationHandler(player_animations)
+        dead_sheet = engine.load_sprite_sheet(
+                Path("assets/PacManSprite/pacman-death.png"),
+                Path("assets/PacManSprite/pacman-death.json"),
+            )
+        animation_handler.add_animation("dead", Animation(
+            dead_sheet.get_sprite("dead"),
+            loop=False
+        ))
         self.__animation_handler = animation_handler
         if self.__animation_handler is not None:
             self.__animation_handler.set_animation("right")
@@ -411,3 +419,15 @@ class Player(Entity):
                 )
         if debug:
             self._collider.debug_draw(display, COLLIDER_DEBUG_COLOR)
+
+    def set_dead(self) -> None:
+        """ Set the Player to his dead animation. """
+        self.__animation_handler.set_animation("dead")
+
+    def update_dead_animation(self, delta_time: float) -> None:
+        """Advance the death animation without processing player movement."""
+        self.__animation_handler.update(delta_time)
+
+    def dead_animation_end(self) -> bool:
+        """ Check if the Dead Animation has finish or not. """
+        return self.__animation_handler.last_frame()

@@ -362,9 +362,19 @@ class MapScene(Scene):
             self.game.state.update_power_remaining(delta_time)
             self.game.state.update_ghost_eat_slow(delta_time)
             if self.game.state.is_over():
-                self.reset_map()
-                self.__engine.scene_manager.change_scene("game_over_scene")
-                return
+                self.__set_blink_visibility(self.__player, True)
+                old_visual_state = self.__player.visual_state
+                self.__player.update_dead_animation(delta_time)
+                if self.__player.visual_state != old_visual_state:
+                    self.mark_dirty(self.movement_region(
+                        self.__player.size, self.__player.position
+                    ))
+                if self.__player.dead_animation_end():
+                    self.reset_map()
+                    self.__engine.scene_manager.change_scene("game_over_scene")
+                    return
+                else:
+                    return
             if not self.map.contain_pellet():
                 self.reset_map()
                 self.__engine.scene_manager.change_scene("endlevel_scene")
@@ -538,6 +548,8 @@ class MapScene(Scene):
                     continue
                 old_position = self.__player.position
                 self.game.state.lose_life()
+                if self.game.state.lives <= 0:
+                    self.__player.set_dead()
                 self.__player.set_to_origin()
                 self.mark_dirty(
                     self.movement_region(self.__player.size, old_position),

@@ -76,6 +76,10 @@ class AnimationHandler:
         """
         self.__actual_animation.update(delta_time)
 
+    def last_frame(self) -> bool:
+        """ Return boolean if the actual animation is last frame or not. """
+        return self.__actual_animation.finished
+
     @property
     def current_key(self) -> str:
         """Return the active animation's key.
