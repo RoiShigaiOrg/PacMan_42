@@ -2,6 +2,8 @@ UV_PYTHON = uv run
 MAIN = pac-man.py
 CONFIG = config.json
 
+all: install run
+
 run:
 	$(UV_PYTHON) $(MAIN) $(CONFIG)
 
@@ -15,6 +17,9 @@ lint:
 lint-strict:
 	$(UV_PYTHON) flake8 Engine Game $(MAIN)
 	$(UV_PYTHON) mypy Engine Game $(MAIN) --strict
+
+release:
+	$(UV_PYTHON) pyinstaller $(SCRIPT)
 
 debug:
 	$(UV_PYTHON) pdb src

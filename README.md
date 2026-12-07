@@ -33,12 +33,55 @@ a 2D GameEngine, providing a easy to use and resilient API to create any 2D Game
 # Instructions
 
 This section will detail the relevent information to **install, compile and execute** the project.
+The project dependencies are done using uv dependency manager and a Makefile has been given to 
+symplify the commands.
 
 To compile and exectute the project you just have to run this command:
 ```bash
-python3 pac-man.py config.json
+uv run pac-man.py config.json
 ```
 
+## Makefile commands
+
+**Install:**
+```bash
+make install
+```
+
+**Run:**
+```bash
+make run
+```
+
+**Install && Run:**
+```bash
+make all
+```
+
+**Norm:**
+```bash
+make lint
+```
+
+**Norm strict:**
+```bash
+make lint-strict
+```
+
+**Debug:**
+```bash
+make debug
+```
+
+**Launch Tests:**
+```bash
+make test
+```
+
+**Clean:**
+```bash
+make clean
+```
 The project must take exactly one argument which is **the configuration file: config.json**.
 
 The configuration file contain every variable and attribute to setup the Engine and the Game, the implementation of this file will be detailed in the **Configuration** Section of this file.
@@ -703,6 +746,21 @@ the readme at the main page of the repository.
 The Contribution Markdown file contains a tutorial and the git command to execute to setup the right branch on the devs local
 machine and which requirements.txt file to use for development works and how to setup the virtual environment needed to 
 contribute to the project.
+
+## Task Dispatch
+
+
+| Task |melschmi|lebeyssa|
+|:----|:------:|:------:|
+|Engine| X | |
+|Ghost| X | |
+|Player| X | |
+|MapGeneration| | X |
+|GameState| | X |
+|UI| X | X |
+|JsonHandler| | X |
+|Scenes| X | X |
+
 
 # Resources
 
