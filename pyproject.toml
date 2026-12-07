@@ -6,8 +6,10 @@ readme = "README.md"
 requires-python = "==3.11.15"
 dependencies = [
     "flake8==7.3.0",
+    "mazegenerator",
     "mlx",
     "mypy==1.18.2",
+    "pydantic>=2.14.2",
     "pytest==8.4.2",
 ]
 
@@ -15,18 +17,35 @@ dependencies = [
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
+[tool.mypy]
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+
 [tool.uv.sources]
 mlx = { path = "dependencies/ubuntu/mlx-2.2-py3-none-any.whl" }
+mazegenerator = { path = "dependencies/mazegenerator/mazegenerator-2.1.0-py3-none-any.whl" }
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["Engine", "Game"]
 
 [mypy-aws_xray_sdk]
 ignore_missing_imports = true
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.22.3",
+]
 
 [[tool.mypy.overrides]]
 module = "mlx"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["."]
+
+[[tool.mypy.overrides]]
+module = ["mazegenerator", "mazegenerator.*"]
+ignore_missing_imports = true

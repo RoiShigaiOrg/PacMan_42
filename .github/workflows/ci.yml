@@ -38,11 +38,11 @@ jobs:
 
       # Check code style
       - name: Run flake8
-        run: .venv/bin/flake8 src
+        run: .venv/bin/flake8 Engine Game
 
       # Check type annotations
       - name: Run mypy
-        run: .venv/bin/mypy --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs src
+        run: .venv/bin/mypy --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs Engine Game
 
       # Run unit tests
       - name: Run tests
