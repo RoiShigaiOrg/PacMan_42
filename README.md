@@ -7,13 +7,13 @@ low level graphical wrapper setting up Vulkan and provide us some primitive API 
 
 ## Table of content
 
-- [**Description**](#Description)
--  [**Instructions**](#Instructions)
-- [**Configuration**](#Configuration)
-- [**Software Architecture**](#Software_Architecture)
-- [**Implementation**](#Implementation)
-- [**Highscore**](#Highscore)
-- [**Resources**](#Resources)
+- [**Description**](#description)
+-  [**Instructions**](#instructions)
+- [**Configuration**](#configuration)
+- [**Software Architecture**](#general-software-architecture)
+- [**Implementation**](#implementation)
+- [**Highscore**](#highscore)
+- [**Resources**](#resources)
 
 # Description
 
@@ -331,14 +331,14 @@ This section wil detail how the mechanics has been implemented, why they have be
 
 ## Implementation Table
 
-- [Physics, Collision and Velocity](#Physics)
-- [Maze Generation](#Maze)
-- [InputHandling and Configuration](#InputHandling)
-- [Ghost Behaviour, AI PathFinding and Territory](#Ghost)
-- [Movement and Input buffering](#Movement)
-- [Scenes](#Scenes)
-- [Sprite and Animation](#Sprite)
-- [FileManager and JsonHandler](#FileManager)
+- [Physics, Collision and Velocity](#physics-collision-and-velocity)
+- [Maze Generation](#maze-generation)
+- [InputHandling and Configuration](#inputHandling-and-configuration)
+- [Ghost Behaviour, AI PathFinding and Territory](#ghost-behaviour-ai-pathfinding-and-territory)
+- [Movement and Input buffering](#movement-and-input-buffering)
+- [Scenes](#scenes-static-layer-and-window-resizing)
+- [Sprite and Animation](#sprite-and-animaiton)
+- [FileManager and JsonHandler](#filemanager-and-jsonhandler)
 
 ## Physics, Collision and Velocity
 
