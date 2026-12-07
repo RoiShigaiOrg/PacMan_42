@@ -1,6 +1,8 @@
 UV_PYTHON = uv run
 MAIN = pac-man.py
 CONFIG = config.json
+SCRIPT = pacman.spec
+RELEASE_DIR = release
 
 all: install run
 
@@ -19,7 +21,7 @@ lint-strict:
 	$(UV_PYTHON) mypy Engine Game $(MAIN) --strict
 
 release:
-	$(UV_PYTHON) pyinstaller $(SCRIPT)
+	$(UV_PYTHON) pyinstaller --distpath $(RELEASE_DIR) $(SCRIPT)
 
 debug:
 	$(UV_PYTHON) pdb src
