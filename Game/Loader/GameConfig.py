@@ -1,7 +1,7 @@
 from Engine.FileManager.Loader import EngineConfig, Loader
 from Engine.FileManager.JsonHandler import JsonHandler
 from pathlib import Path
-from typing import Self
+from typing_extensions import Self
 from pydantic import Field, model_validator
 MAX_KEY_CODE: int = 0xFFFF
 
