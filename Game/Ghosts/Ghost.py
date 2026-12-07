@@ -88,20 +88,20 @@ class Ghost(Entity):
                 )
             })
             self.__animation_handler.set_animation(self._direction_key)
-        scared_sheet = engine.load_sprite_sheet(
+            scared_sheet = engine.load_sprite_sheet(
                 Path("assets/Ghosts/ghost_scared.png"),
                 Path("assets/Ghosts/Ghost_scared.json"),
             )
-        self.__animation_handler.add_animation("scared", Animation(
-            scared_sheet.get_sprite("scared")
-        ))
-        dead_sheet = engine.load_sprite_sheet(
+            self.__animation_handler.add_animation("scared", Animation(
+                scared_sheet.get_sprite("scared")
+            ))
+            dead_sheet = engine.load_sprite_sheet(
                 Path("assets/Ghosts/ghost_dead.png"),
                 Path("assets/Ghosts/ghost_dead.json"),
             )
-        self.__animation_handler.add_animation("dead", Animation(
-            dead_sheet.get_sprite("dead")
-        ))
+            self.__animation_handler.add_animation("dead", Animation(
+                dead_sheet.get_sprite("dead")
+            ))
         self._origin: Tuple[int, int] = (0, 0)
         self._path: list[MapNode] = []
         self._path_index = 0
@@ -546,7 +546,6 @@ class Ghost(Entity):
             animation_key = "dead"
         else:
             animation_key = self._direction_key
-       
         self.__animation_handler.set_animation(animation_key)
 
     def compute_path(

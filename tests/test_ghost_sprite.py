@@ -115,9 +115,17 @@ def test_all_ghosts_load_their_directional_spritesheets() -> None:
     assert len(ghosts) == 4
     assert [image.name for image, _metadata in engine.sheet_loads] == [
         "blinkysheet.png",
+        "ghost_scared.png",
+        "ghost_dead.png",
         "Pinkysheet.png",
+        "ghost_scared.png",
+        "ghost_dead.png",
         "inkysheet.png",
+        "ghost_scared.png",
+        "ghost_dead.png",
         "clydesheet.png",
+        "ghost_scared.png",
+        "ghost_dead.png",
     ]
     assert all(ghost.visual_state == ("right", 0) for ghost in ghosts)
 
@@ -139,14 +147,14 @@ def test_fleeing_uses_roam_and_stationary_ghost_keeps_facing() -> None:
     assert ghost.visual_state == ("left", 0)
 
     ghost.change_behaviour(Behaviour.FLEAT)
-    assert ghost.visual_state == ("roam", 0)
+    assert ghost.visual_state == ("scared", 0)
 
     ghost.update_movement(None, None, 0.1)  # type: ignore[arg-type]
     assert ghost.direction == "left"
-    assert ghost.visual_state == ("roam", 1)
+    assert ghost.visual_state == ("scared", 1)
 
     ghost.change_behaviour(Behaviour.DEAD)
-    assert ghost.visual_state == ("left", 0)
+    assert ghost.visual_state == ("dead", 0)
 
 
 def test_idle_ghost_animation_frame_change_invalidates_its_region() -> None:
