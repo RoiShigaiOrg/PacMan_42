@@ -512,7 +512,7 @@ class BehaviourContext:
 ```
 *BehaviourContext DataClass Definition to calculate the target*
 
-![behaviourdiagram](docs/behaviourDiagram.png)
+![behaviourdiagram](docs/BehaviourDiagram.png)
 
 *Behaviour Diagram to illustrate how it works*
 
