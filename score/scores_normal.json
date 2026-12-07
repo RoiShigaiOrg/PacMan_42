@@ -26,6 +26,11 @@
             "time": 414
         },
         {
+            "login": "cooked",
+            "score": 13710,
+            "time": 220
+        },
+        {
             "login": "uigiu",
             "score": 9900,
             "time": 292
@@ -44,11 +49,6 @@
             "login": "leo",
             "score": 300,
             "time": 16
-        },
-        {
-            "login": "leo 42",
-            "score": 230,
-            "time": 17
         }
     ]
 }

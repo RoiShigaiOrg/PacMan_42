@@ -2,6 +2,7 @@ from Engine.Graphics import MlxDisplay
 from Engine.Physics import AABB, Collider, PhysicsEngine, Vector2
 from Engine.SceneManager.Scene.Scene import Scene
 from Game.GameState import PacManState
+from Game.Ghosts.Behaviours import BlinkyChaseBehaviour
 from Game.Ghosts.Ghost import Behaviour, Ghost
 from Game.MapGeneration.MapGeneration import Map
 from Game.Scenes.MapScene import MapScene
@@ -15,7 +16,7 @@ class CollisionGhost(Ghost):
             position: Vector2,
             behaviour: Behaviour = Behaviour.CHASE,
     ) -> None:
-        super().__init__()
+        super().__init__(chase_behaviour=BlinkyChaseBehaviour())
         self._collider = Collider(AABB(Vector2(5.0, 5.0)), position)
         self.change_behaviour(behaviour)
 

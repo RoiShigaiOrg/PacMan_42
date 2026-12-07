@@ -1,8 +1,11 @@
+import warnings
 from typing import Any
 
 import pytest
 
+from Engine.ConfigHandler.ConfigHandler import ConfigHandler
 from Engine.Engine import Engine
+from Engine.FileManager.Loader.ConfigLoader import EngineConfig
 
 
 class FakeWindow:
@@ -48,10 +51,10 @@ def make_engine() -> tuple[Engine, FakeWindow, FakeInputHandler,
     engine._input_handler = input_handler  # type: ignore[assignment]
     engine.scene_manager = scene_manager  # type: ignore[assignment]
     engine._Engine__config = {
-        "dimension": [1920, 1080],
+        "dimension": (1920, 1080),
         "available_dimension": {
-            "720": [1280, 720],
-            "1080": [1920, 1080],
+            "720": (1280, 720),
+            "1080": (1920, 1080),
         },
     }
     return engine, window, input_handler, scene_manager
@@ -64,7 +67,7 @@ def test_apply_resolution_recreates_window_then_updates_config_and_scenes() -> N
 
     assert window.recreated == [(1280, 720)]
     assert input_handler.attached == ["replacement-window"]
-    assert engine.get_config_key("dimension") == [1280, 720]
+    assert engine.get_config_key("dimension") == (1280, 720)
     assert scene_manager.resolution_changes == 1
 
 
@@ -75,7 +78,7 @@ def test_failed_window_replacement_keeps_config_and_scenes_unchanged() -> None:
     with pytest.raises(RuntimeError, match="window replacement failed"):
         engine.apply_resolution((1280, 720))
 
-    assert engine.get_config_key("dimension") == [1920, 1080]
+    assert engine.get_config_key("dimension") == (1920, 1080)
     assert input_handler.attached == []
     assert scene_manager.resolution_changes == 0
 
@@ -89,3 +92,25 @@ def test_apply_resolution_rejects_a_size_not_in_available_dimensions() -> None:
     assert window.recreated == []
     assert input_handler.attached == []
     assert scene_manager.resolution_changes == 0
+
+
+def test_apply_resolution_keeps_pydantic_config_serializable() -> None:
+    engine, _, _, _ = make_engine()
+    config = EngineConfig(
+        dimension=(1920, 1080),
+        available_dimension={
+            "720": (1280, 720),
+            "1080": (1920, 1080),
+        },
+    )
+    engine._Engine__config = ConfigHandler(config)
+
+    engine.apply_resolution((1280, 720))
+
+    assert config.dimension == (1280, 720)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        dumped = config.model_dump()
+
+    assert dumped["dimension"] == (1280, 720)
+    assert not caught

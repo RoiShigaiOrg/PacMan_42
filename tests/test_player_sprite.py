@@ -27,6 +27,7 @@ class FakeSpriteSheet:
             "walk_left": 0xFF00FF00,
             "walk_up": 0xFF0000FF,
             "walk_down": 0xFFFFFF00,
+            "dead": 0xFFFF00FF,
         }
         self._frames = {
             tag: (
@@ -351,3 +352,50 @@ def test_idle_animation_frame_change_invalidates_player_region() -> None:
     assert player.position == (30, 30)
     assert player.visual_state == ("right", 1)
     assert scene.dirty_regions == ((30, 30, 10, 10),)
+
+
+def test_game_over_advances_death_animation_and_changes_scene() -> None:
+    player, _actual_map = make_player()
+    player.set_dead()
+    player.blink_visible = False
+
+    class GameOverState:
+        running = True
+        level_play_time = 0.0
+
+        def time_in_level(self, _delta_time: float) -> None:
+            pass
+
+        def update_death_recovery(self, _delta_time: float) -> None:
+            pass
+
+        def update_power_remaining(self, _delta_time: float) -> None:
+            pass
+
+        def update_ghost_eat_slow(self, _delta_time: float) -> None:
+            pass
+
+        def is_over(self) -> bool:
+            return True
+
+    scene = MapScene.__new__(MapScene)
+    Scene.__init__(scene)
+    scene.game = SimpleNamespace(state=GameOverState())
+    scene._MapScene__player = player
+    scene.play_timer = SimpleNamespace(set_time=lambda _time: None)
+    transitions: list[str] = []
+    scene._MapScene__engine = SimpleNamespace(
+        scene_manager=SimpleNamespace(change_scene=transitions.append)
+    )
+    scene.reset_map = lambda: None  # type: ignore[method-assign]
+
+    scene.update(0.1, FakeInput())
+
+    assert player.visual_state == ("dead", 1)
+    assert player.blink_visible is True
+    assert scene.dirty_regions == ((30, 30, 10, 10),)
+    assert transitions == []
+
+    scene.update(0.1, FakeInput())
+
+    assert transitions == ["game_over_scene"]

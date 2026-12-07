@@ -29,7 +29,7 @@ mlx = { path = "dependencies/ubuntu/mlx-2.2-py3-none-any.whl" }
 mazegenerator = { path = "dependencies/mazegenerator/mazegenerator-2.1.0-py3-none-any.whl" }
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["Engine", "Game"]
 
 [mypy-aws_xray_sdk]
 ignore_missing_imports = true
@@ -44,7 +44,7 @@ module = "mlx"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["."]
 
 [[tool.mypy.overrides]]
 module = ["mazegenerator", "mazegenerator.*"]
