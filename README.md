@@ -152,9 +152,19 @@ The core idea of this configuration was to make highly modulable game engine arc
 class EngineConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    dimension: List[int]
-    available_dimension: Dict[str, List[int]]
-    debug: bool
+    dimension: Size = Field(
+        default=(1920, 1080),
+        description="Window size in pixels: [width, height]")
+    available_dimension: dict[str, Size] = Field(
+        default_factory=lambda: {
+            "720": (1280, 720),
+            "1080": (1920, 1080),
+            "1440": (2560, 1440),
+            "2160": (3840, 2160),
+        },
+        min_length=1,
+        description="Resolutions offered in the options, by name")
+
 ```
 *EngineConfig Class Definition detailing the minimum needed by the engine to run*
 
@@ -166,22 +176,47 @@ This is possible by using Inheritence pattern on the **EngineConfig** BaseModel 
 ```python3
 class GameConfig(EngineConfig):
     """ GameConfig Class Declaration, loaded by ConfigLoader in Engine """
-    pacgum_points: int
-    super_points: int
-    ghost_points: int
-    lives: int
-    level_time: int
-    extra_life: int
-    step_level: int
-    speed_increase: float
-    max_speed: float
-    power_pellet_points: int
-    power_duration: float
-    extra_life_score: float
-    death_recovery_duration: float
-    speed_step_levels: int
-    max_ghost_combo: int
-    max_level: int
+    pacgum_points: int = Field(
+        default=10, ge=0, le=1000, description="Points for a small pellet")
+    super_points: int = Field(
+        default=50, ge=0, le=1000, description="Points for pellet power")
+    ghost_points: int = Field(
+        default=200, ge=0, le=1000, description="Points for ghost")
+    lives: int = Field(
+        default=3, ge=0, le=10, description="number of live")
+    level_time: int = Field(
+        default=120, ge=0, le=3600, description="second of level time bonnus")
+    extra_life: int = Field(
+        default=10000, ge=0, le=1000000, description="score that "
+        "give one extra life")
+    step_level: int = Field(
+        default=3, ge=0, le=100, description="Speed goes up "
+        "every step_level levels")
+    speed_increase: float = Field(
+        default=0.1, ge=0.0, le=1.0, description="increase in speed")
+    max_speed: float = Field(
+        default=3.0, ge=0.0, le=5.0, description="maximum attainable speed")
+    power_duration: float = Field(
+        default=10.0, ge=0.0, le=100.0, description="time during power_pellet")
+    death_recovery_duration: float = Field(
+        default=3.0, ge=0.0, le=10.0, description="time after death")
+    max_ghost_combo: int = Field(
+        default=3, ge=0, le=10, description="Number of doublings"
+        " of ghost_points")
+    max_level: int = Field(
+        default=10, ge=0, le=100, description="Number of max level possible")
+    UP: int = Field(
+        default=122, ge=0, le=MAX_KEY_CODE, description="Move up (z)")
+    DOWN: int = Field(
+        default=115, ge=0, le=MAX_KEY_CODE, description="Move down (s)")
+    LEFT: int = Field(
+        default=113, ge=0, le=MAX_KEY_CODE, description="Move left (q)")
+    RIGHT: int = Field(
+        default=100, ge=0, le=MAX_KEY_CODE, description="Move right (d)")
+
+    debug: bool = Field(
+        default=False, description="Show the debug information in game")
+    
 ```
 *GameConfig Class Definition detailing the variable needed to run the game, inherit from EngineConfig*
 
