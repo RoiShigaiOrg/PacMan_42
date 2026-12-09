@@ -1,3 +1,4 @@
+*This project has been created as part of the 42 curriculum by melschmi, leybessa*
 # PacMan_42
 
 PacMan is a project where we explore the fundation of the Game Development by trying to replicate
