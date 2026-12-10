@@ -16,7 +16,7 @@
 	"pacgum_points": 10,
 	"super_points": 50,
 	"ghost_points": 200,
-	"lives":1,
+	"lives": 3,
 	"level_time": 120,
 	"extra_life": 10000,
 	"step_level": 3,
