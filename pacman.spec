@@ -3,10 +3,7 @@ mlx_datas, mlx_binaries, mlx_hidden = collect_all("mlx")
 a = Analysis(
     ["pac-man.py"],
     binaries=mlx_binaries,
-    datas=[
-        ("assets", "assets"),
-        ("config.json", "."),
-    ] + mlx_datas,
+    datas=mlx_datas,
     hiddenimports=mlx_hidden,
     excludes=["pytest", 
         "mypy", 
@@ -23,7 +20,7 @@ exe = EXE(
     exclude_binaries=True,
     name="pacman",
     console=True,
-    contents_directory="release",
+    contents_directory="_internal",
 )
 coll = COLLECT(
     exe,

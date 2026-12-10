@@ -3,6 +3,7 @@ MAIN = pac-man.py
 CONFIG = config.json
 SCRIPT = pacman.spec
 RELEASE_DIR = release
+PACKAGE_DIR = $(RELEASE_DIR)/PacMan_42
 
 all: install run
 
@@ -21,7 +22,10 @@ lint-strict:
 	$(UV_PYTHON) mypy Engine Game $(MAIN) --strict
 
 release:
-	$(UV_PYTHON) pyinstaller --distpath $(RELEASE_DIR) $(SCRIPT)
+	rm -rf "$(PACKAGE_DIR)"
+	$(UV_PYTHON) pyinstaller --noconfirm --distpath "$(RELEASE_DIR)" $(SCRIPT)
+	cp -R assets score "$(PACKAGE_DIR)/"
+	cp config.json "$(PACKAGE_DIR)/config.json"
 
 debug:
 	$(UV_PYTHON) pdb src
