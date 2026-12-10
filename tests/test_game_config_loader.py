@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
 
 from Engine.FileManager.JsonHandler import JsonHandler
 from Game.Loader.GameConfig import GameConfigLoader
@@ -52,14 +51,16 @@ def test_loader_stores_updated_config_without_removing_comments(
     assert JsonHandler.load(path)["UP"] == 105
 
 
-def test_loader_rejects_unknown_config_fields(tmp_path: Path) -> None:
+def test_loader_ignore_unknown_config_fields(tmp_path: Path) -> None:
     path = tmp_path / "config.json"
     config = {**VALID_CONFIG, "unexpected_key": True}
     JsonHandler.dump(config, path)
     loader = GameConfigLoader(path)
 
-    with pytest.raises(ValidationError, match="unexpected_key"):
-        loader.load()
+    loaded = loader.load()
+
+    assert not hasattr(loaded, "unexpected_key")
+    assert loaded.lives == VALID_CONFIG["lives"]
 
 
 def test_loader_rejects_non_json_file_extension(tmp_path: Path) -> None:
