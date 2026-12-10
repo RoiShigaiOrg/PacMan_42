@@ -78,7 +78,8 @@ class GameConfig(EngineConfig):
                 if name in MOVE_KEYS and clamped != value:
                     fixed[name] = info.default
                 else:
-                    fixed[name] = info.annotation(clamped)
+                    fixed[name] = (int(value)
+                                   if info.annotation is int else float(value))
             elif info.annotation is bool and not isinstance(value, bool):
                 fixed[name] = info.default
         return fixed
