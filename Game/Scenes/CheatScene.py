@@ -4,6 +4,7 @@ from Engine.Graphics.MlxDisplay import MlxDisplay
 from Engine.InputHandler import InputHandler
 from Engine.InputHandler.KeyCode import KEY_ESC
 from Game.GameState.GameStateFactory import GameStateFactory
+from Game.GameState.GameState import MAX_LIVES
 from ..UI.XpmAlphabet import XpmAlphabet
 
 
@@ -121,7 +122,7 @@ class CheatScene(Scene):
         """Adjust the selected cheat value."""
         state = self.__game.state
         if self.__selection == 0:
-            state.lives = max(0, state.lives + step)
+            state.lives = min(MAX_LIVES, max(0, state.lives + step))
         elif self.__selection == 1:
             state.scores = max(0, state.scores + step * SCORE_STEP)
         elif self.__selection == 2:

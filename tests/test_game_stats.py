@@ -115,6 +115,20 @@ def test_reset_clears_run_values_and_cheat_marker() -> None:
     assert not stats.cheated()
 
 
+def test_reset_cheats_restores_level_speed_and_disables_invulnerability() -> None:
+    stats = ArcadeMode(FakeGameEngine())
+    for _ in range(4):
+        stats.next_level()
+    expected_speed = stats.speed
+
+    stats.speed = 2.5
+    stats.invulnerable = True
+    stats.reset_cheats()
+
+    assert stats.speed == expected_speed
+    assert not stats.invulnerable
+
+
 def test_factory_start_replaces_cheated_state_with_fresh_config() -> None:
     game = GameStateFactory(FakeGameEngine(lives=2))
     previous = game.state

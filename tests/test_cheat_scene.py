@@ -98,3 +98,14 @@ def test_cheat_scene_toggles_invulnerability() -> None:
     scene.update(0.0, FakeInput({LEFT_KEY}))
 
     assert not game.state.invulnerable
+
+
+def test_cheat_scene_caps_lives_at_four() -> None:
+    engine = FakeEngine()
+    game = GameStateFactory(engine)
+    scene = CheatScene(engine, None, game)  # type: ignore[arg-type]
+
+    for _ in range(5):
+        scene.update(0.0, FakeInput({RIGHT_KEY}))
+
+    assert game.state.lives == 4
