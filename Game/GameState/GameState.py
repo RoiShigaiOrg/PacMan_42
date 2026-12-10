@@ -10,6 +10,7 @@ EXTRA_LIFE_SCORE: int = 10000
 LEVEL_TIME: float = 120.0
 GHOST_EAT_SLOW_DURATION: float = 0.2
 GHOST_EAT_SLOW_FACTOR: float = 0.2
+MAX_LIVES: int = 4
 
 
 class PacManState(Enum):
@@ -91,6 +92,7 @@ class GameState(ABC):
         self.invulnerable: bool = False
         self.lives: int = self.__start_lives
         self._speed: float = 1.0
+        self._normal_speed: float = 1.0
         self.speed = 1.0
         self.level_time: float = self.engine.get_config_key("level_time")
         self.scores: int = 0
@@ -193,7 +195,7 @@ class GameState(ABC):
         )
 
         for _ in range(milestones_crossed):
-            if self.lives < 4:
+            if self.lives < MAX_LIVES:
                 self.lives += 1
             else:
                 self.scores += BONUS_LIFE_POINT
@@ -326,8 +328,13 @@ class GameState(ABC):
         """
         step_level = self.engine.get_config_key("step_level")
         if (self.level - 1) % step_level == 0:
-            self.speed = self._speed + self.engine.get_config_key(
-                "speed_increase")
+            increase = self.engine.get_config_key("speed_increase")
+            max_speed = self.engine.get_config_key("max_speed")
+            self._normal_speed = min(
+                self._normal_speed + increase,
+                max_speed,
+            )
+            self.speed = self.speed + increase
         self.level += 1
         self.ghost_combo = 0
         self.level_time = LEVEL_TIME
@@ -358,6 +365,11 @@ class GameState(ABC):
             None: This method does not return a value.
         """
         self.__cheat = True
+
+    def reset_cheats(self) -> None:
+        """Restore cheat-adjusted movement and invulnerability values."""
+        self.speed = self._normal_speed
+        self.invulnerable = False
 
     def level_seed(self) -> int:
         """Return the seed for the actual level generation.

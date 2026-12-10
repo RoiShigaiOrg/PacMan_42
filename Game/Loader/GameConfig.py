@@ -1,25 +1,29 @@
 from Engine.FileManager.Loader import EngineConfig, Loader
-from Engine.FileManager.JsonHandler import JsonHandler
+from Engine.FileManager.JsonHandler import JsonHandler, JsonHandlerError
 from pathlib import Path
 from typing_extensions import Self
-from pydantic import Field, model_validator
+from annotated_types import Ge, Le
+from pydantic import Field, model_validator, ValidationError
+from typing import Any
 MAX_KEY_CODE: int = 0xFFFF
+
+MOVE_KEYS: frozenset[str] = frozenset({"UP", "DOWN", "LEFT", "RIGHT"})
 
 
 class GameConfig(EngineConfig):
     """ GameConfig Class Declaration, loaded by ConfigLoader in Engine """
     pacgum_points: int = Field(
-        default=10, ge=0, le=1000, description="Points for a small pellet")
+        default=10, ge=1, le=1000, description="Points for a small pellet")
     super_points: int = Field(
-        default=50, ge=0, le=1000, description="Points for pellet power")
+        default=50, ge=1, le=1000, description="Points for pellet power")
     ghost_points: int = Field(
-        default=200, ge=0, le=1000, description="Points for ghost")
+        default=200, ge=1, le=1000, description="Points for ghost")
     lives: int = Field(
-        default=3, ge=0, le=10, description="number of live")
+        default=3, ge=1, le=10, description="number of live")
     level_time: int = Field(
-        default=120, ge=0, le=3600, description="second of level time bonnus")
+        default=120, ge=1, le=3600, description="second of level time bonnus")
     extra_life: int = Field(
-        default=10000, ge=0, le=1000000, description="score that "
+        default=10000, ge=1, le=1000000, description="score that "
         "give one extra life")
     step_level: int = Field(
         default=3, ge=0, le=100, description="Speed goes up "
@@ -27,43 +31,71 @@ class GameConfig(EngineConfig):
     speed_increase: float = Field(
         default=0.1, ge=0.0, le=1.0, description="increase in speed")
     max_speed: float = Field(
-        default=3.0, ge=0.0, le=5.0, description="maximum attainable speed")
+        default=3.0, ge=0.5, le=5.0, description="maximum attainable speed")
     power_duration: float = Field(
-        default=10.0, ge=0.0, le=100.0, description="time during power_pellet")
+        default=10.0, ge=0.5, le=100.0, description="time during power_pellet")
     death_recovery_duration: float = Field(
-        default=3.0, ge=0.0, le=10.0, description="time after death")
+        default=3.0, ge=0.5, le=10.0, description="time after death")
     max_ghost_combo: int = Field(
-        default=3, ge=0, le=10, description="Number of doublings"
+        default=3, ge=1, le=10, description="Number of doublings"
         " of ghost_points")
     max_level: int = Field(
         default=10, ge=0, le=100, description="Number of max level possible")
     UP: int = Field(
-        default=122, ge=0, le=MAX_KEY_CODE, description="Move up (z)")
+        default=119, ge=0, le=MAX_KEY_CODE, description="Move up (w)")
     DOWN: int = Field(
         default=115, ge=0, le=MAX_KEY_CODE, description="Move down (s)")
     LEFT: int = Field(
-        default=113, ge=0, le=MAX_KEY_CODE, description="Move left (q)")
+        default=97, ge=0, le=MAX_KEY_CODE, description="Move left (a)")
     RIGHT: int = Field(
         default=100, ge=0, le=MAX_KEY_CODE, description="Move right (d)")
 
     debug: bool = Field(
         default=False, description="Show the debug information in game")
 
+    @model_validator(mode="before")
+    @classmethod
+    def clamp_values(cls, data: Any) -> Any:
+        """Clamp numbers to their limits, reset wrong types to default."""
+        if not isinstance(data, dict):
+            return {}
+        fixed = dict(data)
+        for name, info in cls.model_fields.items():
+            if name not in fixed:
+                continue
+            value = fixed[name]
+            if info.annotation in (int, float):
+                if isinstance(value, bool) or not isinstance(value, (int,
+                                                                     float)):
+                    fixed[name] = info.default
+                    continue
+                clamped = value
+                for limit in info.metadata:
+                    if isinstance(limit, Ge):
+                        clamped = max(clamped, limit.ge)
+                    elif isinstance(limit, Le):
+                        clamped = min(clamped, limit.le)
+                if name in MOVE_KEYS and clamped != value:
+                    fixed[name] = info.default
+                else:
+                    fixed[name] = (int(value)
+                                   if info.annotation is int else float(value))
+            elif info.annotation is bool and not isinstance(value, bool):
+                fixed[name] = info.default
+        return fixed
+
     @model_validator(mode="after")
     def check_config(self) -> Self:
-        """Settings that depend on each other.
-
-        Returns:
-            Self: The validated game configuration.
-        """
+        """Replace inconsistent settings with defaults."""
         if self.dimension not in self.available_dimension.values():
-            raise ValueError(
-                f"dimension {list(self.dimension)} is not in "
-                "available_dimension")
+            self.dimension = next(iter(self.available_dimension.values()))
         keys = [self.UP, self.DOWN, self.LEFT, self.RIGHT]
         if len(set(keys)) != len(keys):
-            raise ValueError("UP, DOWN, LEFT and RIGHT must be 4 different "
-                             "keys")
+            fields = type(self).model_fields
+            self.UP = fields["UP"].default
+            self.DOWN = fields["DOWN"].default
+            self.LEFT = fields["LEFT"].default
+            self.RIGHT = fields["RIGHT"].default
         return self
 
 
@@ -100,8 +132,21 @@ class GameConfigLoader(Loader):
         Returns:
             GameConfig: Loaded Method for the GameConfigLoader.
         """
-        data = JsonHandler.load(self.__file)
-        self.__config = GameConfig.model_validate(data)
+        try:
+            data = JsonHandler.load(self.__file)
+        except (OSError, JsonHandlerError):
+            data = {}
+        if not isinstance(data, dict):
+            data = {}
+        for _ in range(len(data) + 1):
+            try:
+                self.__config = GameConfig.model_validate(data)
+                return self.__config
+            except ValidationError as error:
+                for err in error.errors():
+                    if err["loc"]:
+                        data.pop(err["loc"][0], None)
+        self.__config = GameConfig()
         return self.__config
 
     def store(self) -> None:
