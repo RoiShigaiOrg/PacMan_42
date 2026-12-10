@@ -11,10 +11,13 @@ from .Physics import PhysicsEngine
 from .ConfigHandler.ConfigHandler import ConfigHandler
 from .FileManager.Loader.SpriteLoader import SpriteLoader
 from .Sprite.SpriteSheet import SpriteSheet
+from .InputHandler.KeyCode import KEY_C, KEY_CONTROL_LEFT, KEY_CONTROL_RIGHT
 from pathlib import Path
 from pydantic import BaseModel
 import mlx
+import signal
 import time
+from types import FrameType
 
 
 class Engine:
@@ -206,11 +209,32 @@ class Engine:
         """
         fps_frames = 0
         fps_started = time.perf_counter()
+        shutdown_requested = False
+
+        def request_shutdown(
+                _signal_number: int, _frame: FrameType | None
+        ) -> None:
+            """Request a clean exit from the MLX loop."""
+            nonlocal shutdown_requested
+            shutdown_requested = True
 
         def frame(_param: object) -> None:
             """Update and render one application frame."""
             nonlocal fps_frames, fps_started
+            ctrl_c_pressed = (
+                self._input_handler.was_key_pressed(KEY_C)
+                and (
+                    self._input_handler.is_key_down(KEY_CONTROL_LEFT)
+                    or self._input_handler.is_key_down(KEY_CONTROL_RIGHT)
+                )
+            )
+            if shutdown_requested or ctrl_c_pressed:
+                self._session.mlx_loop_exit(self._mlx_ptr)
+                return
             delta_time = self._clock.tick()
+            if shutdown_requested:
+                self._session.mlx_loop_exit(self._mlx_ptr)
+                return
             application.update(delta_time, self._input_handler)
             application.render()
             fps_frames += 1
@@ -222,15 +246,32 @@ class Engine:
                 fps_started = now
             self._input_handler.end_frame()
 
-        self._input_handler.register_hooks()
-        self._session.mlx_loop_hook(
-                self._mlx_ptr,
-                frame,
-                None
-                )
+        shutdown_signals = [signal.SIGINT, signal.SIGTERM]
+        sighup = getattr(signal, "SIGHUP", None)
+        if sighup is not None:
+            shutdown_signals.append(sighup)
+        previous_handlers: dict[signal.Signals, Any] = {}
         try:
+            for shutdown_signal in shutdown_signals:
+                previous_handlers[shutdown_signal] = signal.getsignal(
+                    shutdown_signal
+                )
+                signal.signal(shutdown_signal, request_shutdown)
+            self._input_handler.register_hooks()
+            self._session.mlx_loop_hook(
+                    self._mlx_ptr,
+                    frame,
+                    None
+                    )
             self._session.mlx_loop(self._mlx_ptr)
         finally:
-            self.__file_manager.store(self.__config_loader)
-            self._window.close()
-            self._session.mlx_release(self._mlx_ptr)
+            try:
+                self.__file_manager.store(self.__config_loader)
+                self._window.close()
+                self._session.mlx_release(self._mlx_ptr)
+            finally:
+                for (
+                    shutdown_signal,
+                    previous_handler,
+                ) in previous_handlers.items():
+                    signal.signal(shutdown_signal, previous_handler)

@@ -339,11 +339,17 @@ class MapScene(Scene):
                     (self.display.relative_width(DEBUG_PANNEL_X),
                      self.display.relative_height(DEBUG_PANNEL_Y))
                 )
+        else:
+            self.__reset_gamestate()
         self.mark_full_screen_dirty(self.display)
         self.lives.redraw()
         self.__dirty_region = (
             0, 0, self.display.width, self.display.height
         )
+
+    def __reset_gamestate(self) -> None:
+        """Clear cheat effects when returning with debug mode disabled."""
+        self.game.state.reset_cheats()
 
     def update(self, delta_time: float, input_handler: InputHandler) -> None:
         """Update method for the MapScene Object.

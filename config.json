@@ -8,9 +8,9 @@
 		"2160": [3840, 2160]
 	},
 	#Game related keys
-	"UP": 119,
+	"UP": 122,
     "DOWN": 115,
-    "LEFT": 97,
+    "LEFT": 113,
     "RIGHT": 100,  
 	"debug": false,
 	"pacgum_points": 10,
