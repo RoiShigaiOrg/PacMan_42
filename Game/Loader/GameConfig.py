@@ -5,9 +5,15 @@ from typing_extensions import Self
 from annotated_types import Ge, Le
 from pydantic import Field, model_validator, ValidationError
 from typing import Any
+import sys
 MAX_KEY_CODE: int = 0xFFFF
 
 MOVE_KEYS: frozenset[str] = frozenset({"UP", "DOWN", "LEFT", "RIGHT"})
+
+
+def warn(message: str) -> None:
+    """Print a config warning on stderr."""
+    print(f"config.json: {message}", file=sys.stderr)
 
 
 class GameConfig(EngineConfig):
@@ -67,7 +73,18 @@ class GameConfig(EngineConfig):
             if info.annotation in (int, float):
                 if isinstance(value, bool) or not isinstance(value, (int,
                                                                      float)):
+                    warn(f"{name}: wrong type {value!r}, "
+                         f"default {info.default} used")
                     fixed[name] = info.default
+                    continue
+                if name in MOVE_KEYS:
+                    for limit in info.metadata:
+                        if ((isinstance(limit, Ge) and value < limit.ge)
+                                or (isinstance(limit, Le)
+                                    and value > limit.le)):
+                            warn(f"{name}: invalid key {value}, "
+                                 f"default {info.default} used")
+                            fixed[name] = info.default
                     continue
                 clamped = value
                 for limit in info.metadata:
@@ -75,12 +92,13 @@ class GameConfig(EngineConfig):
                         clamped = max(clamped, limit.ge)
                     elif isinstance(limit, Le):
                         clamped = min(clamped, limit.le)
-                if name in MOVE_KEYS and clamped != value:
-                    fixed[name] = info.default
-                else:
-                    fixed[name] = (int(value)
-                                   if info.annotation is int else float(value))
+                if clamped != value:
+                    warn(f"{name}: {value} out of range, set to {clamped}")
+                fixed[name] = (int(clamped) if info.annotation is int
+                               else float(clamped))
             elif info.annotation is bool and not isinstance(value, bool):
+                warn(f"{name}: wrong type {value!r}, "
+                     f"default {info.default} used")
                 fixed[name] = info.default
         return fixed
 
@@ -88,9 +106,14 @@ class GameConfig(EngineConfig):
     def check_config(self) -> Self:
         """Replace inconsistent settings with defaults."""
         if self.dimension not in self.available_dimension.values():
-            self.dimension = next(iter(self.available_dimension.values()))
+            fallback = next(iter(self.available_dimension.values()))
+            warn(f"dimension {list(self.dimension)} not available, "
+                 f"{list(fallback)} used")
+            self.dimension = fallback
         keys = [self.UP, self.DOWN, self.LEFT, self.RIGHT]
         if len(set(keys)) != len(keys):
+            warn("UP, DOWN, LEFT and RIGHT must be different, "
+                 "default keys used")
             fields = type(self).model_fields
             self.UP = fields["UP"].default
             self.DOWN = fields["DOWN"].default
@@ -134,7 +157,8 @@ class GameConfigLoader(Loader):
         """
         try:
             data = JsonHandler.load(self.__file)
-        except (OSError, JsonHandlerError):
+        except (OSError, JsonHandlerError) as error:
+            warn(f"cannot be read ({error}), default config used")
             data = {}
         if not isinstance(data, dict):
             data = {}
@@ -145,7 +169,9 @@ class GameConfigLoader(Loader):
             except ValidationError as error:
                 for err in error.errors():
                     if err["loc"]:
-                        data.pop(err["loc"][0], None)
+                        key = err["loc"][0]
+                        warn(f"{key}: {err['msg']}, default used")
+                    data.pop(key, None)
         self.__config = GameConfig()
         return self.__config
 
